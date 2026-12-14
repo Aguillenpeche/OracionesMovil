@@ -844,7 +844,7 @@ nav.mini li {
 .tabs a.on::before {
   content: '';
   position: absolute;
-  top: -7px;
+  top: -6px;
   height: 3px;
   width: min(46px, 78%);
   border-radius: 0 0 4px 4px;

@@ -1,11 +1,14 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-movil:' + base + ':';
-const name = prefix + '4370a0638e090a28';
+const name = prefix + '4370a0638e090a29';
 const files = [
   './',
   'gestos.js',
   'datos.js',
+  'icon-180.png',
+  'icon-192.png',
+  'icon-512.png',
   'icon-maskable-512.png',
   'instalacion.js',
   'lector.css',
