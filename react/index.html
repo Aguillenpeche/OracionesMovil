@@ -59,25 +59,23 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:landscape)" href="arranque-blanco-2266x1488.png?v=logo">
 <link rel="apple-touch-startup-image" media="screen and (device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="arranque-blanco-1536x2048.png?v=logo">
 <link rel="apple-touch-startup-image" media="screen and (device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:landscape)" href="arranque-blanco-2048x1536.png?v=logo">
-  <script type="module" crossorigin src="./assets/index-BA35k0zP.js"></script>
+  <script type="module" crossorigin src="./assets/index-C5dORJX7.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/react-BggIPFqt.js">
   <link rel="modulepreload" crossorigin href="./assets/oraciones-xK6qniqV.js">
   <link rel="preload" as="style" crossorigin href="./assets/index-Bv328WVW.css">
 </head>
 <body class="home">
-<style>
+<div id="app"><style>
   html.blanco { background: #fff }
-  #inicio {
+  #marca-inicial {
     position: fixed;
     inset: 0;
-    z-index: 10000;
     display: grid;
     place-items: center;
     background: #fff;
-    touch-action: none;
   }
-  #inicio > svg { display: block; width: min(70vmin, 392px); height: auto }
-  #inicio > a {
+  #marca-inicial > svg { display: block; width: min(70vmin, 392px); height: auto }
+  #marca-inicial > a {
     position: absolute;
     top: 84%;
     padding: 12px;
@@ -88,7 +86,7 @@
   }
   @keyframes ofrecer-reintento { to { visibility: visible } }
 </style>
-<div id="inicio">
+<div id="marca-inicial">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 258" aria-hidden="true" focusable="false">
   <g transform="translate(103.3 18) scale(2.7)" fill="#13243a" stroke-linecap="round" stroke-linejoin="round">
     <path d="M2 14v19q10-2 19 3 9-5 19-3V14" fill="none" stroke="#13243a" stroke-width="2.3"/>
@@ -100,12 +98,7 @@
 </svg>
   <a href="">Volver a intentar</a>
 </div>
-<script>
-  requestAnimationFrame((t) => {
-    const inicio = document.getElementById('inicio');
-    if (inicio) inicio.dataset.desde = String(t);
-  });
-</script>
+</div>
 <link rel="stylesheet" crossorigin href="./assets/index-Bv328WVW.css">
 <svg id="icons" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-book-open" viewBox="0 0 24 24">
   <path d="M12 7v14" />
@@ -209,5 +202,4 @@
   <line x1="10" x2="10" y1="11" y2="17" />
   <line x1="14" x2="14" y1="11" y2="17" />
 </symbol><symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2v20M5 8h14" stroke-width="2.1" /></symbol></defs></svg>
-<div id="app"></div>
 </body></html>

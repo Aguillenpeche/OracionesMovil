@@ -54,9 +54,9 @@ writeFileSync(
 <!-- arranque-ios -->
 </head>
 <body class="home">
-<!-- inicio -->
+<div id="app"><!-- inicio --></div>
+<!-- estilos-lector -->
 ${one('#icons').outerHTML}
-<div id="app"></div>
 <script type="module" src="./main.tsx"></script>
 </body></html>`,
 );

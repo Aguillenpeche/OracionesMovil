@@ -1,8 +1,8 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-react:' + base + ':';
-const name = prefix + 'b5ee5fcb7885c053';
-const files = ["assets/index-BA35k0zP.js","assets/index-Bv328WVW.css","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","libro.svg","manifest.webmanifest"];
+const name = prefix + '3001cb614d6d07f1';
+const files = ["assets/index-Bv328WVW.css","assets/index-C5dORJX7.js","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","libro.svg","manifest.webmanifest"];
 const urls = files.map((f) => new URL(f, base).href);
 async function install() {
   const cache = await caches.open(name);
@@ -45,26 +45,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   url.hash = '';
   url.search = '';
-  const href = url.href === base + 'index.html' ? base : url.href;
-  if (
-    !urls.includes(href) &&
-    !/^arranque-blanco-\d+x\d+\.png$/.test(href.slice(base.length))
-  )
-    return;
+  // Un único registro en la caché para la ruta original y la actual.
+  const portada = /^arranque-(?:blanco-)?(\d+x\d+)\.png$/.exec(url.href.slice(base.length));
+  const href = portada
+    ? base + 'arranque-blanco-' + portada[1] + '.png'
+    : url.href === base + 'index.html' ? base : url.href;
+  if (!portada && !urls.includes(href)) return;
   event.respondWith(
     (async () => {
       try {
         const cache = await caches.open(name);
         const saved = await cache.match(href);
         if (saved) return saved;
-        const reply = await fetch(event.request);
+        const reply = portada
+          ? await fetch(url.href, { cache: 'reload', credentials: 'omit' })
+          : await fetch(event.request);
         if (reply.ok)
           try {
             await cache.put(href, reply.clone());
           } catch {}
         return reply;
       } catch {
-        return fetch(event.request);
+        return fetch(portada ? href : event.request);
       }
     })(),
   );
