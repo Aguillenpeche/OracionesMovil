@@ -1,15 +1,15 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-movil:' + base + ':';
-const name = prefix + '4370a0638e090a2a';
+const name = prefix + '4370a0638e090a2b';
 const files = [
   './',
   'gestos.js',
   'datos.js',
-  'icon-180.png',
-  'icon-192.png',
-  'icon-512.png',
-  'icon-maskable-512.png',
+  'icono-oraciones-180.png',
+  'icono-oraciones-192.png',
+  'icono-oraciones-512.png',
+  'icono-oraciones-maskable.png',
   'instalacion.js',
   'lector.css',
   'libro.js',
@@ -76,6 +76,21 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       try {
         const cache = await caches.open(name);
+        // La página se pide primero a la red: así los cambios (iconos incluidos) llegan al abrirla.
+        if (href === base) {
+          try {
+            const fresh = await Promise.race([
+              fetch(event.request, { cache: 'no-cache' }),
+              new Promise((_, fail) => setTimeout(() => fail(Error('lenta')), 3500)),
+            ]);
+            if (fresh.ok) {
+              try {
+                await cache.put(href, fresh.clone());
+              } catch {}
+              return fresh;
+            }
+          } catch {}
+        }
         const saved = await cache.match(href);
         if (saved) return saved;
         const reply = await fetch(event.request);
