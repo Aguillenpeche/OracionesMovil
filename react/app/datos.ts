@@ -68,7 +68,7 @@ export function startDay(data: Personal, day: string): Personal {
   return data.day === day ? data : { ...data, day, done: [] };
 }
 // Las dos ediciones anteriores guardaban las intenciones en formatos distintos.
-// Se consulta únicamente el almacenamiento local y se escribe solo en la prueba.
+// Se consulta únicamente el almacenamiento local y se escribe solo en esta edición.
 export function previous(day: string, valid: ReadonlySet<string>) {
   const prefix = 'oraciones-movil-1:' + new URL('../', location.href).pathname + ':';
   const mobile = object(stored(prefix + 'hoy'));

@@ -1,8 +1,8 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-react:' + base + ':';
-const name = prefix + 'a10c4eb2281991a8';
-const files = ["assets/index-CZIJs0_k.css","assets/index-SJuvxDzf.js","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BYqCGoBQ.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","libro.svg","manifest.webmanifest"];
+const name = prefix + '921a315eba9f6240';
+const files = ["assets/index-DtujCEWh.js","assets/index-m0deb7yN.css","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","libro.svg","manifest.webmanifest"];
 const urls = files.map((f) => new URL(f, base).href);
 async function install() {
   const cache = await caches.open(name);

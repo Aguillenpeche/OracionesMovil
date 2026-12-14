@@ -1,3 +1,4 @@
+import { Indicador } from '../transiciones';
 import { book, type DialogName, type Prefs } from '../modelo';
 import { clamp } from '../../../utilidades.js';
 import { Icon, Dibujo } from './elementos';
@@ -150,6 +151,7 @@ export function Navegacion({
             <span>{title}</span>
           </a>
         ))}
+        <Indicador active={tab} focus={focus} />
       </nav>
       <div className="modo">
         <button

@@ -1,3 +1,4 @@
+import { Presencia } from '../transiciones';
 import { useRef, useState, type FormEvent } from 'react';
 import { newId, type Personal, type Intention } from '../datos';
 import { Icon } from './elementos';
@@ -172,19 +173,21 @@ export function Intenciones({
           Copiar favoritas e intenciones
         </button>
       )}
-      {removing && (
-        <Dialogo name="delete" close={() => setRemoving(undefined)}>
-          <p className="lead">¿Quitar a {removing.n} de tus intenciones?</p>
-          <div className="ib">
-            <button className="ic2" onClick={() => setRemoving(undefined)}>
-              Cancelar
-            </button>
-            <button className="ip" onClick={() => remove(removing.id)}>
-              Quitar
-            </button>
-          </div>
-        </Dialogo>
-      )}
+      <Presencia>
+        {removing && (
+          <Dialogo name="delete" close={() => setRemoving(undefined)}>
+            <p className="lead">¿Quitar a {removing.n} de tus intenciones?</p>
+            <div className="ib">
+              <button className="ic2" onClick={() => setRemoving(undefined)}>
+                Cancelar
+              </button>
+              <button className="ip" onClick={() => remove(removing.id)}>
+                Quitar
+              </button>
+            </div>
+          </Dialogo>
+        )}
+      </Presencia>
     </div>
   );
 }

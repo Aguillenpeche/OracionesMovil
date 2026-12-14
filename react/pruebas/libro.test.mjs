@@ -151,8 +151,10 @@ test('En iPhone las dos frases se envían juntas y con la misma voz', (t) => {
   assert.equal(speechSession(synth, 'no-descargada', Phrase), null);
 });
 
-test('El manifiesto y la caché se limitan a la prueba, también sin conexión', async () => {
+test('El manifiesto y la caché se limitan a esta edición, también sin conexión', async () => {
   const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
+  assert.equal(manifest.name, 'Libro de oraciones');
+  assert.equal(manifest.short_name, 'Oraciones');
   assert.equal(manifest.id, './');
   assert.equal(manifest.scope, './');
   assert.equal(manifest.start_url, './');
@@ -193,6 +195,7 @@ test('El manifiesto y la caché se limitan a la prueba, también sin conexión',
   assert.deepEqual(deleted, [old]);
   assert(cached.has(scope));
   const html = readFileSync('dist/index.html', 'utf8');
+  assert.match(html, /name="apple-mobile-web-app-title" content="Oraciones"/);
   for (const m of html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g))
     assert(cached.has(scope + m[1]), m[1]);
   for (const f of ['', 'index.html', 'manifest.webmanifest', 'icono-oraciones2-192.png']) {
@@ -206,7 +209,7 @@ test('El manifiesto y la caché se limitan a la prueba, también sin conexión',
   });
 });
 
-test('La aplicación original respeta la caché y la navegación de la prueba', async () => {
+test('La aplicación original respeta la caché y la navegación de esta edición', async () => {
   const events = {},
     deleted = [];
   const scope = 'https://ejemplo.test/OracionesMovil/';

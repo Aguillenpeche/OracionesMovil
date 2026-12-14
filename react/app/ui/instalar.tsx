@@ -128,8 +128,8 @@ export function Instalar({
         conexión.
       </p>
       <p className="lead">
-        Libro de oraciones · Prueba React. Las favoritas, las intenciones y los ajustes de esta versión
-        se guardan por separado en este dispositivo.
+        Las favoritas, las intenciones y los ajustes se guardan en este dispositivo, por separado de la
+        edición original.
       </p>
       <Button style="btn principal full" action={close} icon="check">
         Entendido

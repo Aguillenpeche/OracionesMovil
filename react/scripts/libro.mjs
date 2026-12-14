@@ -23,8 +23,8 @@ for (const f of readdirSync('..').filter(
   copyFileSync('../' + f, 'app/public/' + f);
 const manifest = JSON.parse(readFileSync('../manifest.webmanifest', 'utf8'));
 Object.assign(manifest, {
-  name: 'Libro de oraciones · Prueba React',
-  short_name: 'Oraciones · Prueba',
+  name: 'Libro de oraciones',
+  short_name: 'Oraciones',
   id: './',
   start_url: './',
   scope: './',
@@ -47,7 +47,7 @@ writeFileSync(
 <link rel="icon" href="./libro.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Oraciones · Prueba">
+<meta name="apple-mobile-web-app-title" content="Oraciones">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 ${launch}
 </head>

@@ -1,6 +1,7 @@
 import '../../lector.css';
 import '../../movil.css';
 import './react.css';
+import { Presencia } from './transiciones';
 import { configurarGestos } from '../../gestos.js';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -289,7 +290,7 @@ function App() {
                 {source.intentions.length === 1 ? 'intención' : 'intenciones'} del libro anterior.
               </p>
               <p className="lead">
-                Se añadirán a esta prueba sin duplicarlas. Los datos del otro libro se conservarán y los
+                Se añadirán a este libro sin duplicarlas. Los datos del otro libro se conservarán. Los
                 cambios posteriores quedarán en cada versión.
               </p>
               <Button
@@ -322,7 +323,9 @@ function App() {
         panel={panel}
         toggle={() => setPanel(!panel)}
       />
-      {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+      <Presencia>
+        {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+      </Presencia>
       <main id="contenido" tabIndex={-1}>
         <Stars.Provider value={{ items: data.favorites, toggle: toggleFavorite }}>
           <section
@@ -370,11 +373,13 @@ function App() {
       <div className="emaviso" role="status" aria-live="polite" id="aviso">
         {message}
       </div>
-      {dialog && (
-        <Dialogo name={dialog} close={close}>
-          {content()}
-        </Dialogo>
-      )}
+      <Presencia>
+        {dialog && (
+          <Dialogo name={dialog} close={close}>
+            {content()}
+          </Dialogo>
+        )}
+      </Presencia>
     </div>
   );
 }

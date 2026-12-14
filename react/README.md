@@ -1,10 +1,10 @@
-# Libro de oraciones · React
+# Libro de oraciones
 
-[Abrir la prueba](https://aguillenpeche.github.io/OracionesMovil/react/) · [Abrir la edición móvil habitual](https://aguillenpeche.github.io/OracionesMovil/)
+[Abrir la aplicación](https://aguillenpeche.github.io/OracionesMovil/react/) · [Abrir la edición móvil habitual](https://aguillenpeche.github.io/OracionesMovil/)
 
 ## Instalar y usar
 
-En iPhone, abre la prueba en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**. La prueba se identifica como «Oraciones · Prueba». Una vez descargada, comprueba el estado en **Más opciones → Instalación y uso sin conexión**.
+En iPhone, abre el libro en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**. Una vez descargada, comprueba el estado en **Más opciones → Instalación y uso sin conexión**.
 
 - La portada indica los misterios del día y ofrece el Ángelus o el Regina Caeli. «Continuar leyendo» vuelve al último pasaje.
 - En **Rosario → Contar avemarías** puedes marcar cada una de las diez avemarías de los cinco misterios, retroceder una cuenta y retomar el recuento en el día. Al terminar puedes pasar a las oraciones finales.
@@ -13,7 +13,7 @@ En iPhone, abre la prueba en Safari y pulsa **Compartir → Añadir a pantalla d
 
 ## Datos del dispositivo
 
-Esta prueba utiliza sus propios ajustes, favoritas, intenciones, punto de lectura y contador. Si el mismo navegador puede acceder a los datos del libro anterior, **Más opciones → Copiar favoritas e intenciones** permite añadirlos una vez. Las copias quedan separadas. Al cambiar de día se reinician las casillas de las intenciones y el contador del Rosario.
+Esta versión utiliza sus propios ajustes, favoritas, intenciones, punto de lectura y contador. Si el mismo navegador puede acceder a los datos del libro anterior, **Más opciones → Copiar favoritas e intenciones** permite añadirlos una vez. Las copias quedan separadas. Al cambiar de día se reinician las casillas de las intenciones y el contador del Rosario.
 
 Los datos personales se guardan en el almacenamiento local del navegador. La aplicación no los envía a GitHub ni a un servidor de datos. Se pueden perder si se borran los datos del sitio.
 

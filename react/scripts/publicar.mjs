@@ -21,4 +21,4 @@ for (const f of readdirSync('assets')) {
   )
     unlinkSync(join('assets', f));
 }
-console.log('Prueba preparada en react/.');
+console.log('Libro de oraciones preparado en react/.');

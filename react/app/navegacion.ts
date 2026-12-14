@@ -1,8 +1,9 @@
+import { changePage, reveal, toggleDetails } from './transiciones';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { book, byHref, parseRoute, titles } from './modelo';
 import { read, keep } from './datos';
 import { clamp } from '../../utilidades.js';
-import { createMotion } from '../../movimiento.js';
+import { createMotion } from './movimiento.js';
 import { prepareText } from '../../texto.js';
 
 type Mode = 'first' | 'tab' | 'back' | 'forward';
@@ -139,7 +140,7 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
     if (history.state?.top !== scrollY)
       history.replaceState({ ...history.state, top: scrollY }, '', location.href);
   }
-  function go(path: string, mode: Mode = 'forward') {
+  function go(path: string, mode: Exclude<Mode, 'first'> = 'forward') {
     if (!/^[a-z0-9/-]+$/i.test(path) || !Object.hasOwn(titles, path.split('/')[0])) return;
     motion.cancel();
     motion.clearSelection();
@@ -152,7 +153,10 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
     if (!same) history.pushState({ from: key }, '', '#' + path);
     else history.replaceState({ ...history.state, top: null }, '', '#' + path);
     const restore = !same && (mode === 'back' || mode === 'tab') && !target.anchor;
-    setVisit({ hash: '#' + path, mode, top: restore ? positions.get(target.key) : undefined });
+    const apply = () =>
+      setVisit({ hash: '#' + path, mode, top: restore ? positions.get(target.key) : undefined });
+    if (same) apply();
+    else changePage(mode, apply);
   }
   function backToParent() {
     if (!back) return;
@@ -171,6 +175,11 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
       !(e.target instanceof Element)
     )
       return;
+    const summary = e.target.closest<HTMLElement>('details.grp > summary,details.latin > summary');
+    if (summary && toggleDetails(summary)) {
+      e.preventDefault();
+      return;
+    }
     const a = e.target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (!a) {
       if (e.target.closest('main') && !e.target.closest('button,input,select,summary'))
@@ -192,7 +201,8 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
       if ((location.hash || '#index') === visit.hash && history.state?.top == null) return;
       motion.cancel();
       life.current.onLeave();
-      setVisit({ hash: location.hash, mode: 'back', top: history.state?.top });
+      const next = { hash: location.hash, mode: 'back' as const, top: history.state?.top };
+      changePage('back', () => setVisit(next));
     }
     const hide = () => life.current.save();
     const visibility = () => {
@@ -269,10 +279,7 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
       }
     } else motion.move(0, same);
     if (!same && visit.mode !== 'first' && !motion.quiet()) {
-      const style =
-        visit.mode === 'back' ? 'af-vuelve' : visit.mode === 'tab' ? 'af-fundido' : 'af-entra';
-      section.classList.add(style);
-      section.addEventListener('animationend', () => section.classList.remove(style), { once: true });
+      reveal(section, visit.mode);
     }
     const update = trackSections();
     previousPage.current = key;

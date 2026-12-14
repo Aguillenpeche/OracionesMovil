@@ -1,6 +1,6 @@
 {
-  "name": "Libro de oraciones · Prueba React",
-  "short_name": "Oraciones · Prueba",
+  "name": "Libro de oraciones",
+  "short_name": "Oraciones",
   "description": "Libro de oraciones: oraciones de siempre, Rosario, Vía Crucis, examen de conciencia y más.",
   "lang": "es",
   "start_url": "./",
