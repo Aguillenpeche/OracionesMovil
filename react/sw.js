@@ -1,8 +1,8 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-react:' + base + ':';
-const name = prefix + '921a315eba9f6240';
-const files = ["assets/index-DtujCEWh.js","assets/index-m0deb7yN.css","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","libro.svg","manifest.webmanifest"];
+const name = prefix + '9dcc48f82f9ba551';
+const files = ["assets/index-Bv328WVW.css","assets/index-CqvRJXfy.js","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","libro.svg","manifest.webmanifest"];
 const urls = files.map((f) => new URL(f, base).href);
 async function install() {
   const cache = await caches.open(name);
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
   const href = url.href === base + 'index.html' ? base : url.href;
   if (
     !urls.includes(href) &&
-    !/^arranque-\d+x\d+\.png$/.test(href.slice(base.length))
+    !/^arranque-blanco-\d+x\d+\.png$/.test(href.slice(base.length))
   )
     return;
   event.respondWith(

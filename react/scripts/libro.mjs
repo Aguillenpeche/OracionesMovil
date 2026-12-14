@@ -18,30 +18,32 @@ const row = (link) => ({
 mkdirSync('app/generado', { recursive: true });
 mkdirSync('app/public', { recursive: true });
 for (const f of readdirSync('..').filter(
-  (f) => /^(?:arranque-|icono-oraciones2-).+\.png$/.test(f) || f === 'libro.svg',
+  (f) => /^icono-oraciones2-.+\.png$/.test(f) || f === 'libro.svg',
 ))
   copyFileSync('../' + f, 'app/public/' + f);
+for (const f of readdirSync('.').filter((f) => /^arranque-blanco-\d+x\d+\.png$/.test(f)))
+  copyFileSync(f, 'app/public/' + f);
 const manifest = JSON.parse(readFileSync('../manifest.webmanifest', 'utf8'));
 Object.assign(manifest, {
   name: 'Libro de oraciones',
+  theme_color: '#ffffff',
+  background_color: '#ffffff',
   short_name: 'Oraciones',
   id: './',
   start_url: './',
   scope: './',
 });
 writeFileSync('app/public/manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
-const launch = all('link[rel="apple-touch-startup-image"]')
-  .map((e) => e.outerHTML)
-  .join('\n');
 writeFileSync(
   'app/index.html',
   `<!doctype html>
-<html lang="es" class="azul just">
+<html lang="es" class="blanco just">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Libro de oraciones</title>
-<meta name="theme-color" content="#13243A">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icono-oraciones2-180.png">
 <link rel="icon" href="./libro.svg">
@@ -49,7 +51,7 @@ writeFileSync(
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Oraciones">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-${launch}
+<!-- arranque-ios -->
 </head>
 <body class="home">
 ${one('#icons').outerHTML}

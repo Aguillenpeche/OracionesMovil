@@ -1,7 +1,8 @@
+import type { Fondo } from './fondo';
 import rawBook from './generado/libro.json?raw';
 import { SCREEN_READER } from './voz.js';
 export type Prefs = {
-  theme: 'azul' | 'claro' | 'noche';
+  theme: Fondo;
   align: 'left' | 'justify';
   line: number;
   scale: number;
@@ -67,7 +68,7 @@ export const apple =
 export const hasSpeech = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
 export const audio = Boolean(hasSpeech || apple);
 export const defaults: Prefs = {
-  theme: 'azul',
+  theme: 'blanco',
   align: 'justify',
   line: 1.62,
   scale: 1,
