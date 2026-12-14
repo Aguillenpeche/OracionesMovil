@@ -1,0 +1,43 @@
+{
+  "name": "Libro de oraciones",
+  "short_name": "Oraciones",
+  "description": "Libro de oraciones: oraciones de siempre, Rosario, Vía Crucis, examen de conciencia y más.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#13243A",
+  "theme_color": "#13243A",
+  "icons": [
+    {
+      "src": "libro.svg",
+      "sizes": "192x192 any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Santo Rosario",
+      "url": "./#rosario"
+    },
+    {
+      "name": "Favoritas",
+      "url": "./#favoritas"
+    },
+    {
+      "name": "Mis intenciones",
+      "url": "./#intenciones"
+    },
+    {
+      "name": "Buscar una oración",
+      "url": "./#buscar"
+    }
+  ]
+}
