@@ -1,10 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import pantallas from './scripts/pantallas.json';
 import { resolve } from 'node:path';
 
-
 // iOS elige la imagen por tamaño en puntos, escala y orientación.
-// El fondo usa el mismo archivo hasta el primer render de React.
+// El logotipo también va en el documento para los arranques sin imagen nativa.
 const imagenes = pantallas.flatMap(([ancho, alto, escala]) =>
   ['portrait', 'landscape'].map((orientacion) => {
     const [w, h] = orientacion === 'portrait' ? [ancho, alto] : [alto, ancho];
@@ -13,20 +13,32 @@ const imagenes = pantallas.flatMap(([ancho, alto, escala]) =>
     return { media, imagen };
   }),
 );
+const inicio = readFileSync('scripts/inicio.html', 'utf8').replace(
+  '<!-- logotipo -->',
+  readFileSync('scripts/logotipo.svg', 'utf8').trim(),
+);
+
 export default defineConfig({
   plugins: [
     {
       name: 'arranque-ios',
-      transformIndexHtml(html) {
-        const enlaces = imagenes.map(({ media, imagen }) =>
-          `<link rel="apple-touch-startup-image" media="${media}" href="${imagen}">`,
-        );
-        const fondos = imagenes.map(({ media, imagen }) =>
-          `@media ${media}{body:has(> #app:empty){background:#fff url("${imagen}") center/cover no-repeat}}`,
-        );
-        return html.replace('<!-- arranque-ios -->',
-          enlaces.join('\n') + '\n<style>html.blanco{background:#fff}' + fondos.join('\n') + '</style>',
-        );
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          const enlaces = imagenes.map(({ media, imagen }) =>
+            `<link rel="apple-touch-startup-image" media="${media}" href="${imagen}?v=logo">`,
+          );
+          // El navegador puede pintar el logotipo mientras descarga el CSS del lector.
+          // La hoja sigue precediendo al contenido que necesita sus estilos.
+          const estilos: string[] = [];
+          return html
+            .replace(/<link rel="stylesheet"[^>]*>/g, (link) => {
+              estilos.push(link);
+              return link.replace('rel="stylesheet"', 'rel="preload" as="style"');
+            })
+            .replace('<!-- arranque-ios -->', enlaces.join('\n'))
+            .replace('<!-- inicio -->', inicio + estilos.join('\n'));
+        },
       },
     },
   ],

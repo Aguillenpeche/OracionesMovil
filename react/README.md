@@ -11,7 +11,7 @@ En iPhone, abre el libro en Safari y pulsa **Compartir → Añadir a pantalla de
 - La estrella guarda una oración en Favoritas. El buscador admite palabras sin tildes. El modo «En oración» recoge la navegación e intenta mantener la pantalla encendida.
 - En **Aa → Interlineado y voz** puedes escoger entre las voces disponibles en el dispositivo. En iPhone también puedes utilizar «Leer pantalla». Algunas voces pueden requerir conexión.
 
-En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. La aplicación se abre con una imagen blanca. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.
+En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir la aplicación aparece el logotipo sobre blanco. La portada se muestra con el fondo elegido. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.
 
 ## Datos del dispositivo
 
