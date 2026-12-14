@@ -1,5 +1,7 @@
+import { configurarGestos } from './gestos.js';
 import { el, btn, escape } from './utilidades.js';
 export function createInstaller({ sheet, label, hide, idleHome }) {
+  configurarGestos(document);
   // La copia sin conexión se limita al directorio de esta aplicación.
   let promptInstall = null,
     offline = 'Preparando la copia en el dispositivo…';

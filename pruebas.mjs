@@ -1,4 +1,5 @@
 // Ejecutar con node --test pruebas.mjs desde la raíz del proyecto.
+import { configurarGestos } from './gestos.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -79,7 +80,7 @@ test('La PWA conserva los accesos del teléfono y usa recursos incluidos en el r
   assert.equal(manifest.scope, './');
   assert.equal(manifest.shortcuts.length, 4);
   for (const icon of manifest.icons) assert(file(icon.src).length);
-  assert(!html.includes('gesturestart'));
+  assert.match(file('movil.css').toString(), /touch-action:\s*pan-x pan-y/);
 });
 test('El Rosario sigue el día local y Regina Caeli se muestra de Pascua a Pentecostés', () => {
   for (const [i, n] of [1, 3, 4, 2, 3, 1, 4].entries())
@@ -489,4 +490,45 @@ test('Saltar manualmente en una lectura continua respeta la voz y descarta los e
   player.move(1);
   assert.equal(output[2].text, texts[2]);
   player.stop();
+});
+
+test('El gesto de pinza no amplía la página y el desplazamiento con un dedo sigue libre', () => {
+  const eventos = new EventTarget();
+  configurarGestos(eventos);
+  function permitido(tipo, dedos, cancelable = true) {
+    const evento = new Event(tipo, { cancelable });
+    if (dedos !== undefined) evento.touches = Array(dedos).fill({});
+    return eventos.dispatchEvent(evento);
+  }
+  for (const tipo of ['touchstart', 'touchmove']) {
+    assert.equal(permitido(tipo, 1), true);
+    assert.equal(permitido(tipo, 2), false);
+    assert.equal(permitido(tipo, 3), false);
+    assert.equal(permitido(tipo, 1), true);
+    assert.equal(permitido(tipo, 2, false), true);
+  }
+  for (const tipo of ['gesturestart', 'gesturechange'])
+    assert.equal(permitido(tipo), false);
+  for (const tipo of [
+    'touchend', 'touchcancel', 'click', 'pointermove', 'wheel', 'keydown',
+  ]) assert.equal(permitido(tipo), true);
+});
+
+test('El texto de lectura no se selecciona y los campos de escritura se pueden editar', () => {
+  function sePuedeSeleccionar(tagName, nodoTexto = false) {
+    const elemento = new EventTarget();
+    elemento.tagName = tagName;
+    if (nodoTexto) {
+      elemento.nodeType = 3;
+      elemento.parentElement = { tagName };
+    }
+    configurarGestos(elemento);
+    return elemento.dispatchEvent(new Event('selectstart', { cancelable: true }));
+  }
+  for (const etiqueta of ['P', 'SPAN', 'A', 'BUTTON', 'H1', 'LABEL']) {
+    assert.equal(sePuedeSeleccionar(etiqueta), false);
+    assert.equal(sePuedeSeleccionar(etiqueta, true), false);
+  }
+  assert.equal(sePuedeSeleccionar('INPUT'), true);
+  assert.equal(sePuedeSeleccionar('TEXTAREA', true), true);
 });
