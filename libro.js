@@ -22,7 +22,7 @@ const root = document.documentElement,
   modal = el('dialogo');
 
 const prefs = {
-  theme: 'azul',
+  theme: 'blanco',
   scale: 1,
   line: 1.62,
   align: 'justify',
@@ -30,6 +30,7 @@ const prefs = {
   voice: '',
   ...read('ajustes', {}),
 };
+if (prefs.theme === 'azul') prefs.theme = 'blanco';
 let key = '',
   page,
   reading = false,
@@ -145,7 +146,7 @@ const motion = createMotion(
 );
 const { quiet, clearSelection } = motion;
 function apply() {
-  root.classList.toggle('azul', prefs.theme === 'azul');
+  root.classList.toggle('blanco', prefs.theme === 'blanco');
   root.classList.toggle('noche', prefs.theme === 'noche');
   root.classList.toggle('just', prefs.align === 'justify');
   root.style.setProperty('--fs', prefs.scale);
@@ -155,14 +156,14 @@ function apply() {
       ? '#0E151F'
       : prefs.theme === 'claro'
         ? '#FAF6EF'
-        : '#13243A';
+        : '#ffffff';
   for (const b of $$('[data-f],[data-n],[data-j]', panel)) {
     const { f, n, j } = b.dataset;
     const on =
       f !== undefined
         ? Number(f) === Math.sign(prefs.scale - 1)
         : n !== undefined
-          ? { z: 'azul', 0: 'claro', 1: 'noche' }[n] === prefs.theme
+          ? { z: 'blanco', 0: 'claro', 1: 'noche' }[n] === prefs.theme
           : Number(j) === Number(prefs.align === 'justify');
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
@@ -195,7 +196,7 @@ function change(b) {
             1.56,
           );
   if (theme !== undefined)
-    prefs.theme = { z: 'azul', 0: 'claro', 1: 'noche' }[theme];
+    prefs.theme = { z: 'blanco', 0: 'claro', 1: 'noche' }[theme];
   if (j !== undefined) prefs.align = +j ? 'justify' : 'left';
   if (b.id === 'interlinea') prefs.line = Number(b.value);
   if (b.id === 'ritmo') {

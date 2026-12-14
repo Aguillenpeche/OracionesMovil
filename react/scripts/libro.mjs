@@ -21,7 +21,7 @@ for (const f of readdirSync('..').filter(
   (f) => /^icono-oraciones2-.+\.png$/.test(f) || f === 'libro.svg',
 ))
   copyFileSync('../' + f, 'app/public/' + f);
-for (const f of readdirSync('.').filter((f) => /^arranque-blanco-\d+x\d+\.png$/.test(f)))
+for (const f of readdirSync('.').filter((f) => /^(?:arranque-blanco-\d+x\d+|iphone-(?:180|192|512))\.png$/.test(f)))
   copyFileSync(f, 'app/public/' + f);
 const manifest = JSON.parse(readFileSync('../manifest.webmanifest', 'utf8'));
 Object.assign(manifest, {

@@ -1,7 +1,7 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-movil:' + base + ':';
-const name = prefix + '4370a0638e090a2c';
+const name = prefix + 'da7c662849db2f2a';
 const files = [
   './',
   'gestos.js',
@@ -93,7 +93,7 @@ self.addEventListener('fetch', (event) => {
         }
         const saved = await cache.match(href);
         if (saved) return saved;
-        const reply = await fetch(event.request);
+        const reply = await fetch(event.request, { cache: href.endsWith('.png') ? 'reload' : 'default' });
         if (reply.ok)
           try {
             await cache.put(href, reply.clone());

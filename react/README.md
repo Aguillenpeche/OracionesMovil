@@ -2,6 +2,8 @@
 
 [Abrir la aplicación](https://aguillenpeche.github.io/OracionesMovil/react/) · [Abrir la edición móvil habitual](https://aguillenpeche.github.io/OracionesMovil/)
 
+[Instalar en iPhone con el icono blanco](https://aguillenpeche.github.io/OracionesMovil/react/iphone.html). En Safari, pulsa **Compartir → Añadir a pantalla de inicio** y activa **Abrir como app web**. Si ya hay otro icono instalado, consérvalo mientras compruebas el nuevo. Las dos instalaciones pueden tener datos locales distintos.
+
 ## Instalar y usar
 
 En iPhone, abre el libro en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**. Una vez descargada, comprueba el estado en **Más opciones → Instalación y uso sin conexión**.
