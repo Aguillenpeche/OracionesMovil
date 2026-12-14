@@ -1,0 +1,139 @@
+import { useEffect, useState } from 'react';
+
+import { Button } from './elementos';
+type Prompt = Event & { prompt: () => Promise<void> };
+export function useInstall() {
+  const [status, setStatus] = useState('Preparando la copia en el dispositivo…');
+  const [prompt, setPrompt] = useState<Prompt | null>(null);
+  const [installed, setInstalled] = useState(
+    () =>
+      !!(navigator as Navigator & { standalone?: boolean }).standalone ||
+      matchMedia('(display-mode: standalone)').matches,
+  );
+  useEffect(() => {
+    const offer = (e: Event) => {
+      e.preventDefault();
+      setPrompt(e as Prompt);
+    };
+    const done = () => {
+      setPrompt(null);
+      setInstalled(true);
+    };
+    window.addEventListener('beforeinstallprompt', offer);
+    window.addEventListener('appinstalled', done);
+    const service = navigator.serviceWorker;
+    let controlled = Boolean(service?.controller?.scriptURL === new URL('./sw.js', location.href).href);
+    const update = () => {
+      if (
+        controlled &&
+        !document.hidden &&
+        document.body.classList.contains('home') &&
+        !document.querySelector('dialog[open],#ajustes') &&
+        !scrollY
+      )
+        location.reload();
+      controlled = true;
+    };
+    const register = async () => {
+      if (!service || !window.isSecureContext || import.meta.env.DEV) {
+        setStatus(
+          'Abre la versión publicada desde Safari o Chrome para guardar el libro sin conexión.',
+        );
+        return;
+      }
+      try {
+        service.addEventListener('controllerchange', update);
+        const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
+        const check = async () => {
+          if (registration.active?.state !== 'activated') return;
+          const channel = new MessageChannel();
+          channel.port1.onmessage = (e) => {
+            setStatus(
+              e.data
+                ? 'Libro guardado para leer sin conexión.'
+                : 'No se pudo completar la descarga. Abre otra vez con conexión.',
+            );
+            channel.port1.close();
+          };
+          registration.active.postMessage('ready', [channel.port2]);
+        };
+        const installing = registration.installing;
+        installing?.addEventListener('statechange', () => {
+          if (installing.state === 'redundant' && !registration.active)
+            setStatus('Descarga incompleta. Abre otra vez con conexión.');
+          void check();
+        });
+        if (registration.active) void check();
+        else await service.ready.then(check);
+      } catch {
+        setStatus('No se pudo confirmar la copia sin conexión. Vuelve a abrir la app con internet.');
+      }
+    };
+    void register();
+    return () => {
+      window.removeEventListener('beforeinstallprompt', offer);
+      window.removeEventListener('appinstalled', done);
+      service?.removeEventListener('controllerchange', update);
+    };
+  }, []);
+  return {
+    status,
+    prompt,
+    installed,
+    install: async () => {
+      if (prompt) {
+        setPrompt(null);
+        await prompt.prompt();
+      }
+    },
+  };
+}
+
+export function Instalar({
+  app,
+
+  close,
+}: {
+  app: ReturnType<typeof useInstall>;
+
+  close: () => void;
+}) {
+  return (
+    <>
+      {app.installed ? (
+        <p className="lead">El libro se está usando como aplicación.</p>
+      ) : (
+        <>
+          {app.prompt && (
+            <Button action={app.install} icon="download" style="btn principal full">
+              Instalar en el dispositivo
+            </Button>
+          )}
+          <p className="smalltitle">iPhone y iPad</p>
+          <p className="lead">
+            En Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». Si aparece «Abrir como app
+            web», déjalo activado. Pulsa «Añadir».
+          </p>
+          <p className="smalltitle">Android</p>
+          <p className="lead">
+            En el menú de Chrome selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».
+          </p>
+        </>
+      )}
+      <p role="status" className="mensaje">
+        {app.status}
+      </p>
+      <p className="lead">
+        Tras la primera descarga puedes rezar sin cobertura. Algunas voces del dispositivo requieren
+        conexión.
+      </p>
+      <p className="lead">
+        Libro de oraciones · Prueba React. Las favoritas, las intenciones y los ajustes de esta versión
+        se guardan por separado en este dispositivo.
+      </p>
+      <Button style="btn principal full" action={close} icon="check">
+        Entendido
+      </Button>
+    </>
+  );
+}

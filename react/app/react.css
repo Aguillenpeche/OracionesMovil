@@ -1,0 +1,191 @@
+/* Complementos de la edición en React. El diseño general es el del libro móvil. */
+#app {
+  min-width: 0;
+}
+#p-index .list a.row .t small {
+  display: block;
+  overflow: visible;
+  text-wrap: pretty;
+}
+#p-index #hint .row .t small {
+  overflow-wrap: anywhere;
+}
+#favs .list .guardada {
+  padding-block: 0;
+  gap: 6px;
+  align-items: center;
+}
+#favs .guardada .t {
+  flex: 1;
+  padding-block: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.guardada .fav {
+  background: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  color: var(--accent);
+  border-radius: 50%;
+}
+.guardada .fav svg {
+  stroke: currentColor;
+  fill: currentColor;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+}
+#dialogo .lead,
+.modal-header h2,
+.modal-content .indice-link,
+.ifm label {
+  overflow-wrap: anywhere;
+}
+.k-or .mini a {
+  white-space: nowrap;
+}
+#p-rosario .hero {
+  gap: 9px;
+}
+.contar,
+.copiar,
+.reinicio {
+  font: 700 15px/1.35 var(--fu);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  margin: 0 auto;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.copiar {
+  margin-top: 16px;
+}
+.contar:active,
+.copiar:active,
+.reinicio:active,
+.paso:active {
+  background: var(--tint);
+}
+.contar .ico {
+  width: 21px;
+  height: 21px;
+}
+.contador {
+  text-align: center;
+}
+.contador select {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.contador .misterio {
+  font: 740 13px/1.4 var(--fu);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin: 18px 0 7px;
+}
+.contador h3 {
+  margin: 0 auto;
+  font: 800 clamp(21px, 1.44rem, 28px)/1.2 var(--fu);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.contador .referencia,
+.contador .fruto {
+  color: var(--soft);
+  font: 560 15px/1.45 var(--fu);
+  margin: 8px 0;
+  text-wrap: balance;
+}
+.contador .fruto b {
+  color: var(--accent);
+  margin-right: 4px;
+}
+.cuentas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 330px;
+  margin: 21px auto 8px;
+  padding-inline: 5px;
+}
+.cuentas span {
+  border: 1.7px solid var(--soft);
+  border-radius: 50%;
+  width: clamp(13px, 4.2vw, 18px);
+  aspect-ratio: 1;
+}
+.cuentas span.rezada {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.contador .progreso {
+  font: 750 16px/1.4 var(--fu);
+  margin: 12px auto;
+  color: var(--ink);
+}
+.control {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin: 12px auto;
+  max-width: 360px;
+}
+.control > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 15px;
+  min-height: 57px;
+  font: 780 17px/1.35 var(--fu);
+  padding: 10px;
+}
+.control .sumar {
+  background: var(--action);
+  color: var(--on-action);
+  flex: 1;
+}
+.control .sumar:active {
+  opacity: 0.78;
+}
+.control .paso {
+  background: var(--tint);
+  color: var(--accent);
+  width: 56px;
+}
+.control .paso:disabled {
+  opacity: 0.4;
+}
+.contador .lead {
+  min-height: 2.9em;
+  text-wrap: balance;
+}
+.contador .reiniciar {
+  padding-block: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cuentas span,
+  .control .sumar {
+    transition:
+      background 0.16s ease,
+      opacity 0.16s ease;
+  }
+}

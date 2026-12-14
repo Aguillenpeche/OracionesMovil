@@ -1,0 +1,381 @@
+import '../../lector.css';
+import '../../movil.css';
+import './react.css';
+import { configurarGestos } from '../../gestos.js';
+import { createRoot } from 'react-dom/client';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { book, valid, defaults, audio, type Prefs, type DialogName } from './modelo';
+import { keep, read, previous, normalize, startDay, combine, type Personal } from './datos';
+import { now } from '../../utilidades.js';
+import { useNavigation } from './navegacion';
+import { Ajustes, Cabecera, Navegacion } from './ui/barras';
+import { Capitulo, Portada, Stars, Buscar, Favoritas, Rosario } from './ui/paginas';
+import { Intenciones } from './ui/intenciones';
+import { Contador } from './ui/contador';
+import { Dialogo } from './ui/dialogos';
+import { Button, LinkRow } from './ui/elementos';
+import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
+import { Instalar, useInstall } from './ui/instalar';
+
+configurarGestos(window);
+
+function useKeepAwake(active: boolean) {
+  useEffect(() => {
+    if (!active || !navigator.wakeLock) return;
+    let lock: WakeLockSentinel | undefined,
+      pending = false,
+      cancelled = false;
+    const request = async () => {
+      if (document.hidden || pending || (lock && !lock.released)) return;
+      pending = true;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        if (cancelled) void lock.release();
+      } catch {
+        /* El ahorro de batería puede impedir mantener la pantalla encendida. */
+      } finally {
+        pending = false;
+      }
+    };
+    void request();
+    document.addEventListener('visibilitychange', request);
+    return () => {
+      cancelled = true;
+      void lock?.release();
+      document.removeEventListener('visibilitychange', request);
+    };
+  }, [active]);
+}
+
+function App() {
+  const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [panel, setPanel] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [message, setMessage] = useState('');
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...read('ajustes', {}) }));
+  const timeout = useRef(0);
+  const notify = useCallback((text: string) => {
+    clearTimeout(timeout.current);
+    setMessage(text);
+    if (text) timeout.current = window.setTimeout(() => setMessage(''), 3200);
+  }, []);
+
+  const [query, setQuery] = useState('');
+  const [data, setData] = useState<Personal>(() => normalize(read('datos', null), now(), valid));
+  const [source, setSource] = useState<Personal | null>(null);
+  const [active, setActive] = useState('');
+  const [canCopy, setCanCopy] = useState(false);
+  const save = (value: Personal) => {
+    if (!keep('datos', value)) {
+      notify('El navegador no ha podido guardar los cambios en este dispositivo.');
+      return false;
+    }
+    setData(value);
+    return true;
+  };
+  useEffect(() => {
+    let timer = 0;
+    function refresh() {
+      clearTimeout(timer);
+      const day = now();
+      setData((old) => startDay(old, day));
+      if (!data.imported) {
+        const prior = previous(day, valid);
+        setCanCopy(!!(prior.favorites.length || prior.intentions.length));
+      } else setCanCopy(false);
+      const next = new Date();
+      next.setHours(24, 0, 0, 100);
+      timer = window.setTimeout(refresh, Math.max(next.getTime() - Date.now(), 500));
+    }
+    const resume = () => {
+      if (!document.hidden) refresh();
+    };
+    refresh();
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [data.imported]);
+  function toggleFavorite(href: string) {
+    if (!valid.has(href)) return;
+    const favorites = data.favorites.includes(href)
+      ? data.favorites.filter((h) => h !== href)
+      : [href, ...data.favorites];
+    save({ ...data, favorites });
+  }
+  const voice = useVoice(prefs, notify, () => {
+    setPanel(false);
+    setDialog('screen');
+  });
+  const app = useInstall();
+  function open(name: DialogName | null) {
+    voice.player.stopPreview();
+    setPanel(false);
+    if (name === 'more') setActive(nav.entry()?.href || '');
+    if (name === 'copy') setSource(previous(data.day, valid));
+    setDialog(name);
+    notify('');
+  }
+  const close = () => open(null);
+
+  const nav = useNavigation(
+    () => {
+      close();
+      voice.player.stop();
+    },
+    () => setQuery(''),
+  );
+  const { key, reading } = nav.current;
+  const copy = canCopy && !data.imported ? () => open('copy') : undefined;
+  useLayoutEffect(() => {
+    if (!reading) setFocus(false);
+  }, [reading]);
+  const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
+  useKeepAwake((reading && focus) || dialog === 'decade');
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('azul', prefs.theme === 'azul');
+    root.classList.toggle('noche', prefs.theme === 'noche');
+    root.classList.toggle('just', prefs.align === 'justify');
+    root.classList.toggle('orando', focus && reading);
+    root.style.setProperty('--fs', String(prefs.scale));
+    root.style.setProperty('--tlh', String(prefs.line));
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = {
+      azul: '#13243A',
+      claro: '#FAF6EF',
+      noche: '#0E151F',
+    }[prefs.theme];
+    if (anchor.current?.node.isConnected)
+      window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top);
+    anchor.current = null;
+  }, [prefs, focus, reading]);
+  useEffect(() => {
+    const click = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);
+    };
+    const handle = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !dialog) {
+        if (panel) setPanel(false);
+        else if (voice.player.active()) voice.player.stop();
+        else setFocus(false);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        nav.go('buscar');
+      }
+    };
+    document.addEventListener('pointerdown', click);
+    document.addEventListener('keydown', handle);
+    return () => {
+      document.removeEventListener('pointerdown', click);
+      document.removeEventListener('keydown', handle);
+    };
+  }, [dialog, panel, voice.player, key]);
+  function change(values: Partial<Prefs>) {
+    const node = reading && nav.top();
+    if (node) anchor.current = { node, top: node.getBoundingClientRect().top };
+    if ('voice' in values || 'rate' in values) voice.player.stop();
+    const settings = { ...prefs, ...values };
+    setPrefs(settings);
+    if (!keep('ajustes', settings)) notify('No se pudieron guardar los ajustes.');
+  }
+  function menu() {
+    return (
+      <>
+        {reading && audio && (
+          <Button
+            icon={voice.playback === 'idle' ? 'volume-2' : 'square'}
+            action={() => {
+              close();
+              if (voice.player.active()) voice.player.stop();
+              else voice.player.play();
+            }}
+          >
+            {voice.playback === 'idle' ? 'Escuchar esta oración' : 'Detener lectura'}
+          </Button>
+        )}
+        {reading && active && (
+          <Button
+            icon={data.favorites.includes(active) ? 'bookmark-check' : 'bookmark'}
+            action={() => {
+              close();
+              toggleFavorite(active);
+            }}
+          >
+            {data.favorites.includes(active) ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+          </Button>
+        )}
+        {reading && (
+          <Button action={() => open('jump')} icon="list">
+            Índice del capítulo
+          </Button>
+        )}
+        {!reading && nav.resume && (
+          <LinkRow to={nav.resume.mark}>Continuar en «{nav.resume.title}»</LinkRow>
+        )}
+        {key !== 'buscar' && <LinkRow to="buscar">Buscar una oración</LinkRow>}
+        {key !== 'favoritas' && <LinkRow to="favoritas">Favoritas</LinkRow>}
+        {key !== 'intenciones' && <LinkRow to="intenciones">Mis intenciones</LinkRow>}
+        {key !== 'rosario' && <LinkRow to="rosario">Santo Rosario</LinkRow>}
+        {(key === 'c10' || key === 'rosario') && (
+          <Button action={() => open('decade')} icon="list">
+            Contar avemarías
+          </Button>
+        )}
+        <Button action={() => open('advanced')} icon="settings-2">
+          Interlineado y voz
+        </Button>
+        {copy && (
+          <Button action={copy} icon="book-marked">
+            Copiar favoritas e intenciones
+          </Button>
+        )}
+        <Button action={() => open('install')} icon="download">
+          Instalación y uso sin conexión
+        </Button>
+      </>
+    );
+  }
+  function content() {
+    switch (dialog) {
+      case 'more':
+        return menu();
+      case 'jump':
+        return book.catalogue
+          .filter((e) => e.key === key)
+          .map((e) => (
+            <LinkRow key={e.href} to={e.href}>
+              {e.title}
+            </LinkRow>
+          ));
+      case 'advanced':
+        return <VozAvanzada prefs={prefs} change={change} voice={voice} close={close} />;
+      case 'screen':
+        return (
+          <>
+            <p className="lead">
+              Desliza dos dedos hacia abajo desde el borde superior de la pantalla.
+            </p>
+            <article className="texto-voz" lang="es-ES">
+              {voice.screen.paragraphs.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+            </article>
+            {voice.screen.sample ? (
+              <Button action={() => open('advanced')} style="btn full" icon="chevron-left">
+                Volver a los ajustes
+              </Button>
+            ) : (
+              <Button action={close} style="btn full" icon="check">
+                Cerrar
+              </Button>
+            )}
+          </>
+        );
+      case 'decade':
+        return <Contador key={data.day} day={data.day} />;
+      case 'install':
+        return <Instalar app={app} close={close} />;
+      case 'copy':
+        return (
+          source && (
+            <>
+              <p className="lead">
+                En este navegador hay {source.favorites.length}{' '}
+                {source.favorites.length === 1 ? 'favorita' : 'favoritas'} y {source.intentions.length}{' '}
+                {source.intentions.length === 1 ? 'intención' : 'intenciones'} del libro anterior.
+              </p>
+              <p className="lead">
+                Se añadirán a esta prueba sin duplicarlas. Los datos del otro libro se conservarán y los
+                cambios posteriores quedarán en cada versión.
+              </p>
+              <Button
+                style="btn principal full"
+                icon="check"
+                action={() => {
+                  close();
+                  if (save(combine(data, source))) notify('Favoritas e intenciones copiadas.');
+                }}
+              >
+                Copiar a este libro
+              </Button>
+              <Button style="btn full" action={close}>
+                Cancelar
+              </Button>
+            </>
+          )
+        );
+    }
+  }
+  return (
+    <div onClick={nav.follow}>
+      <a className="skip" href="#contenido">
+        Ir al contenido
+      </a>
+      <Cabecera
+        title={nav.title}
+        back={nav.back}
+        open={open}
+        panel={panel}
+        toggle={() => setPanel(!panel)}
+      />
+      {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
+      <main id="contenido" tabIndex={-1}>
+        <Stars.Provider value={{ items: data.favorites, toggle: toggleFavorite }}>
+          <section
+            key={key}
+            id={'p-' + key}
+            data-key={key}
+            className={'pg on' + (key === 'index' ? ' home' : '')}
+          >
+            {key === 'index' ? (
+              <Portada
+                data={data}
+                resume={nav.resume}
+                install={app.installed ? undefined : () => open('install')}
+              />
+            ) : key === 'rosario' ? (
+              <Rosario date={data.day} counter={() => open('decade')} />
+            ) : key === 'favoritas' ? (
+              <Favoritas copy={copy} />
+            ) : key === 'intenciones' ? (
+              <Intenciones data={data} save={save} copy={copy} />
+            ) : key === 'buscar' ? (
+              <Buscar query={query} change={setQuery} />
+            ) : (
+              <Capitulo id={key} />
+            )}
+          </section>
+        </Stars.Provider>
+      </main>
+      <Navegacion
+        page={key}
+        reading={reading}
+        focus={focus}
+        toggle={() => {
+          setFocus(!focus);
+          notify(
+            focus
+              ? 'Modo «En oración» desactivado.'
+              : navigator.wakeLock
+                ? 'Modo «En oración» activado.'
+                : 'Modo «En oración» activado. La pantalla puede bloquearse.',
+          );
+        }}
+      />
+      <Reproductor voice={voice} />
+      <div className="emaviso" role="status" aria-live="polite" id="aviso">
+        {message}
+      </div>
+      {dialog && (
+        <Dialogo name={dialog} close={close}>
+          {content()}
+        </Dialogo>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById('app')!).render(<App />);

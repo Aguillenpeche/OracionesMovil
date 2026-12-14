@@ -1,0 +1,35 @@
+# Libro de oraciones · React
+
+[Abrir la prueba](https://aguillenpeche.github.io/OracionesMovil/react/) · [Abrir la edición móvil habitual](https://aguillenpeche.github.io/OracionesMovil/)
+
+## Instalar y usar
+
+En iPhone, abre la prueba en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**. La prueba se identifica como «Oraciones · Prueba». Una vez descargada, comprueba el estado en **Más opciones → Instalación y uso sin conexión**.
+
+- La portada indica los misterios del día y ofrece el Ángelus o el Regina Caeli. «Continuar leyendo» vuelve al último pasaje.
+- En **Rosario → Contar avemarías** puedes marcar cada una de las diez avemarías de los cinco misterios, retroceder una cuenta y retomar el recuento en el día. Al terminar puedes pasar a las oraciones finales.
+- La estrella guarda una oración en Favoritas. El buscador admite palabras sin tildes. El modo «En oración» recoge la navegación e intenta mantener la pantalla encendida.
+- En **Aa → Interlineado y voz** puedes escoger entre las voces disponibles en el dispositivo. En iPhone también puedes utilizar «Leer pantalla». Algunas voces pueden requerir conexión.
+
+## Datos del dispositivo
+
+Esta prueba utiliza sus propios ajustes, favoritas, intenciones, punto de lectura y contador. Si el mismo navegador puede acceder a los datos del libro anterior, **Más opciones → Copiar favoritas e intenciones** permite añadirlos una vez. Las copias quedan separadas. Al cambiar de día se reinician las casillas de las intenciones y el contador del Rosario.
+
+Los datos personales se guardan en el almacenamiento local del navegador. La aplicación no los envía a GitHub ni a un servidor de datos. Se pueden perder si se borran los datos del sitio.
+
+## Desarrollo y publicación
+
+El proyecto usa React, TypeScript y Vite con Node.js 24. Desde la raíz del repositorio, ejecuta
+
+```sh
+cd react
+npm ci --ignore-scripts
+npm test
+npm run dev
+```
+
+El código de la interfaz está en `app/`. El script `scripts/libro.mjs` extrae los 16 capítulos y el índice del documento `../index.html`. El calendario, el buscador, la división silábica, los gestos y los estilos aprovechan módulos del libro móvil. Los recursos de la versión compilada se sirven desde esta carpeta. No se requiere un servidor adicional.
+
+Para preparar la publicación usa `npm run publicar`. Vuelve a compilar, ejecuta las pruebas y copia la salida verificada a esta carpeta. Revisa los cambios de `react/` y conserva las ramas `main` y `gh-pages` sincronizadas. GitHub Pages sirve directamente la rama `gh-pages`. Los cambios futuros en los textos o recursos de la edición móvil se incorporan al volver a compilar.
+
+Las licencias de las tipografías se conservan en [licencias.txt](../licencias.txt).
