@@ -9,10 +9,12 @@ export function Intenciones({
   data,
   save,
   copy,
+  copias,
 }: {
   data: Personal;
   save: (data: Personal) => boolean;
   copy?: () => void;
+  copias: () => void;
 }) {
   const [manage, setManage] = useState(false);
   const [edit, setEdit] = useState('');
@@ -167,7 +169,12 @@ export function Intenciones({
           )}
         </div>
       </form>
-      <p className="intro">Solo se guarda en este dispositivo.</p>
+      <p className="intro">
+        Tus intenciones y sus copias automáticas se guardan en este dispositivo.
+      </p>
+      <button className="copiar" onClick={copias}>
+        <Icon name="clock-3" /> Copias de seguridad
+      </button>
       {copy && (
         <button className="copiar" onClick={copy}>
           Copiar favoritas e intenciones

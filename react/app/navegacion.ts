@@ -315,6 +315,7 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
   const resume = last.current && byHref.get(last.current.href);
   return {
     current,
+    last,
     title,
     back,
     follow,

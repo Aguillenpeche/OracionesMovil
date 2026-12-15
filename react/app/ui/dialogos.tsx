@@ -10,6 +10,7 @@ const titles: Record<DialogName, string> = {
   copy: 'Copiar del otro libro',
   delete: 'Quitar intención',
   decade: 'Contador del Rosario',
+  copias: 'Copias de seguridad',
 };
 export function Dialogo({
   name,

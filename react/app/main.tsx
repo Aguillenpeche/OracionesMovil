@@ -1,13 +1,25 @@
 import '../../lector.css';
 import '../../movil.css';
 import './react.css';
+import './copias.css';
+import { Copias } from './Copias.jsx';
+import { copiasOraciones } from './copiasOraciones.js';
 import { colores, fondoGuardado } from './fondo';
 import { Presencia } from './transiciones';
 import { configurarGestos } from '../../gestos.js';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { book, valid, defaults, audio, type Prefs, type DialogName } from './modelo';
-import { keep, read, previous, normalize, startDay, combine, type Personal } from './datos';
+import {
+  namespace,
+  keep,
+  read,
+  previous,
+  normalize,
+  startDay,
+  combine,
+  type Personal,
+} from './datos';
 import { now } from '../../utilidades.js';
 import { useNavigation } from './navegacion';
 import { Ajustes, Cabecera, Navegacion } from './ui/barras';
@@ -134,6 +146,22 @@ function App() {
     },
     () => setQuery(''),
   );
+  const [recuperacion, restaurada] = useState(0);
+  const [copias] = useState(() =>
+    copiasOraciones(
+      namespace(),
+      defaults,
+      valid,
+      (d: { datos: Personal; ajustes: Prefs; ultima: { href: string; mark: string } | null }) => {
+        voice.player.stop();
+        setPrefs(d.ajustes);
+        setData(d.datos);
+        restaurada((n) => n + 1);
+        nav.last.current = d.ultima;
+      },
+    ),
+  );
+  useEffect(() => copias.iniciar(), [copias]);
   const { key, reading } = nav.current;
   const copy = canCopy && !data.imported ? () => open('copy') : undefined;
   useLayoutEffect(() => {
@@ -148,7 +176,8 @@ function App() {
     root.classList.toggle('orando', focus && reading);
     root.style.setProperty('--fs', String(prefs.scale));
     root.style.setProperty('--tlh', String(prefs.line));
-    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = colores[prefs.theme];
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content =
+      colores[prefs.theme];
     document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content =
       prefs.theme === 'noche' ? 'dark' : 'light';
     if (anchor.current?.node.isConnected)
@@ -236,6 +265,9 @@ function App() {
             Copiar favoritas e intenciones
           </Button>
         )}
+        <Button action={() => open('copias')} icon="clock-3">
+          Copias de seguridad
+        </Button>
         <Button action={() => open('install')} icon="download">
           Instalación y uso sin conexión
         </Button>
@@ -244,6 +276,8 @@ function App() {
   }
   function content() {
     switch (dialog) {
+      case 'copias':
+        return <Copias servicio={copias} />;
       case 'more':
         return menu();
       case 'jump':
@@ -288,12 +322,13 @@ function App() {
             <>
               <p className="lead">
                 En este navegador hay {source.favorites.length}{' '}
-                {source.favorites.length === 1 ? 'favorita' : 'favoritas'} y {source.intentions.length}{' '}
+                {source.favorites.length === 1 ? 'favorita' : 'favoritas'} y{' '}
+                {source.intentions.length}{' '}
                 {source.intentions.length === 1 ? 'intención' : 'intenciones'} del libro anterior.
               </p>
               <p className="lead">
-                Se añadirán a este libro sin duplicarlas. Los datos del otro libro se conservarán. Los
-                cambios posteriores quedarán en cada versión.
+                Se añadirán a este libro sin duplicarlas. Los datos del otro libro se conservarán.
+                Los cambios posteriores quedarán en cada versión.
               </p>
               <Button
                 style="btn principal full"
@@ -347,7 +382,13 @@ function App() {
             ) : key === 'favoritas' ? (
               <Favoritas copy={copy} />
             ) : key === 'intenciones' ? (
-              <Intenciones data={data} save={save} copy={copy} />
+              <Intenciones
+                key={recuperacion}
+                data={data}
+                save={save}
+                copy={copy}
+                copias={() => open('copias')}
+              />
             ) : key === 'buscar' ? (
               <Buscar query={query} change={setQuery} />
             ) : (

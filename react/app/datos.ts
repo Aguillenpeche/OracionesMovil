@@ -8,7 +8,7 @@ export type Personal = {
 };
 export const newId = () =>
   crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
-const namespace = () => 'oraciones-react-1:' + new URL('./', location.href).pathname + ':';
+export const namespace = () => 'oraciones-react-1:' + new URL('./', location.href).pathname + ':';
 function stored(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -22,6 +22,7 @@ export function read<T>(key: string, fallback: T): T {
 export function keep(key: string, value: unknown) {
   try {
     localStorage.setItem(namespace() + key, JSON.stringify(value));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('oraciones-guardado'));
     return true;
   } catch {
     return false;
