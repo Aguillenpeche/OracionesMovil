@@ -16,7 +16,7 @@ export function Tool({ icon, label, action }: { icon: string; label: string; act
 export function LinkRow({ to, children }: { to: string; children: ReactNode }) {
   return (
     <a href={'#' + to} className="indice-link">
-      {children}
+      <span>{children}</span>
       <Icon name="chevron-right" />
     </a>
   );

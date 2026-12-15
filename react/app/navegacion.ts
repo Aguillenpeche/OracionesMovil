@@ -93,7 +93,9 @@ function trackSections() {
       lastY = scrollY;
     }
     if (!nav || !rail || !links.length || motion.moving()) return;
-    const limit = nav.getBoundingClientRect().bottom + 40;
+    // Al cerrar el índice, el bloqueo de desplazamiento suspende temporalmente
+    // la posición fija de la barra. Usamos el mismo margen que al saltar al título.
+    const limit = bar().offsetHeight + nav.offsetHeight + 40;
     let active = 0;
     targets.forEach((n, i) => {
       if (n && n.getBoundingClientRect().top <= limit) active = i;

@@ -34,15 +34,40 @@ function Estrella({ href, title }: { href: string; title: string }) {
     </button>
   );
 }
+// En la barra de lectura basta el nombre corto. El índice y los encabezados
+// conservan los títulos originales de cada oración.
+const titulosExamen: Record<string, string> = {
+  'c12/c12-h1': 'Confesión',
+  'c12/c12-h2': 'Preguntas',
+  'c12/c12-h3': 'Contrición',
+  'c12/c12-h5': 'En latín',
+  'c12/c12-h6': 'Letanías',
+};
+const examen = book.catalogue.filter((entry) => entry.key === 'c12');
+
 // React conserva la posición del texto al cambiar de favorita. Solo se montan
 // los párrafos del capítulo visible, incluidas las versiones en latín.
-function render(n: NodeData, i: number): ReactNode {
+function render(id: string, n: NodeData, i: number): ReactNode {
   if (typeof n === 'string') return n;
   const [tag, attrs, children] = n;
   if (tag === 'star') return <Estrella key={i} href={attrs['data-k']} title={attrs['data-t']} />;
-  return createElement(tag, { ...attrs, key: i }, ...children.map(render));
+  if (id === 'c12' && tag === 'nav' && attrs.className === 'mini')
+    return (
+      <nav {...attrs} key={i}>
+        <ol>
+          {examen.map(({ href, title }) => (
+            <li key={href}>
+              <a href={'#' + href} title={title}>
+                {titulosExamen[href] ?? title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  return createElement(tag, { ...attrs, key: i }, ...children.map((child, j) => render(id, child, j)));
 }
-export const Capitulo = memo(({ id }: { id: string }) => <>{render(book.chapters[id].body, 0)}</>);
+export const Capitulo = memo(({ id }: { id: string }) => <>{render(id, book.chapters[id].body, 0)}</>);
 function Row({
   href,
   title,
@@ -137,7 +162,15 @@ export function Portada({
       </div>
       <div className="list">
         {book.home.map((item) => (
-          <Row key={item.href} {...item} />
+          <Row
+            key={item.href}
+            {...item}
+            hint={
+              item.href === 'c12'
+                ? 'Confesión · Preguntas · Acto de contrición · Salmo 50 · Letanías de la Humildad'
+                : item.hint
+            }
+          />
         ))}
       </div>
       {install && (

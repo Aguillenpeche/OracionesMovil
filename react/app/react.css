@@ -72,8 +72,55 @@ html.blanco :is(.list, .groups, .pn a, nav.recog, nav.mini.pfb, .lectp) {
 .ifm label {
   overflow-wrap: anywhere;
 }
+/* Una pestaña larga puede ocupar dos líneas dentro de la barra desplazable. */
+.k-or .mini li {
+  max-width: 100%;
+}
 .k-or .mini a {
+  overflow-wrap: anywhere;
+}
+/* Los seis apartados del examen quedan a la vista sin desplazar el menú. */
+#p-c12 .mini ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 6px;
+  padding-block: 4px;
+}
+#p-c12 .mini li {
+  width: auto;
+}
+#p-c12 .mini a {
+  padding-inline: 4px;
+  font-size: clamp(14px, 4.2vw, 15px);
+}
+@media (min-width: 640px) {
+  #p-c12 .mini ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+body:has(#p-c12) .bar .bt {
   white-space: nowrap;
+  max-width: 100%;
+}
+#p-c12 .k-or h2 {
+  font-size: clamp(21px, 6vw, 1.55rem);
+}
+#p-c12 .k-or section > h2:first-child {
+  margin-top: 24px;
+}
+#p-c12 :is(.exh, .exam) {
+  --col: clamp(24px, 1.5rem, 32px);
+}
+#p-c12 .exh {
+  padding-left: 0;
+  gap: 0;
+  text-wrap: balance;
+}
+#p-c12 .exh .rom {
+  text-align: center;
+}
+#p-c12 .exam li::before {
+  left: calc(-0.5 * var(--col) - 3px);
 }
 #p-rosario .hero {
   gap: 9px;
