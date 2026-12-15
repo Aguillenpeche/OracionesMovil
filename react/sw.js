@@ -1,8 +1,8 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-react:' + base + ':';
-const name = prefix + 'ce05bae933d21bc2';
-const files = ["assets/index-Bv328WVW.css","assets/index-CrKwDroT.js","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","iphone-180.png","iphone-192.png","iphone-512.png","iphone-maskable-512.png","iphone.html","iphone.webmanifest","libro.svg","manifest.webmanifest"];
+const name = prefix + 'b318f515b2419167';
+const files = ["assets/index-BInrXPOH.js","assets/index-DPXKfHxf.css","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-BggIPFqt.js","assets/signos-DiO99S2J.woff","icono-oraciones2-180.png","icono-oraciones2-192.png","icono-oraciones2-512.png","icono-oraciones2-maskable.png","./","iphone-180.png","iphone-192.png","iphone-512.png","iphone-maskable-512.png","iphone.html","iphone.webmanifest","libro.svg","manifest.webmanifest"];
 const urls = files.map((f) => new URL(f, base).href);
 const versiones = gestionarVersiones(prefix, name, urls);
 async function install() {

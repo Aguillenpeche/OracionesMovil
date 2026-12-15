@@ -20,6 +20,14 @@ html.blanco :is(.list, .groups, .pn a, nav.recog, nav.mini.pfb, .lectp) {
 }
 
 /* Complementos de la edición en React. El diseño general es el del libro móvil. */
+.panel .version-app {
+  display: block;
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
 #app {
   min-width: 0;
 }
