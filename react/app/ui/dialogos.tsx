@@ -69,6 +69,7 @@ export function Dialogo({
       aria-labelledby="modal-heading"
       ref={ref}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         close();
       }}
@@ -79,6 +80,7 @@ export function Dialogo({
           close();
       }}
     >
+      <span className="color-estado-dialogo" aria-hidden="true" />
       <div className="modal-header">
         <h2 id="modal-heading">{titles[name]}</h2>
         <Tool icon="x" label="Cerrar" action={close} />

@@ -1,3 +1,4 @@
+import './borde-ios.js';
 import '../../lector.css';
 import '../../movil.css';
 import './react.css';
