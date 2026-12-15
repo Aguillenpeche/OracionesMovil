@@ -66,30 +66,6 @@
 .historial input[hidden] {
   display: none;
 }
-.hist-titulo,
-.hist-fila {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.hist-titulo {
-  margin: 3px 0 -12px;
-}
-.hist-titulo button {
-  color: var(--hist-color);
-  padding-inline: 2px;
-  border: 0;
-  background: transparent;
-}
-.hist-fila {
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line);
-}
-.hist-fila button {
-  padding-inline: 10px;
-}
 .hist-dato {
   display: grid;
   flex: 1 1 10.8em;
@@ -138,4 +114,90 @@
 }
 .hist-dato span {
   text-wrap: pretty;
+}
+
+/* Acciones del libro dentro del calendario de lecturas. */
+dialog:has(#pickday) .modal-content,
+.dias-calendario {
+  flex: 1;
+}
+.dias-calendario {
+  display: flex;
+  flex-direction: column;
+  scroll-padding-bottom: 132px;
+}
+.dias-calendario > * {
+  flex: none;
+}
+.dias-calendario .volver-fechas {
+  color: var(--accent);
+}
+.fecha-copias {
+  margin: 14px 0 2px;
+  font: 800 17px/1.35 var(--fu);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-align: left;
+  text-transform: none;
+}
+.aviso-copias {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  background: var(--banner, var(--tint));
+  color: var(--ink);
+  border-radius: 12px;
+  font: 600 15px/1.45 var(--fu);
+}
+.ayuda-copias {
+  color: var(--soft);
+  font: 500 14.5px/1.5 var(--fu);
+  margin-bottom: 4px;
+}
+.modal-content .dias-calendario .btn.full {
+  margin-bottom: 4px;
+}
+.ayuda-copias summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  padding-block: 8px;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--ink2);
+}
+.ayuda-copias summary::-webkit-details-marker {
+  display: none;
+}
+.ayuda-copias summary .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.ayuda-copias[open] summary .ico {
+  transform: rotate(90deg);
+}
+.ayuda-copias p {
+  margin: 0 0 12px;
+}
+.acciones-copias {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 14px 0 2px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.acciones-copias .hist-archivos button {
+  flex-basis: 110px;
+}
+@media (max-height: 540px) {
+  .acciones-copias {
+    position: static;
+  }
+  .dias-calendario {
+    scroll-padding-bottom: 0;
+  }
 }

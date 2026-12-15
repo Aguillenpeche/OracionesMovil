@@ -1,4 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Calendario, OpcionCalendario } from './ui/Calendario';
+import { Icon } from './ui/elementos';
+import { agruparPorFecha } from './historial.js';
+import { now, formatDate } from '../../utilidades.js';
+
+const hora = new Intl.DateTimeFormat('es-ES', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
 
 const nombres = {
   automatica: 'Automática',
@@ -37,7 +47,8 @@ export function Copias({ servicio }) {
   const [estado, informar] = useState('');
   const [esperando, esperar] = useState(false);
   const [seleccion, elegir] = useState(null);
-  const [todas, ampliar] = useState(false);
+  const [dia, verDia] = useState(null);
+  const [ultima, marcar] = useState(now);
   const [transferencia, transferir] = useState(null);
   const archivo = useRef(null);
   const titulo = useRef(null);
@@ -79,6 +90,7 @@ export function Copias({ servicio }) {
   function crear() {
     hacer(async () => {
       await servicio.crear();
+      ir(now());
       informar('Copia guardada en este dispositivo.');
       await actualizar();
     }, 'No se pudo crear la copia. Comprueba el espacio disponible.');
@@ -87,6 +99,7 @@ export function Copias({ servicio }) {
     hacer(async () => {
       const n = await servicio.restaurar(seleccion, solo);
       elegir(null);
+      if (!solo || n > 0) ir(now());
       informar(
         solo
           ? n === 0
@@ -194,6 +207,7 @@ export function Copias({ servicio }) {
         </h3>
         <div className="hist-dato">
           <strong>{fechaDe(seleccion)}</strong>
+          {seleccion.tipo && <span>{nombres[seleccion.tipo]}</span>}
           <span>{seleccion.detalle}</span>
         </div>
         {seleccion.datos.datos.intentions.length > 0 && (
@@ -232,87 +246,138 @@ export function Copias({ servicio }) {
         </button>
       </section>
     );
+  function ir(fecha) {
+    informar('');
+    if (fecha) marcar(fecha);
+    verDia(fecha);
+  }
+  function revisar(fila) {
+    hacer(async () => {
+      const datos = await servicio.preparar(fila);
+      elegir({ ...datos, fecha: fila.fecha, tipo: fila.tipo, dia: fila.dia });
+    }, 'No se pudo abrir esta copia. Actualiza la lista o elige otra fecha.');
+  }
+  const grupos = agruparPorFecha(filas);
+  const dias = new Map();
+  for (const [fecha, copias] of grupos) {
+    const reciente = copias[0];
+    dias.set(
+      fecha,
+      copias.length === 1
+        ? nombres[reciente.tipo] + ' · ' + hora.format(reciente.fecha)
+        : copias.length + ' copias · Última a las ' + hora.format(reciente.fecha),
+    );
+  }
+  const copias = grupos.get(dia) || [];
   return (
-    <section className="historial" aria-busy={esperando}>
-      <p>
-        Cada día que uses el libro se guarda una copia en este dispositivo. Se actualiza al cambiar
-        tus intenciones, favoritas, ajustes, lectura o contador del Rosario.
-      </p>
-      <button type="button" className="hist-principal" disabled={esperando} onClick={crear}>
-        Crear copia ahora
-      </button>
-      <div className="hist-archivos">
-        <button
-          type="button"
-          disabled={esperando}
-          onClick={() => {
-            informar('');
-            transferir({});
-          }}
-        >
-          Descargar copia
-        </button>
-        <button type="button" disabled={esperando} onClick={() => archivo.current.click()}>
-          Abrir archivo
-        </button>
-        <input
-          hidden
-          ref={archivo}
-          aria-label="Seleccionar copia"
-          type="file"
-          accept=".json,application/json"
-          onChange={recibir}
-        />
-      </div>
-      {estado && <p role="status">{estado}</p>}
-      {aviso && <p role="alert">{aviso}</p>}
-      <div className="hist-titulo">
-        <h3>Historial</h3>
-        <button type="button" disabled={esperando} onClick={consultar}>
-          Actualizar lista
-        </button>
-      </div>
-      {!filas.length && !aviso && (
-        <p>{esperando ? 'Buscando copias…' : 'Todavía no hay copias.'}</p>
-      )}
-      <div className="hist-lista">
-        {(todas ? filas : filas.slice(0, 4)).map((f) => (
-          <div className="hist-fila" key={f.id}>
-            <div className="hist-dato">
-              <strong>{fechaDe(f)}</strong>
-              <span>
-                {nombres[f.tipo]}
-                {f.detalle ? ' · ' + f.detalle : ''}
-              </span>
-            </div>
-            <button
-              type="button"
-              disabled={esperando}
-              onClick={() =>
-                hacer(async () => {
-                  const datos = await servicio.preparar(f);
-                  elegir({ ...datos, fecha: f.fecha, tipo: f.tipo, dia: f.dia });
-                }, 'No se pudo abrir esta copia. Actualiza la lista o elige otra fecha.')
-              }
-            >
-              Restaurar
+    <Calendario
+      current={ultima}
+      today={now()}
+      days={dias}
+      go={ir}
+      busy={esperando}
+      message={estado || aviso}
+      notice={
+        <>
+          {estado && (
+            <p className="aviso-copias" role="status">
+              {estado}
+            </p>
+          )}
+          {aviso && (
+            <p className="aviso-copias" role="alert">
+              {aviso}
+            </p>
+          )}
+          {!dia && !filas.length && !aviso && (
+            <p className="lead" role="status">
+              {esperando ? 'Buscando copias…' : 'Todavía no hay copias.'}
+            </p>
+          )}
+        </>
+      }
+      after={
+        <>
+          <button type="button" className="btn full" disabled={esperando} onClick={consultar}>
+            <Icon name="refresh-cw" /> Actualizar lista
+          </button>
+          <details className="ayuda-copias">
+            <summary>
+              <Icon name="chevron-right" /> Cómo se guardan las copias
+            </summary>
+            <p>
+              Cada día que uses el libro se guarda una copia en este dispositivo. Se actualiza al
+              cambiar tus intenciones, favoritas, ajustes, lectura o contador del Rosario.
+            </p>
+            <p>
+              Se conservan 12 copias diarias, 12 manuales, el cambio anterior, 3 previas a restaurar
+              y 3 anteriores a editar o borrar intenciones.
+            </p>
+            <p>
+              Si borras los datos de la app puedes perder el historial. Para cambiar de móvil,
+              descarga una copia cifrada y guarda la contraseña por separado.
+            </p>
+          </details>
+          <div className="historial acciones-copias">
+            <button type="button" className="hist-principal" disabled={esperando} onClick={crear}>
+              Crear copia ahora
             </button>
+            <div className="hist-archivos">
+              <button
+                type="button"
+                disabled={esperando}
+                onClick={() => {
+                  informar('');
+                  transferir({});
+                }}
+              >
+                Descargar copia
+              </button>
+              <button type="button" disabled={esperando} onClick={() => archivo.current.click()}>
+                Abrir archivo
+              </button>
+              <input
+                hidden
+                ref={archivo}
+                aria-label="Seleccionar copia"
+                type="file"
+                accept=".json,application/json"
+                onChange={recibir}
+              />
+            </div>
           </div>
-        ))}
-      </div>
-      {filas.length > 4 && (
-        <button type="button" onClick={() => ampliar(!todas)}>
-          {todas ? 'Ver menos' : 'Ver las ' + filas.length + ' copias'}
-        </button>
+        </>
+      }
+    >
+      {dia && (
+        <>
+          <button
+            type="button"
+            className="indice-link volver-fechas"
+            onClick={() => ir(null)}
+            disabled={esperando}
+          >
+            <Icon name="chevron-left" /> Todas las fechas
+          </button>
+          <h3 className="fecha-copias" aria-live="polite">
+            {formatDate(dia, true)}
+          </h3>
+          {!copias.length && (
+            <p role="status" className="lead">
+              No hay copias de este día.
+            </p>
+          )}
+          {copias.map((f) => (
+            <OpcionCalendario
+              key={f.id}
+              title={hora.format(f.fecha) + ' · ' + nombres[f.tipo]}
+              detail={f.detalle}
+              busy={esperando}
+              action={() => revisar(f)}
+            />
+          ))}
+        </>
       )}
-      <p>
-        Se conservan 12 copias diarias, 12 manuales, el cambio anterior, 3 previas a restaurar y 3
-        anteriores a editar o borrar intenciones.
-      </p>
-      <p>
-        Si borras los datos de la app puedes perder el historial. Para cambiar de móvil, descarga
-        una copia cifrada y guarda la contraseña por separado.
-      </p>
-    </section>
+    </Calendario>
   );
 }

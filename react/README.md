@@ -46,11 +46,13 @@ Las licencias de las tipografías se conservan en [licencias.txt](../licencias.t
 
 En la edición React y su acceso para iPhone, abre **Mis intenciones → Copias de seguridad** o **Más opciones → Copias de seguridad**. Las dos entradas usan el almacenamiento que iOS o el navegador asigne a cada instalación. La primera copia se crea al abrir la nueva versión. Cada día de uso se actualiza al volver al libro y al guardar intenciones, favoritas, ajustes, punto de lectura y contador del Rosario. Si el libro permanece cerrado no se realizan tareas en segundo plano.
 
+El calendario muestra los días con copias, del más reciente al más antiguo. Pulsa una fecha o elígela en **Ir a una fecha** y pulsa **Ir**. Verás cada copia de ese día con su hora, tipo y número de intenciones y favoritas. Pulsa una para revisarla antes de confirmar. **Todas las fechas** vuelve al calendario.
+
 El historial local en IndexedDB conserva las 12 últimas copias diarias, 12 manuales, el cambio anterior, 3 anteriores a editar o quitar intenciones y 3 previas a restaurar. Las fechas muestran la hora local. El listado muestra cantidades y fechas sin nombres ni motivos. Las copias locales, como los datos de la app, dependen del almacenamiento del navegador. Se pueden perder si se borran los datos o se pierde el dispositivo.
 
 - **Crear copia ahora** añade una copia manual al dispositivo.
 - **Descargar copia** genera un archivo cifrado en el dispositivo con AES-GCM de 256 bits y PBKDF2-SHA-256 con 600 000 iteraciones. Elige una contraseña de 10 caracteres o más y guárdala por separado. Sin ella no podrás abrir el archivo. La app no guarda esta contraseña ni envía el archivo a ningún servidor.
-- **Abrir archivo** permite recuperar la copia en otro móvil. También puedes pulsar **Restaurar** en una fecha del historial local. Revisa las cantidades y elige **Añadir intenciones que faltan** para conservar la lista actual, o **Restaurar todo** para volver al estado de la copia.
+- **Abrir archivo** permite recuperar la copia en otro móvil. Revisa las cantidades y elige **Añadir intenciones que faltan** para conservar la lista actual, o **Restaurar todo** para volver al estado de la copia.
 - El libro guarda una copia antes de cada restauración que cambia datos. Recupera **Antes de restaurar** para deshacerla. Al cambiar de día se reinician las casillas de las intenciones y el contador, como en la lectura habitual.
 
 La edición clásica mantiene su propio almacenamiento. Para incorporar sus intenciones, usa la opción de copia del libro anterior cuando esté disponible.
