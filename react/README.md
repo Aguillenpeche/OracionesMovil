@@ -15,6 +15,10 @@ En iPhone, abre el libro en Safari y pulsa **Compartir → Añadir a pantalla de
 
 En **Aa → Fondo**, elige **Blanco**, **Claro** (marfil) o **Noche**. Al abrir la aplicación aparece el logotipo sobre blanco. La portada lo sustituye en cuanto está lista, sin temporizador, con el fondo elegido. Quienes usaban Azul pasan a Blanco y las demás preferencias se conservan.
 
+## Actualizaciones
+
+Cuando hay una versión nueva lista, al abrir la app o volver a ella puedes elegir **Actualizar ahora** o **Más tarde**. Si lo dejas para más tarde, seguirás usando la misma versión aunque cierres la app. Se te volverá a preguntar al abrirla. La primera instalación no muestra este aviso.
+
 ## Datos del dispositivo
 
 Esta versión utiliza sus propios ajustes, favoritas, intenciones, punto de lectura y contador. Si el mismo navegador puede acceder a los datos del libro anterior, **Más opciones → Copiar favoritas e intenciones** permite añadirlos una vez. Las copias quedan separadas. Al cambiar de día se reinician las casillas de las intenciones y el contador del Rosario.
