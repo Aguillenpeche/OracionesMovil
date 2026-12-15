@@ -78,6 +78,18 @@ export function Copias({ servicio }) {
       actualizar,
       'No se pudo leer el historial. Comprueba el almacenamiento e inténtalo de nuevo.',
     );
+  function refrescar(e) {
+    // Aunque la lectura local sea instantánea, el giro confirma el toque.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      e.currentTarget
+        .querySelector('svg')
+        ?.animate?.([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], {
+          duration: 480,
+          easing: 'cubic-bezier(.22,.75,.22,1)',
+        });
+    }
+    consultar();
+  }
   useEffect(() => {
     consultar();
   }, []);
@@ -298,7 +310,7 @@ export function Copias({ servicio }) {
       }
       after={
         <>
-          <button type="button" className="btn full" disabled={esperando} onClick={consultar}>
+          <button type="button" className="btn full" disabled={esperando} onClick={refrescar}>
             <Icon name="refresh-cw" /> Actualizar lista
           </button>
           <details className="ayuda-copias">

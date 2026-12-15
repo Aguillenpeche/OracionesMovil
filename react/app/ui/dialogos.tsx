@@ -65,6 +65,7 @@ export function Dialogo({
   return (
     <dialog
       id="dialogo"
+      data-dialogo={name}
       aria-labelledby="modal-heading"
       ref={ref}
       onCancel={(e) => {

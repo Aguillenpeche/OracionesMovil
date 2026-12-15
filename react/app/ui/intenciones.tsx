@@ -172,7 +172,7 @@ export function Intenciones({
       <p className="intro">
         Tus intenciones y sus copias automáticas se guardan en este dispositivo.
       </p>
-      <button className="copiar" onClick={copias}>
+      <button className="copiar abrir-copias" onClick={copias}>
         <Icon name="clock-3" /> Copias de seguridad
       </button>
       {copy && (

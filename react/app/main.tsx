@@ -265,7 +265,7 @@ function App() {
             Copiar favoritas e intenciones
           </Button>
         )}
-        <Button action={() => open('copias')} icon="clock-3">
+        <Button action={() => open('copias')} icon="clock-3" style="indice-link abrir-copias">
           Copias de seguridad
         </Button>
         <Button action={() => open('install')} icon="download">
