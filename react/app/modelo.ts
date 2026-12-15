@@ -33,6 +33,17 @@ export const book: {
   icons: { focus: string; rosary: string; angelus: string };
   index: { letter: string; id: string; items: { title: string; href: string; italic: boolean }[] }[];
 } = JSON.parse(rawBook);
+// Las preguntas forman parte del examen y las dos versiones del salmo
+// comparten acceso. El catálogo completo se mantiene para búsquedas y marcadores.
+export const menuExamen = [
+  { href: 'c12/c12-h1', title: 'Examen de conciencia' },
+  { href: 'c12/c12-h3', title: 'Acto de contrición' },
+  { href: 'c12/c12-h4', title: 'Salmo 50' },
+  { href: 'c12/c12-h6', title: 'Letanías de la humildad' },
+];
+export function indiceCapitulo(key: string) {
+  return key === 'c12' ? menuExamen : book.catalogue.filter((entry) => entry.key === key);
+}
 export const byHref = new Map(book.catalogue.map((e) => [e.href, e]));
 export const valid = new Set(byHref.keys());
 export const paths = new Map(book.tabs.map((t) => [t.href, t.d]));

@@ -7,7 +7,7 @@ import {
   Fragment,
   type ReactNode,
 } from 'react';
-import { book, byHref, paths, type NodeData, type Entry } from '../modelo';
+import { book, byHref, menuExamen, paths, type NodeData, type Entry } from '../modelo';
 import { daily, matches } from '../../../oraciones.js';
 import { formatDate, fold } from '../../../utilidades.js';
 import type { Personal } from '../datos';
@@ -34,16 +34,7 @@ function Estrella({ href, title }: { href: string; title: string }) {
     </button>
   );
 }
-// En la barra de lectura basta el nombre corto. El índice y los encabezados
-// conservan los títulos originales de cada oración.
-const titulosExamen: Record<string, string> = {
-  'c12/c12-h1': 'Confesión',
-  'c12/c12-h2': 'Preguntas',
-  'c12/c12-h3': 'Contrición',
-  'c12/c12-h5': 'En latín',
-  'c12/c12-h6': 'Letanías',
-};
-const examen = book.catalogue.filter((entry) => entry.key === 'c12');
+const resumenExamen = menuExamen.slice(1).map(({ title }) => title).join(' · ');
 
 // React conserva la posición del texto al cambiar de favorita. Solo se montan
 // los párrafos del capítulo visible, incluidas las versiones en latín.
@@ -55,11 +46,9 @@ function render(id: string, n: NodeData, i: number): ReactNode {
     return (
       <nav {...attrs} key={i}>
         <ol>
-          {examen.map(({ href, title }) => (
+          {menuExamen.map(({ href, title }) => (
             <li key={href}>
-              <a href={'#' + href} title={title}>
-                {titulosExamen[href] ?? title}
-              </a>
+              <a href={'#' + href}>{title}</a>
             </li>
           ))}
         </ol>
@@ -162,15 +151,7 @@ export function Portada({
       </div>
       <div className="list">
         {book.home.map((item) => (
-          <Row
-            key={item.href}
-            {...item}
-            hint={
-              item.href === 'c12'
-                ? 'Confesión · Preguntas · Acto de contrición · Salmo 50 · Letanías de la Humildad'
-                : item.hint
-            }
-          />
+          <Row key={item.href} {...item} hint={item.href === 'c12' ? resumenExamen : item.hint} />
         ))}
       </div>
       {install && (

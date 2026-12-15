@@ -9,7 +9,7 @@ import { Presencia } from './transiciones';
 import { configurarGestos } from '../../gestos.js';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { book, valid, defaults, audio, type Prefs, type DialogName } from './modelo';
+import { indiceCapitulo, valid, defaults, audio, type Prefs, type DialogName } from './modelo';
 import {
   namespace,
   keep,
@@ -281,13 +281,11 @@ function App() {
       case 'more':
         return menu();
       case 'jump':
-        return book.catalogue
-          .filter((e) => e.key === key)
-          .map((e) => (
-            <LinkRow key={e.href} to={e.href}>
-              {e.title}
-            </LinkRow>
-          ));
+        return indiceCapitulo(key).map(({ href, title }) => (
+          <LinkRow key={href} to={href}>
+            {title}
+          </LinkRow>
+        ));
       case 'advanced':
         return <VozAvanzada prefs={prefs} change={change} voice={voice} close={close} />;
       case 'screen':
