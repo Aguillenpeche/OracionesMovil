@@ -16,8 +16,8 @@ export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
     <header id="barra" className="bar">
       <a className="marca" href="#index" aria-label="Libro de oraciones, portada">
         <svg
-          viewBox="0 0 42 39"
-          width="38"
+          viewBox="10 2 80 88"
+          width="33"
           height="36"
           aria-hidden="true"
           fill="none"
@@ -25,13 +25,11 @@ export function Cabecera({ title, back, panel, toggle, open }: HeaderProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M2 14v19q10-2 19 3 9-5 19-3V14" strokeWidth="2.3" />
           <path
-            fill="currentColor"
-            stroke="none"
-            d="M5 10q8-1 14.8 4.5V32Q14 28 5 29zm32 0q-8-1-14.8 4.5V32Q28 28 37 29z"
+            d="M50 44C42 38 30 37 17 39v39c13-2 25-1 33 5 8-6 20-7 33-5V39c-13-2-25-1-33 5Zm0 0v39"
+            strokeWidth="7.5"
           />
-          <path d="M21 1v10m-4-7h8" stroke="var(--accent)" strokeWidth="2.6" />
+          <path d="M50 8v22m-8-15h16" stroke="var(--accent)" strokeWidth="7" />
         </svg>
         <span>
           Libro de <strong>oraciones</strong>
