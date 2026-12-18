@@ -30,7 +30,7 @@ export function validarLibro({ datos, ajustes, ultima, rosario, vida }, valid) {
   const favorites = unicos(datos.favorites, (h) => valid.has(h));
   const { theme, align, line, scale, voice, rate } = ajustes;
   comprobar(
-    ['blanco', 'claro', 'noche'].includes(theme) &&
+    ['auto', 'blanco', 'claro', 'noche'].includes(theme) &&
       ['left', 'justify'].includes(align) &&
       [1.45, 1.62, 1.85].includes(line) &&
       Number.isFinite(scale) &&

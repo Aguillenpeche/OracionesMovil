@@ -10,7 +10,7 @@ import { Coleccion, EditarPropia, TextoPropio } from './ui/coleccion';
 import { Rosario, Misterio, Lectura } from './ui/misterios';
 import { Copias } from './Copias.jsx';
 import { copiasOraciones } from './copiasOraciones.js';
-import { colores, fondoGuardado } from './fondo';
+import { colores, fondoEfectivo, fondoGuardado } from './fondo';
 import { Presencia } from './transiciones';
 import { configurarGestos } from '../../gestos.js';
 import { createRoot } from 'react-dom/client';
@@ -68,8 +68,21 @@ function useKeepAwake(active: boolean) {
   }, [active]);
 }
 
+// Sigue en directo el modo claro u oscuro del iPhone, también con la app abierta.
+function useOscuro() {
+  const consulta = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const [oscuro, setOscuro] = useState(() => Boolean(consulta?.matches));
+  useEffect(() => {
+    if (!consulta) return;
+    const cambio = () => setOscuro(consulta.matches);
+    consulta.addEventListener('change', cambio);
+    return () => consulta.removeEventListener('change', cambio);
+  }, [consulta]);
+  return oscuro;
+}
+
 const guardados = read<Partial<Prefs>>('ajustes', {});
-const theme = fondoGuardado(guardados.theme);
+const theme = guardados.theme === undefined ? defaults.theme : fondoGuardado(guardados.theme);
 if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados, theme });
 
 function App() {
@@ -187,22 +200,24 @@ function App() {
       +(document.querySelector<HTMLElement>('.pg.on nav.mini')?.offsetHeight||0);
   }
   useKeepAwake((puedeOrar && focus) || key === 'guia');
+  const oscuro = useOscuro();
+  const fondo = fondoEfectivo(prefs.theme, oscuro);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    for (const id of Object.keys(colores)) root.classList.toggle(id, prefs.theme === id);
+    for (const id of Object.keys(colores)) root.classList.toggle(id, fondo === id);
     root.classList.toggle('just', prefs.align === 'justify');
     root.classList.toggle('orando', focus && puedeOrar);
     root.style.setProperty('--fs', String(prefs.scale));
     root.style.setProperty('--tlh', String(prefs.line));
     document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content =
-      colores[prefs.theme];
+      colores[fondo];
     document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content =
-      prefs.theme === 'noche' ? 'dark' : 'light';
+      fondo === 'noche' ? 'dark' : 'light';
     if (anchor.current?.node.isConnected)
       window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top
         - (anchor.current.relativo ? margenLectura() : 0));
     anchor.current = null;
-  }, [prefs, focus, puedeOrar]);
+  }, [prefs, focus, puedeOrar, fondo]);
   useEffect(() => {
     const click = (e: PointerEvent) => {
       if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);

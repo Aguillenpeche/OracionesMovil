@@ -109,6 +109,11 @@ export function Ajustes({
       </div>
       <p>Fondo</p>
       <div className="row">
+        {button('Auto', prefs.theme === 'auto', { theme: 'auto' }, {
+          'data-n': 'a',
+          'aria-label': 'Automático: claro u oscuro según el iPhone',
+          title: 'Claro u oscuro según el iPhone',
+        })}
         {button('Blanco', prefs.theme === 'blanco', { theme: 'blanco' }, { 'data-n': 'b' })}
         {button('Claro', prefs.theme === 'claro', { theme: 'claro' }, { 'data-n': '0' })}
         {button('Noche', prefs.theme === 'noche', { theme: 'noche' }, { 'data-n': '1' })}
