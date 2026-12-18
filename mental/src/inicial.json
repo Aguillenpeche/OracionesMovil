@@ -1,0 +1,334 @@
+[
+  {
+    "id": "diez-1000808138100",
+    "canal": "diez",
+    "fecha": "2026-12-18",
+    "titulo": "San José ¡qué grande!",
+    "duracion": 597,
+    "audio": "https://api.spreaker.com/download/episode/77123169/18_12_2026_san_jose_que_grande_10_minutos_mf_185547252_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000808138100",
+    "temas": [
+      "Familia",
+      "Virgen María",
+      "San José"
+    ]
+  },
+  {
+    "id": "brage-1000808129542",
+    "canal": "brage",
+    "fecha": "2026-12-18",
+    "titulo": "San José, un hombre «justo»",
+    "duracion": 1219,
+    "audio": "https://www.ivoox.com/2474-san-jose-hombre-justo_mf_185547221_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000808129542",
+    "temas": [
+      "Oración",
+      "Virgen María",
+      "San José",
+      "Navidad"
+    ]
+  },
+  {
+    "id": "diez-1000807918956",
+    "canal": "diez",
+    "fecha": "2026-12-17",
+    "titulo": "Una historia imperfecta, como la mía",
+    "duracion": 587,
+    "audio": "https://api.spreaker.com/download/episode/77103216/17_12_2026_una_historia_imperfecta_como_mia_mf_185494253_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000807918956",
+    "temas": []
+  },
+  {
+    "id": "brage-1000807932557",
+    "canal": "brage",
+    "fecha": "2026-12-17",
+    "titulo": "¡Comienza la cuenta atrás!",
+    "duracion": 1323,
+    "audio": "https://www.ivoox.com/2473-comienza-cuenta-atra-s-editada_mf_185447057_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807932557",
+    "temas": [
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000807735184",
+    "canal": "diez",
+    "fecha": "2026-12-16",
+    "titulo": "Veni, veni, Emmanuel!",
+    "duracion": 633,
+    "audio": "https://api.spreaker.com/download/episode/77084634/16_12_2026_veni_veni_emmanuel_10_minutos_con_mf_185419786_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000807735184",
+    "temas": []
+  },
+  {
+    "id": "brage-1000807741139",
+    "canal": "brage",
+    "fecha": "2026-12-16",
+    "titulo": "Los santos también dudan",
+    "duracion": 976,
+    "audio": "https://www.ivoox.com/2472-los-santos-tambie-n-dudan_mf_185418983_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807741139",
+    "temas": [
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000807735103",
+    "canal": "diez",
+    "fecha": "2026-12-15",
+    "titulo": "Del dicho al hecho",
+    "duracion": 608,
+    "audio": "https://api.spreaker.com/download/episode/77084635/15_12_2026_del_dicho_al_hecho_10_minutos_mf_185419761_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000807735103",
+    "temas": []
+  },
+  {
+    "id": "brage-1000807531566",
+    "canal": "brage",
+    "fecha": "2026-12-15",
+    "titulo": "Un padre tenía dos hijos...",
+    "duracion": 1480,
+    "audio": "https://www.ivoox.com/2471-un-padre-teni-a-dos-hijos-nueva_mf_185310500_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807531566",
+    "temas": [
+      "Familia",
+      "Trabajo",
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000807328656",
+    "canal": "diez",
+    "fecha": "2026-12-14",
+    "titulo": "Gracias Padre",
+    "duracion": 1013,
+    "audio": "https://api.spreaker.com/download/episode/77035403/14_12_2026_gracias_padre_10_minutos_jesus_mf_185290737_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000807328656",
+    "temas": []
+  },
+  {
+    "id": "brage-1000807332733",
+    "canal": "brage",
+    "fecha": "2026-12-14",
+    "titulo": "San Juan de la Cruz y la Noche Oscura",
+    "duracion": 1741,
+    "audio": "https://www.ivoox.com/2470-san-juan-cruz-la_mf_185290439_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807332733",
+    "temas": [
+      "Sufrimiento"
+    ]
+  },
+  {
+    "id": "diez-1000807286113",
+    "canal": "diez",
+    "fecha": "2026-12-13",
+    "titulo": "Alegría profunda y contagiosa",
+    "duracion": 749,
+    "audio": "https://api.spreaker.com/download/episode/77029871/13_12_2026_alegria_profunda_contagiosa_10_minutos_mf_185281220_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000807286113",
+    "temas": [
+      "Alegría"
+    ]
+  },
+  {
+    "id": "brage-1000807191854",
+    "canal": "brage",
+    "fecha": "2026-12-13",
+    "titulo": "¡Alegraos! (año B)",
+    "duracion": 1154,
+    "audio": "https://www.ivoox.com/2469-alegraos-an-o-b-editada_mf_185252670_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807191854",
+    "temas": [
+      "Oración",
+      "Alegría",
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000807285816",
+    "canal": "diez",
+    "fecha": "2026-12-12",
+    "titulo": "Adviento entre costuras [redifusión]",
+    "duracion": 629,
+    "audio": "https://api.spreaker.com/download/episode/77029870/12_12_2026_adviento_entre_costuras_redifusion_10_minutos_mf_185281167_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000807285816",
+    "temas": [
+      "Adviento"
+    ]
+  },
+  {
+    "id": "brage-1000807103331",
+    "canal": "brage",
+    "fecha": "2026-12-12",
+    "titulo": "Amanezca en nuestros corazones el resplandor de tu gloria",
+    "duracion": 1087,
+    "audio": "https://www.ivoox.com/2468-amanezca-nuestros-corazones-resplandor-de_mf_185242592_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807103331",
+    "temas": [
+      "Oración",
+      "Eucaristía",
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000806927110",
+    "canal": "diez",
+    "fecha": "2026-12-11",
+    "titulo": "La banda sonora de una vida",
+    "duracion": 698,
+    "audio": "https://api.spreaker.com/download/episode/76982774/11_12_2026_la_banda_sonora_vida_mf_185198692_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806927110",
+    "temas": []
+  },
+  {
+    "id": "brage-1000806913766",
+    "canal": "brage",
+    "fecha": "2026-12-11",
+    "titulo": "Saber oír y bailar a Dios",
+    "duracion": 1149,
+    "audio": "https://www.ivoox.com/2467-saber-oi-r-bailar-a-dios-editada_mf_185195876_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806913766",
+    "temas": [
+      "Oración",
+      "Eucaristía",
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000806743157",
+    "canal": "diez",
+    "fecha": "2026-12-10",
+    "titulo": "La grandeza de lo pequeño",
+    "duracion": 613,
+    "audio": "https://api.spreaker.com/download/episode/76961630/10_12_2026_la_grandeza_lo_pequeno_10_mf_185149405_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806743157",
+    "temas": []
+  },
+  {
+    "id": "brage-1000806664886",
+    "canal": "brage",
+    "fecha": "2026-12-10",
+    "titulo": "No temas, gusanillo de Jacob",
+    "duracion": 1333,
+    "audio": "https://www.ivoox.com/2466-no-temas-gusanillo-jacob_mf_185091745_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806664886",
+    "temas": [
+      "Oración",
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000806474736",
+    "canal": "diez",
+    "fecha": "2026-12-09",
+    "titulo": "Descanso en Ti",
+    "duracion": 650,
+    "audio": "https://api.spreaker.com/download/episode/76936757/09_12_2026_descanso_ti_10_minutos_con_mf_185057710_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806474736",
+    "temas": []
+  },
+  {
+    "id": "brage-1000806471079",
+    "canal": "brage",
+    "fecha": "2026-12-09",
+    "titulo": "Codo a codo con Jesús",
+    "duracion": 1234,
+    "audio": "https://www.ivoox.com/2465-codo-a-codo-jesu-s-editada_mf_185004481_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806471079",
+    "temas": [
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000806474903",
+    "canal": "diez",
+    "fecha": "2026-12-08",
+    "titulo": "IX Santidad en expansión",
+    "duracion": 584,
+    "audio": "https://api.spreaker.com/download/episode/76936758/08_12_2026_ix_santidad_expansion_10_minutos_mf_185057708_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806474903",
+    "temas": []
+  },
+  {
+    "id": "brage-1000806276901",
+    "canal": "brage",
+    "fecha": "2026-12-08",
+    "titulo": "Virgen que el sol más pura",
+    "duracion": 1760,
+    "audio": "https://www.ivoox.com/2464-virgen-sol-ma-s-pura_mf_184946706_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806276901",
+    "temas": [
+      "Virgen María"
+    ]
+  },
+  {
+    "id": "diez-1000806066736",
+    "canal": "diez",
+    "fecha": "2026-12-07",
+    "titulo": "VIII No tienen vino",
+    "duracion": 623,
+    "audio": "https://api.spreaker.com/download/episode/76889649/07_12_2026_viii_no_tienen_vino_10_minutos_mf_184926559_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806066736",
+    "temas": []
+  },
+  {
+    "id": "brage-1000806076973",
+    "canal": "brage",
+    "fecha": "2026-12-07",
+    "titulo": "Patos al agua",
+    "duracion": 1409,
+    "audio": "https://www.ivoox.com/2463-patos-al-agua-editada_mf_184909169_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806076973",
+    "temas": [
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000806040123",
+    "canal": "diez",
+    "fecha": "2026-12-06",
+    "titulo": "VII ¿Quién busca a quién?",
+    "duracion": 611,
+    "audio": "https://api.spreaker.com/download/episode/76887486/06_12_2026_vii_quien_busca_a_quien_10_mf_184919183_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806040123",
+    "temas": []
+  },
+  {
+    "id": "brage-1000805933407",
+    "canal": "brage",
+    "fecha": "2026-12-06",
+    "titulo": "La fortaleza de María (año B)",
+    "duracion": 916,
+    "audio": "https://www.ivoox.com/2462-la-fortaleza-mari-a-an-o-b_mf_184884351_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000805933407",
+    "temas": [
+      "Virgen María",
+      "Adviento"
+    ]
+  },
+  {
+    "id": "diez-1000805805468",
+    "canal": "diez",
+    "fecha": "2026-12-05",
+    "titulo": "VI Su misericordia llega a sus fieles",
+    "duracion": 593,
+    "audio": "https://api.spreaker.com/download/episode/76867183/05_12_2026_vi_su_misericordia_llega_a_sus_fieles_mf_184864132_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000805805468",
+    "temas": [
+      "Perdón"
+    ]
+  },
+  {
+    "id": "brage-1000805835579",
+    "canal": "brage",
+    "fecha": "2026-12-05",
+    "titulo": "Gratis habéis recibido, dad gratis (EDITADA) (Novena)",
+    "duracion": 1206,
+    "audio": "https://www.ivoox.com/2461-gratis-habe-is-recibido-dad-gratis-editada-novena_mf_184872046_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000805835579",
+    "temas": [
+      "Trabajo",
+      "Adviento"
+    ]
+  }
+]
