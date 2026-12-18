@@ -4,6 +4,7 @@ const base = self.registration.scope
 const prefijo = 'oracion-mental:' + base + ':'
 const nombre = prefijo + '__VERSION__'
 const archivos = __ARCHIVOS__.map((ruta) => new URL(ruta, base).href)
+const portadas = new Set(__PANTALLAS__.map((ruta) => new URL(ruta, base).href))
 const versiones = gestionarVersiones(prefijo, nombre, archivos)
 async function instalar() {
   const cache = await caches.open(nombre)
@@ -26,6 +27,10 @@ self.addEventListener('fetch', (e) => {
   url.search = ''
   url.hash = ''
   const href = url.href === base ? base + 'index.html' : url.href
+  if (portadas.has(href)) {
+    e.respondWith(servirPortada(req, href))
+    return
+  }
   if (!archivos.includes(href) && !href.startsWith(base + 'recursos/')) return
   e.respondWith(
     (async () => {
@@ -40,6 +45,25 @@ self.addEventListener('fetch', (e) => {
     })(),
   )
 })
+
+// Los PNG de lanzamiento se guardan bajo demanda y nunca condicionan
+// la activación del paquete, ni siquiera si el dispositivo está sin espacio.
+async function servirPortada(req, href) {
+  let cache
+  try {
+    const actual = await versiones.elegida()
+    cache = await caches.open(actual.nombre)
+    const guardada = await cache.match(href)
+    if (guardada) return guardada
+  } catch {}
+  const respuesta = await fetch(req)
+  if (cache && respuesta.ok && respuesta.headers.get('content-type')?.startsWith('image/png')) {
+    try {
+      await cache.put(href, respuesta.clone())
+    } catch {}
+  }
+  return respuesta
+}
 
 // El navegador puede activar un servicio nuevo en cuanto se cierran las ventanas.
 // La versión que se abre se elige aparte, también tras cerrar la app o reiniciar iOS.

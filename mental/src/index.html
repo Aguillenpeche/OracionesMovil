@@ -4,20 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Oración mental">
     <meta name="referrer" content="no-referrer">
     <title>Oración mental</title>
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" href="./simbolo.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="./icono-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./iphone-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./iphone-192.png">
     <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
-    <style>body{margin:0}#inicio{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:white}</style>
+    <!-- PANTALLAS_IOS -->
+    <style>
+      html,body { margin:0; background:#fff }
+      #inicio {
+        position:fixed; inset:0; z-index:50; display:grid; place-items:center;
+        background:#fff; color-scheme:light; touch-action:manipulation;
+        user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+      }
+      #inicio>svg { display:block; width:min(70vmin,392px); height:auto }
+      #inicio>a {
+        position:absolute; top:79%; padding:14px; color:#152f47;
+        font:600 16px system-ui,sans-serif; visibility:hidden;
+        animation:ofrecer-reintento 0s 10s forwards
+      }
+      #inicio.listo { opacity:0; transition:opacity 220ms ease-out; pointer-events:none }
+      #inicio.listo>a { display:none }
+      @keyframes ofrecer-reintento { to { visibility:visible } }
+      @media (prefers-reduced-motion:reduce) { #inicio.listo { transition:none } }
+    </style>
   </head>
   <body>
+    <div id="inicio" role="status" aria-label="Oración mental">
+      <!-- MARCA_INICIAL -->
+      <a href="./">Volver a intentar</a>
+    </div>
+    <script>performance.mark('oracion-inicio')</script>
     <div id="color-estado" aria-hidden="true"></div>
-    <div id="root"><div id="inicio"><img src="./simbolo.svg" width="88" height="88" alt="Oración mental" draggable="false"></div></div>
+    <div id="root"></div>
     <script type="module" src="./main.jsx"></script>
   </body>
 </html>

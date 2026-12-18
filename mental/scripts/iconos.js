@@ -1,17 +1,27 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-const simbolo = readFileSync('public/simbolo.svg', 'utf8')
-const svg = simbolo
-  .replace('viewBox="0 0 64 64"', 'viewBox="-14 -14 92 92"')
-  .replace('<path', '<rect x="-14" y="-14" width="92" height="92" fill="#fffaf0"/><path')
-for (const n of [180, 192, 512])
+import { mkdirSync, copyFileSync } from 'node:fs'
+import { arranque, icono, pantallas } from './pantallas.js'
+
+// Cada pantalla y el HTML se componen con el mismo símbolo y los mismos trazados.
+function exportar(nombre, svg) {
   execFileSync(
     'inkscape',
     [
       '--pipe',
       '--export-type=png',
-      '--export-width=' + n,
-      '--export-filename=public/icono-' + n + '.png',
+      '--export-png-color-mode=RGB_8',
+      '--export-png-compression=9',
+      '--export-filename=public/' + nombre,
     ],
-    { input: svg },
+    { input: svg, stdio: ['pipe', 'pipe', 'pipe'] },
   )
+}
+mkdirSync('public/arranque', { recursive: true })
+for (const n of [180, 192, 512]) {
+  exportar('iphone-' + n + '.png', icono(n))
+  // Las instalaciones anteriores pueden conservar los nombres iniciales.
+  copyFileSync('public/iphone-' + n + '.png', 'public/icono-' + n + '.png')
+}
+exportar('iphone-maskable-512.png', icono(512, true))
+for (const perfil of pantallas) exportar(perfil.archivo, arranque(perfil))
+console.log('Se han generado 4 iconos y', pantallas.length, 'pantallas de arranque.')

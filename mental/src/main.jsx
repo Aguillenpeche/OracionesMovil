@@ -1,4 +1,5 @@
 import './borde-ios.js'
+import { presentar, prepararPantallas } from './arranque'
 import { configurarGestos, adaptarTeclado, prepararMenu } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
 import { vigilar } from './actualizaciones'
@@ -38,6 +39,7 @@ const titulosPanel = {
 const limpio = { texto: '', canal: '', fecha: '' }
 const comienzo = { vista: 'inicio', y: 0 }
 function App() {
+  useLayoutEffect(presentar, [])
   const c = useCatalogo(),
     p = useAudio(),
     r = useReloj()
@@ -188,6 +190,8 @@ function App() {
       window.isSecureContext &&
       'serviceWorker' in navigator
     ) {
+      navigator.serviceWorker.addEventListener('controllerchange', prepararPantallas)
+      prepararPantallas()
       navigator.serviceWorker
         .register('./sw.js', { scope: './', updateViaCache: 'none' })
         .then((reg) => {
@@ -202,6 +206,7 @@ function App() {
     return () => {
       desmontado = true
       dejar?.()
+      navigator.serviceWorker?.removeEventListener('controllerchange', prepararPantallas)
       window.removeEventListener('falloAlGuardar', falloAlGuardar)
     }
   }, [])
