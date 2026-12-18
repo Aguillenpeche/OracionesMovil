@@ -1331,3 +1331,25 @@ dialog .titular h2 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Color propio de Oración mental: verde, el mismo del icono. */
+:root {
+  --oro: #2f6457;
+  --app: #2f6457;
+}
+:root[data-tema='1'] {
+  --oro: #93d2c0;
+  --app: #93d2c0;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tema='2'] {
+    --oro: #93d2c0;
+    --app: #93d2c0;
+  }
+}
+.marca .vela {
+  color: var(--app);
+}
+.marca .vela path:first-child {
+  fill: #c99a3e;
+}

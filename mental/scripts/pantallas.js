@@ -39,7 +39,7 @@ export const pantallas = equipos.flatMap(([w, h, dpr]) =>
       ancho,
       alto,
       dpr,
-      archivo: 'arranque/vela-' + ancho + 'x' + alto + '.png',
+      archivo: 'arranque/verde-' + ancho + 'x' + alto + '.png',
       media:
         'screen and (device-width:' +
         w +

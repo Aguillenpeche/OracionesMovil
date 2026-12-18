@@ -18,10 +18,10 @@ function exportar(nombre, svg) {
 }
 mkdirSync('public/arranque', { recursive: true })
 for (const n of [180, 192, 512]) {
-  exportar('vela-' + n + '.png', icono(n))
+  exportar('verde-' + n + '.png', icono(n))
   // Las instalaciones anteriores pueden conservar los nombres iniciales.
-  copyFileSync('public/vela-' + n + '.png', 'public/icono-' + n + '.png')
+  copyFileSync('public/verde-' + n + '.png', 'public/icono-' + n + '.png')
 }
-exportar('vela-maskable-512.png', icono(512, true))
+exportar('verde-maskable-512.png', icono(512, true))
 for (const perfil of pantallas) exportar(perfil.archivo, arranque(perfil))
 console.log('Se han generado 4 iconos y', pantallas.length, 'pantallas de arranque.')
