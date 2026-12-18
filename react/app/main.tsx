@@ -4,6 +4,7 @@ import '../../movil.css';
 import './react.css';
 import './copias.css';
 import './vida.css';
+import './color-app.css';
 import { Contexto, type Vida } from './vida';
 import { Plan, Personalizar } from './ui/hoy';
 import { Coleccion, EditarPropia, TextoPropio } from './ui/coleccion';
