@@ -65,7 +65,7 @@ export function useAudio() {
               album: 'Oración mental',
               artwork: [
                 {
-                  src: new URL('./iphone-512.png', location.href).href,
+                  src: new URL('./vela-512.png', location.href).href,
                   type: 'image/png',
                   sizes: '512x512',
                 },

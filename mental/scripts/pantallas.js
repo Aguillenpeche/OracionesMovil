@@ -39,7 +39,7 @@ export const pantallas = equipos.flatMap(([w, h, dpr]) =>
       ancho,
       alto,
       dpr,
-      archivo: 'arranque/logo-' + ancho + 'x' + alto + '.png',
+      archivo: 'arranque/vela-' + ancho + 'x' + alto + '.png',
       media:
         'screen and (device-width:' +
         w +
@@ -88,8 +88,10 @@ export function arranque({ ancho, alto, dpr }) {
   )
 }
 
+// Icono como el resto de apps: símbolo arriba y nombre debajo, sobre papel claro.
 export function icono(lado, seguro = false) {
-  const escala = seguro ? 0.915 : 1
+  const escala = seguro ? 0.8 : 1
+  const s = 0.119
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="' +
     lado +
@@ -100,9 +102,18 @@ export function icono(lado, seguro = false) {
     '<rect width="92" height="92" fill="url(#papel)"/>' +
     '<g transform="translate(46 46) scale(' +
     escala +
-    ') translate(-32 -32)">' +
+    ') translate(-46 -46)">' +
+    '<g transform="translate(46 34) scale(0.67) translate(-32 -32.6)">' +
     trazo +
-    '</g></svg>'
+    '</g><g transform="translate(' +
+    (46 - 350 * s) +
+    ' ' +
+    (67 - 240 * s) +
+    ') scale(' +
+    s +
+    ')">' +
+    contenido('nombre.svg') +
+    '</g></g></svg>'
   )
 }
 export const enlaces = pantallas

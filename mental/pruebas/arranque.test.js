@@ -19,7 +19,7 @@ test('Cada pantalla tiene un nombre y una consulta únicos, en vertical y horizo
     assert.ok(pantallas.some((q) => q.ancho === p.alto && q.alto === p.ancho && p.dpr === q.dpr))
   }
   for (const nombre of ['1179x2556', '2556x1179', '1206x2622', '1640x2360', '2732x2048']) {
-    assert.ok(enlaces.includes('logo-' + nombre + '.png'))
+    assert.ok(enlaces.includes('vela-' + nombre + '.png'))
   }
 })
 test('El símbolo y el nombre se dibujan antes de descargar el código, la fuente o el catálogo', () => {
@@ -29,15 +29,15 @@ test('El símbolo y el nombre se dibujan antes de descargar el código, la fuent
   assert.ok(inicio.indexOf('<!-- MARCA_INICIAL -->') < inicio.indexOf('id="root"'))
   assert.ok(inicio.includes('Volver a intentar'))
   assert.doesNotMatch(vector, /href=|<image|<text|<script/)
-  assert.equal(vector.match(/<path /g)?.length, 7)
+  assert.equal(vector.match(/<path /g)?.length, 5)
   const imagen = arranque(pantallas[0])
   assert.ok(imagen.includes('fill="#fff"'))
   assert.ok(imagen.includes(vector.slice(vector.indexOf('>') + 1, vector.lastIndexOf('</svg>'))))
 })
 test('El icono de iPhone se declara con su tamaño y el de Android tiene una variante adaptable', () => {
   const inicio = readFileSync('src/index.html', 'utf8')
-  assert.match(inicio, /rel="apple-touch-icon" sizes="180x180" href=".\/iphone-180.png"/)
-  comprobarPNG('iphone-180.png', 180, 180)
+  assert.match(inicio, /rel="apple-touch-icon" sizes="180x180" href=".\/vela-180.png"/)
+  comprobarPNG('vela-180.png', 180, 180)
   const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
   assert.equal(manifest.id, './')
   assert.equal(manifest.background_color, '#ffffff')
