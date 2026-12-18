@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs>
+<linearGradient id="bg" x2="0" y2="1">
+<stop offset="0.00" stop-color="#6c283f"/>
+<stop offset="0.50" stop-color="#f6965c"/>
+<stop offset="1.00" stop-color="#ffc674"/>
+</linearGradient>
+<radialGradient id="glow">
+<stop stop-color="#ffcf76"/>
+<stop offset="1" stop-color="#ffcf76" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<path fill="url(#bg)" d="M0 0h480v300H0z"/>
+<circle cx="238" cy="148" r="150" fill="url(#glow)" opacity="0.76"/>
+<circle cx="238" cy="148" r="69" fill="#ffda8d" opacity="1"/>
+<path fill="#fbc095" d="M23 127Q80 108 146 125L262 135H100ZM267 100L336 90Q382 70 470 106H355Z" opacity=".65"/>
+<path fill="#d27556" d="M0 190L57 172Q94 161 115 174L198 186Q221 188 249 172L357 143Q392 125 480 157V300H0Z" />
+<path fill="#ac4d49" d="M0 184Q87 162 169 184T305 194Q389 177 480 147V300H0Z" />
+<path fill="#682e40" d="M0 227Q85 207 161 225T320 228Q380 197 480 195V300H0Z" />
+<path fill="#442439" d="M0 260Q104 199 154 204Q235 153 319 204L480 238V300H0Z" />
+<g transform="translate(145 135) rotate(-5) scale(0.67)">
+<path fill="#311e2e" d="M-7 0H7V33H47V46H7V137H-7V46H-47V33H-7Z"/>
+<path fill="#864036" d="M-7 0h3v33h-3zm0 46h3v84h-3z"/>
+</g>
+<g transform="translate(333 128) rotate(5) scale(0.72)">
+<path fill="#311e2e" d="M-7 0H7V33H47V46H7V137H-7V46H-47V33H-7Z"/>
+<path fill="#864036" d="M-7 0h3v33h-3zm0 46h3v84h-3z"/>
+</g>
+<g transform="translate(238 63) rotate(0) scale(1)">
+<path fill="#311e2e" d="M-7 0H7V33H47V46H7V137H-7V46H-47V33H-7Z"/>
+<path fill="#864036" d="M-7 0h3v33h-3zm0 46h3v84h-3z"/>
+</g>
+<path fill="#301b2d" d="M0 247Q162 219 267 232Q418 253 480 203V300H0Z" />
+</svg>

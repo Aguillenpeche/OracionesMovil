@@ -1,21 +1,7 @@
 import { useMemo, useState } from 'react'
 import { autor, buscar, canales, dia, fechaLarga, hoy, reloj } from './canales'
+import { AccesoEspeciales, Favorito, portada, descripcion } from './Colecciones'
 import { I, Boton } from './iconos'
-
-const imagen = (e) => (e.canal === 'diez' ? './lago.svg' : './colinas.svg')
-function Favorito({ e, a }) {
-  const fav = !!a.favs[e.id]
-  return (
-    <button
-      className="icono favorita"
-      aria-label={(fav ? 'Quitar de favoritas' : 'Guardar en favoritas') + ' · ' + e.titulo}
-      aria-pressed={fav}
-      onClick={() => a.favorita(e)}
-    >
-      <I n="estrella" size={23} lleno={fav} />
-    </button>
-  )
-}
 
 function Tarjeta({ e, a }) {
   const { p } = a
@@ -36,7 +22,7 @@ function Tarjeta({ e, a }) {
         }
         onClick={() => a.escuchar(e)}
       >
-        <span className="portada" style={{ backgroundImage: 'url(' + imagen(e) + ')' }}>
+        <span className="portada" style={{ backgroundImage: 'url(' + portada(e) + ')' }}>
           <span>
             <I n={suena ? 'ondas' : 'play'} size={22} />
           </span>
@@ -133,6 +119,7 @@ export function Inicio({ a }) {
           Buscando las meditaciones del día…
         </p>
       )}
+      <AccesoEspeciales a={a} />
       {!!otros.length && (
         <>
           <div className="titular encabezado">
@@ -173,10 +160,10 @@ function Vacio({ titulo, children, icono }) {
 
 export function Catalogo({ a, favoritas = false }) {
   const { filtro, cambiarFiltro } = a
-  const guardadas = useMemo(() => a.lista.filter((e) => a.favs[e.id]), [a.lista, a.favs])
+  const guardadas = useMemo(() => a.biblioteca.filter((e) => a.favs[e.id]), [a.biblioteca, a.favs])
   const resultados = useMemo(
-    () => buscar(favoritas ? guardadas : a.lista, filtro),
-    [filtro, guardadas, a.lista, favoritas],
+    () => buscar(favoritas ? guardadas : a.biblioteca, filtro),
+    [filtro, guardadas, a.biblioteca, favoritas],
   )
   const { limite, ampliar } = a
   const cambio = (datos) => {
@@ -217,11 +204,11 @@ export function Catalogo({ a, favoritas = false }) {
         </button>
       </div>
       <div className="filtros">
-        {[{ id: '', nombre: 'Todos' }, ...canales].map((c) => (
+        {[{ id: '', nombre: 'Todos' }, ...canales, { id: 'especial', nombre: 'Especiales' }].map((c) => (
           <button
             aria-pressed={filtro.canal === c.id}
             key={c.id}
-            onClick={() => cambio({ canal: c.id })}
+            onClick={() => cambio({ canal: c.id, fecha: c.id === 'especial' ? '' : filtro.fecha })}
           >
             {c.nombre}
           </button>
@@ -249,8 +236,8 @@ export function Catalogo({ a, favoritas = false }) {
       )}
       {resultados.slice(0, limite).map((e, i) => (
         <div className="resultado" key={e.id}>
-          {resultados[i - 1]?.fecha !== e.fecha && (
-            <h3>{fechaLarga(e.fecha, true, e.fecha.slice(0, 4) !== hoy().slice(0, 4))}</h3>
+          {(resultados[i - 1]?.serie || resultados[i - 1]?.fecha) !== (e.serie || e.fecha) && (
+            <h3>{e.coleccion || fechaLarga(e.fecha, true, e.fecha.slice(0, 4) !== hoy().slice(0, 4))}</h3>
           )}
           <Tarjeta e={e} a={a} />
         </div>
@@ -278,7 +265,7 @@ export function MisNotas({ a }) {
       {lista.map(({ e, texto }) => (
         <button key={e.id} className="apunte" onClick={() => a.nota(e)}>
           <span className="autor">
-            {autor(e.canal).nombre} · {fechaLarga(e.fecha, false)}
+            {autor(e.canal).nombre} · {e.coleccion || fechaLarga(e.fecha, false)}
           </span>
           <strong>{e.titulo}</strong>
           <span>{texto}</span>
@@ -294,7 +281,7 @@ export function Editor({ e, a }) {
     <div className="editor">
       <span className="autor">{autor(e.canal).nombre}</span>
       <h2>{e.titulo}</h2>
-      <span className="intro">{fechaLarga(e.fecha, true, true)}</span>
+      <span className="intro">{e.coleccion || fechaLarga(e.fecha, true, true)}</span>
       <textarea
         aria-label="Mi nota"
         value={n?.texto || ''}
@@ -334,7 +321,8 @@ export function Reproductor({ a, e }) {
         avisar('Enlace del episodio copiado')
       }
     } catch (error) {
-      if (error.name !== 'AbortError') avisar('Puedes copiar el enlace desde «Ver episodio original».')
+      if (error.name !== 'AbortError')
+        avisar('Puedes copiar el enlace desde «' + (e.serie ? 'Escuchar en SoundCloud' : 'Ver episodio original') + '».')
     }
     setTimeout(() => avisar(''), 3500)
   }
@@ -348,14 +336,14 @@ export function Reproductor({ a, e }) {
       <div
         className="ilustracion"
         role="img"
-        aria-label={e.canal === 'diez' ? 'Una barca de vela en el lago' : 'Una ermita en las colinas'}
-        style={{ backgroundImage: 'url(' + imagen(e) + ')' }}
+        aria-label={descripcion(e)}
+        style={{ backgroundImage: 'url(' + portada(e) + ')' }}
       />
       <div className="ficha">
         <div>
           <p className="autor">{autor(e.canal).nombre}</p>
           <h1>{e.titulo}</h1>
-          <span>{fechaLarga(e.fecha)}</span>
+          <span>{e.coleccion || fechaLarga(e.fecha)}</span>
         </div>
         <Favorito e={e} a={a} />
       </div>
@@ -421,7 +409,7 @@ export function Reproductor({ a, e }) {
         <p className="aviso" role="alert">
           No se ha podido reproducir el audio. Comprueba la conexión o{' '}
           <a href={e.origen} target="_blank" rel="noreferrer">
-            ábrelo en el pódcast
+            ábrelo en {e.serie ? 'SoundCloud' : 'el pódcast'}
           </a>
           .
         </p>
@@ -437,7 +425,7 @@ export function Reproductor({ a, e }) {
         </button>
       </div>
       <a className="original" href={e.origen} target="_blank" rel="noreferrer">
-        Ver episodio original <I n="enlace" size={15} />
+        {e.serie ? 'Escuchar en SoundCloud' : 'Ver episodio original'} <I n="enlace" size={15} />
       </a>
     </article>
   )
@@ -450,7 +438,7 @@ export function Mini({ a }) {
       <button onClick={() => a.abrir(e)} aria-label={'Volver al reproductor · ' + e.titulo}>
         <span
           className={'miniatura ' + e.canal}
-          style={{ backgroundImage: 'url(' + imagen(e) + ')' }}
+          style={{ backgroundImage: 'url(' + portada(e) + ')' }}
         />
         <span>
           <strong>{e.titulo}</strong>

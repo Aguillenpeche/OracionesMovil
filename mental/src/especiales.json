@@ -1,0 +1,607 @@
+[
+  {
+    "id": "san-jose",
+    "nombre": "Los domingos de san José",
+    "lista": "domingos-de-san-jose",
+    "pistas": [
+      {
+        "id": 983478757,
+        "ruta": "i-domingo-de-san-jose",
+        "titulo": "I domingo de san José",
+        "duracion": 477
+      },
+      {
+        "id": 983478751,
+        "ruta": "ii-domingo-de-san-jose",
+        "titulo": "II domingo de san José",
+        "duracion": 475
+      },
+      {
+        "id": 983478733,
+        "ruta": "iii-domingo-de-san-jose",
+        "titulo": "III domingo de san José",
+        "duracion": 456
+      },
+      {
+        "id": 987932155,
+        "ruta": "iv-domingo-de-san-jose",
+        "titulo": "IV domingo de san José",
+        "duracion": 478
+      },
+      {
+        "id": 993446653,
+        "ruta": "v-domingo-de-san-jose",
+        "titulo": "V domingo de san José",
+        "duracion": 456
+      },
+      {
+        "id": 998365120,
+        "ruta": "vi-domingo-de-san-jose",
+        "titulo": "VI domingo de san José",
+        "duracion": 427
+      },
+      {
+        "id": 1005335113,
+        "ruta": "vii-domingo-de-san-jose",
+        "titulo": "VII domingo de san José",
+        "duracion": 455
+      },
+      {
+        "id": 1011036436,
+        "ruta": "solemnidad-de-san-jose",
+        "titulo": "Solemnidad de san José",
+        "duracion": 543
+      }
+    ]
+  },
+  {
+    "id": "navidad",
+    "nombre": "Navidad",
+    "lista": "navidad",
+    "pistas": [
+      {
+        "id": 952759795,
+        "ruta": "25-de-diciembre-natividad-del",
+        "titulo": "25 de diciembre: Natividad del Señor",
+        "duracion": 449
+      },
+      {
+        "id": 952759771,
+        "ruta": "26-de-diciembre-san-esteban",
+        "titulo": "26 de diciembre: San Esteban protomártir",
+        "duracion": 471
+      },
+      {
+        "id": 952759762,
+        "ruta": "sagrada-familia",
+        "titulo": "27 de diciembre: Sagrada Familia",
+        "duracion": 405
+      },
+      {
+        "id": 952759747,
+        "ruta": "28-de-diciembre-santos",
+        "titulo": "28 de diciembre: Santos Inocentes",
+        "duracion": 395
+      },
+      {
+        "id": 952759729,
+        "ruta": "29-de-diciembre",
+        "titulo": "29 de diciembre",
+        "duracion": 462
+      },
+      {
+        "id": 952759702,
+        "ruta": "30-de-diciembre",
+        "titulo": "30 de diciembre",
+        "duracion": 417
+      },
+      {
+        "id": 952759684,
+        "ruta": "31-de-diciembre",
+        "titulo": "31 de diciembre",
+        "duracion": 405
+      },
+      {
+        "id": 952759666,
+        "ruta": "1-de-enero-santa-maria-madre",
+        "titulo": "1 de enero: Santa María, Madre de Dios",
+        "duracion": 410
+      },
+      {
+        "id": 952759648,
+        "ruta": "2-de-enero",
+        "titulo": "2 de enero",
+        "duracion": 480
+      }
+    ]
+  },
+  {
+    "id": "adviento",
+    "nombre": "Adviento",
+    "lista": "adviento",
+    "pistas": [
+      {
+        "id": 937556953,
+        "ruta": "1-domingo-de-adviento",
+        "titulo": "Domingo 1º de Adviento",
+        "duracion": 430
+      },
+      {
+        "id": 937569496,
+        "ruta": "lunes-de-la-1-semana-de-adviento",
+        "titulo": "Lunes de la 1ª semana de Adviento",
+        "duracion": 306
+      },
+      {
+        "id": 937569982,
+        "ruta": "martes-de-la-1-semana-de-adviento",
+        "titulo": "Martes de la 1ª semana de Adviento",
+        "duracion": 326
+      },
+      {
+        "id": 939232129,
+        "ruta": "miercoles-de-la-1-semana-de-adviento",
+        "titulo": "Miércoles de la 1ª semana de Adviento",
+        "duracion": 579
+      },
+      {
+        "id": 940453078,
+        "ruta": "jueves-de-la-1-semana-de-adviento",
+        "titulo": "Jueves de la 1ª semana de Adviento",
+        "duracion": 537
+      },
+      {
+        "id": 940968079,
+        "ruta": "viernes-de-la-1-semana-de-adviento",
+        "titulo": "Viernes de la 1ª semana de Adviento",
+        "duracion": 498
+      },
+      {
+        "id": 941251000,
+        "ruta": "sabado-de-la-1-semana-de-adviento",
+        "titulo": "Sábado de la 1ª semana de Adviento",
+        "duracion": 498
+      },
+      {
+        "id": 941850022,
+        "ruta": "domingo-2-de-adviento",
+        "titulo": "Domingo 2º de Adviento",
+        "duracion": 575
+      },
+      {
+        "id": 941850013,
+        "ruta": "lunes-de-la-2-semana-de-adviento",
+        "titulo": "Lunes de la 2ª semana de Adviento",
+        "duracion": 543
+      },
+      {
+        "id": 941850184,
+        "ruta": "martes-de-la-2-semana-de-adviento",
+        "titulo": "Martes de la 2ª semana de Adviento",
+        "duracion": 472
+      },
+      {
+        "id": 941850427,
+        "ruta": "miercoles-de-la-2-semana-de-adviento",
+        "titulo": "Miércoles de la 2ª semana de Adviento",
+        "duracion": 423
+      },
+      {
+        "id": 941250508,
+        "ruta": "jueves-de-la-2-semana-de-adviento",
+        "titulo": "Jueves de la 2ª semana de Adviento",
+        "duracion": 517
+      },
+      {
+        "id": 941250100,
+        "ruta": "viernes-de-la-2-semana-de-adviento",
+        "titulo": "Viernes de la 2ª semana de Adviento",
+        "duracion": 527
+      },
+      {
+        "id": 941250337,
+        "ruta": "sabado-de-la-2-semana-de-adviento",
+        "titulo": "Sábado de la 2ª semana de Adviento",
+        "duracion": 456
+      },
+      {
+        "id": 946114969,
+        "ruta": "domingo-3-adviento",
+        "titulo": "Domingo 3º de Adviento",
+        "duracion": 463
+      },
+      {
+        "id": 946114984,
+        "ruta": "lunes-de-la-3-semana-de-adviento",
+        "titulo": "Lunes de la 3ª semana de Adviento",
+        "duracion": 471
+      },
+      {
+        "id": 946114990,
+        "ruta": "martes-de-la-3-semana-de-adviento",
+        "titulo": "Martes de la 3ª semana de Adviento",
+        "duracion": 479
+      },
+      {
+        "id": 946114999,
+        "ruta": "miercoles-de-la-3-semana-de-adviento",
+        "titulo": "Miércoles de la 3ª semana de Adviento",
+        "duracion": 608
+      },
+      {
+        "id": 946115005,
+        "ruta": "17-de-diciembre",
+        "titulo": "17 de diciembre",
+        "duracion": 486
+      },
+      {
+        "id": 946115011,
+        "ruta": "18-de-diciembre",
+        "titulo": "18 de diciembre",
+        "duracion": 486
+      },
+      {
+        "id": 946115029,
+        "ruta": "19-de-diciembre",
+        "titulo": "19 de diciembre",
+        "duracion": 546
+      },
+      {
+        "id": 951591310,
+        "ruta": "domingo-4-de-adviento",
+        "titulo": "Domingo 4º de Adviento",
+        "duracion": 405
+      },
+      {
+        "id": 951591343,
+        "ruta": "21-de-diciembre",
+        "titulo": "21 de diciembre",
+        "duracion": 363
+      },
+      {
+        "id": 951591340,
+        "ruta": "22-de-diciembre",
+        "titulo": "22 de diciembre",
+        "duracion": 374
+      },
+      {
+        "id": 951591328,
+        "ruta": "23-de-diciembre",
+        "titulo": "23 de diciembre",
+        "duracion": 500
+      },
+      {
+        "id": 951591322,
+        "ruta": "24-de-diciembre",
+        "titulo": "24 de diciembre",
+        "duracion": 486
+      }
+    ]
+  },
+  {
+    "id": "semana-santa",
+    "nombre": "Semana Santa",
+    "lista": "meditaciones-de-semana-santa",
+    "pistas": [
+      {
+        "id": 1019625937,
+        "ruta": "miercoles-santo",
+        "titulo": "Miércoles Santo",
+        "duracion": 418
+      },
+      {
+        "id": 1019671069,
+        "ruta": "jueves-santo",
+        "titulo": "Jueves Santo",
+        "duracion": 465
+      },
+      {
+        "id": 1020277057,
+        "ruta": "viernes-santo",
+        "titulo": "Viernes Santo",
+        "duracion": 407
+      },
+      {
+        "id": 1020288322,
+        "ruta": "sabado-santo",
+        "titulo": "Sábado Santo",
+        "duracion": 416
+      },
+      {
+        "id": 1020296932,
+        "ruta": "domingo-de-resurreccion",
+        "titulo": "Domingo de Resurrección",
+        "duracion": 434
+      }
+    ]
+  },
+  {
+    "id": "pascua",
+    "nombre": "Pascua",
+    "lista": "octava-de-pascua",
+    "pistas": [
+      {
+        "id": 1022278315,
+        "ruta": "lunes-de-la-octava-de-pascua",
+        "titulo": "Lunes de la Octava de Pascua",
+        "duracion": 453
+      },
+      {
+        "id": 1022686087,
+        "ruta": "martes-de-la-octava-de-pascua",
+        "titulo": "Martes de la Octava de Pascua",
+        "duracion": 451
+      },
+      {
+        "id": 1022686792,
+        "ruta": "miercoles-de-la-octava-de-pascua",
+        "titulo": "Miércoles de la Octava de Pascua",
+        "duracion": 469
+      },
+      {
+        "id": 1023142330,
+        "ruta": "jueves-de-la-octava-de-pascua",
+        "titulo": "Jueves de la Octava de Pascua",
+        "duracion": 394
+      },
+      {
+        "id": 1025763352,
+        "ruta": "viernes-de-la-octava-de-pascua",
+        "titulo": "Viernes de la Octava de Pascua",
+        "duracion": 499
+      },
+      {
+        "id": 1025778367,
+        "ruta": "sabado-de-la-octava-de-pascua",
+        "titulo": "Sábado de la Octava de Pascua",
+        "duracion": 413
+      },
+      {
+        "id": 1027005586,
+        "ruta": "domingo-ii-de-pascua",
+        "titulo": "Domingo II de Pascua",
+        "duracion": 419
+      },
+      {
+        "id": 1032470386,
+        "ruta": "lunes-ii-de-pascua",
+        "titulo": "Lunes II de Pascua",
+        "duracion": 442
+      },
+      {
+        "id": 1033069291,
+        "ruta": "martes-ii-de-pascua",
+        "titulo": "Martes II de Pascua",
+        "duracion": 458
+      },
+      {
+        "id": 1038379507,
+        "ruta": "miercoles-ii-de-pascua",
+        "titulo": "Miércoles II de Pascua",
+        "duracion": 431
+      },
+      {
+        "id": 1029913921,
+        "ruta": "jueves-ii-semana-de-pascua",
+        "titulo": "Jueves II semana de Pascua",
+        "duracion": 395
+      },
+      {
+        "id": 1029931846,
+        "ruta": "viernes-ii-semana-de-pascua",
+        "titulo": "Viernes II semana de Pascua",
+        "duracion": 468
+      },
+      {
+        "id": 1029950122,
+        "ruta": "sabado-ii-de-pascua",
+        "titulo": "Sábado II de Pascua",
+        "duracion": 442
+      },
+      {
+        "id": 1030791835,
+        "ruta": "domingo-iii-de-pascua",
+        "titulo": "Domingo III de Pascua",
+        "duracion": 423
+      },
+      {
+        "id": 1033049137,
+        "ruta": "martes-iii-de-pascua",
+        "titulo": "Martes III de Pascua",
+        "duracion": 400
+      },
+      {
+        "id": 1033037275,
+        "ruta": "miercoles-iii-de-pascua",
+        "titulo": "Miércoles III de Pascua",
+        "duracion": 408
+      },
+      {
+        "id": 1034043739,
+        "ruta": "jueves-iii-de-pascua",
+        "titulo": "Jueves III de Pascua",
+        "duracion": 404
+      },
+      {
+        "id": 1034051392,
+        "ruta": "viernes-iii-de-pascua",
+        "titulo": "Viernes III de Pascua",
+        "duracion": 400
+      },
+      {
+        "id": 1034643535,
+        "ruta": "sabado-iii-de-pascua",
+        "titulo": "Sábado III de Pascua",
+        "duracion": 426
+      },
+      {
+        "id": 1034660347,
+        "ruta": "domingo-iv-de-pascua",
+        "titulo": "Domingo IV de Pascua",
+        "duracion": 402
+      },
+      {
+        "id": 1036554652,
+        "ruta": "lunes-vi-de-pascua",
+        "titulo": "Lunes IV de Pascua",
+        "duracion": 434
+      },
+      {
+        "id": 1037527393,
+        "ruta": "martes-iv-de-pascua",
+        "titulo": "Martes IV de Pascua",
+        "duracion": 457
+      },
+      {
+        "id": 1037068165,
+        "ruta": "miercoles-iv-de-pascua",
+        "titulo": "Miércoles IV de Pascua",
+        "duracion": 462
+      },
+      {
+        "id": 1038297736,
+        "ruta": "29-de-abril-sta-catalina-jueves-iv-de-pascua",
+        "titulo": "29 de abril: Sta. Catalina (Jueves IV de Pascua)",
+        "duracion": 472
+      },
+      {
+        "id": 1038312316,
+        "ruta": "viernes-iv-de-pascua",
+        "titulo": "Viernes IV de Pascua",
+        "duracion": 401
+      },
+      {
+        "id": 1038325657,
+        "ruta": "1-de-mayo-san-jose-obrero-sabado-iv-pascua",
+        "titulo": "1 de mayo: San José obrero (sábado IV Pascua)",
+        "duracion": 462
+      },
+      {
+        "id": 1038362086,
+        "ruta": "domingo-v-de-pascua",
+        "titulo": "Domingo V de Pascua",
+        "duracion": 389
+      },
+      {
+        "id": 1135903306,
+        "ruta": "3-de-mayo-santos-felipe-y-santiago",
+        "titulo": "3 de mayo: santos Felipe y Santiago",
+        "duracion": 447
+      },
+      {
+        "id": 1135903408,
+        "ruta": "martes-v-de-pascua",
+        "titulo": "Martes V de Pascua",
+        "duracion": 393
+      },
+      {
+        "id": 1135903345,
+        "ruta": "miercoles-v-de-pascua",
+        "titulo": "Miércoles V de Pascua",
+        "duracion": 428
+      },
+      {
+        "id": 1136938204,
+        "ruta": "jueves-v-de-pascua",
+        "titulo": "Jueves V de Pascua",
+        "duracion": 471
+      },
+      {
+        "id": 1136938033,
+        "ruta": "viernes-v-de-pascua",
+        "titulo": "Viernes V de Pascua",
+        "duracion": 458
+      },
+      {
+        "id": 1136937880,
+        "ruta": "sabado-v-de-pascua",
+        "titulo": "Sábado V de Pascua",
+        "duracion": 382
+      },
+      {
+        "id": 1136937838,
+        "ruta": "domingo-vi-de-pascua",
+        "titulo": "Domingo VI de Pascua",
+        "duracion": 505
+      },
+      {
+        "id": 1136937787,
+        "ruta": "lunes-vi-de-pascua-1",
+        "titulo": "Lunes VI de Pascua",
+        "duracion": 448
+      },
+      {
+        "id": 1136937751,
+        "ruta": "martes-vi-de-pascua",
+        "titulo": "Martes VI de Pascua",
+        "duracion": 507
+      },
+      {
+        "id": 1091379985,
+        "ruta": "13-de-mayo-virgen-de-fatima-jueves-vi-de-pascua",
+        "titulo": "13 de mayo: Virgen de Fátima (Jueves VI de Pascua)",
+        "duracion": 436
+      },
+      {
+        "id": 1091380696,
+        "ruta": "14-de-mayo-san-matias-viernes-vi-de-pascua",
+        "titulo": "14 de mayo: San Matías (Viernes VI de Pascua)",
+        "duracion": 512
+      },
+      {
+        "id": 1091381635,
+        "ruta": "sabado-vi-de-pascua",
+        "titulo": "Sábado VI de Pascua",
+        "duracion": 454
+      },
+      {
+        "id": 1086815812,
+        "ruta": "domingo-de-la-ascension",
+        "titulo": "Domingo de la Ascensión",
+        "duracion": 491
+      },
+      {
+        "id": 1086815266,
+        "ruta": "lunes-vii-de-pascua",
+        "titulo": "Lunes VII de Pascua",
+        "duracion": 517
+      },
+      {
+        "id": 1086814807,
+        "ruta": "18-de-mayo-beata-guadalupe-ortiz-de-landazuri",
+        "titulo": "18 de mayo: beata Guadalupe Ortiz de Landázuri",
+        "duracion": 496
+      },
+      {
+        "id": 1086814018,
+        "ruta": "miercoles-vii-de-pascua",
+        "titulo": "Miércoles VII de Pascua",
+        "duracion": 421
+      },
+      {
+        "id": 1081712341,
+        "ruta": "jueves-vii-de-pascua",
+        "titulo": "Jueves VII de Pascua",
+        "duracion": 495
+      },
+      {
+        "id": 1081712044,
+        "ruta": "viernes-vii-de-pascua",
+        "titulo": "Viernes VII de Pascua",
+        "duracion": 441
+      },
+      {
+        "id": 1081711696,
+        "ruta": "sabado-vii-de-pascua",
+        "titulo": "Sábado VII de Pascua",
+        "duracion": 495
+      },
+      {
+        "id": 1081710973,
+        "ruta": "solemnidad-de-pentecostes",
+        "titulo": "Solemnidad de Pentecostés",
+        "duracion": 491
+      }
+    ]
+  }
+]

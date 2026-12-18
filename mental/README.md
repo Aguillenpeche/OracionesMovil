@@ -5,6 +5,7 @@ Aplicación React instalable para rezar con 10 Minutos con Jesús y las Meditaci
 ## Uso
 
 - En **Hoy**, toca una meditación para escucharla. La flecha de la cabecera minimiza el reproductor. La **X** lo cierra desde cualquiera de sus dos tamaños y conserva el punto de escucha para la próxima vez.
+- En **Hoy → Meditaciones especiales** se abre una página con cinco colecciones ilustradas. Puedes empezar por el primer audio, ir a una meditación concreta o continuar por la última que dejaste a medias en esa colección. **Buscar** y **Favoritas** incluyen el filtro **Especiales**.
 - En **Calendario**, los días con grabaciones están activos. **Buscar** filtra por título, autor, tema y día.
 - La estrella guarda una favorita. **Mi nota** permite escribir, editar o eliminar una nota de la meditación.
 - En el temporizador, elige entre 10 y 60 minutos. El contador es independiente de la grabación. Puedes dejar que termine en silencio o pausarlo. El final se indica en pantalla.
@@ -28,6 +29,12 @@ Se consultan por separado las dos colecciones públicas del directorio de Apple 
 Se piden los últimos 100 resultados de cada colección y se omiten los identificados como exclusivos. La fecha expresada en el título tiene prioridad sobre la fecha de publicación en Madrid. Los temas proceden de palabras clave del título y de la descripción breve. Los tiempos orientativos del catálogo pueden diferir de los que informa el reproductor al conectar con el proveedor.
 
 La instalación incorpora un índice inicial de 14 episodios por canal. Las actualizaciones se combinan con el historial hasta 600 fichas. Las favoritas y las meditaciones con nota se conservan aparte. Al seleccionar un audio, el navegador lo solicita directamente al proveedor. La aplicación no aloja grabaciones ni utiliza un servidor de datos personales.
+
+### Meditaciones especiales
+
+Las cinco listas de [Meditaciones de fe cristiana](https://soundcloud.com/meditaciones-fe-cristiana/sets) se guardan en `src/especiales.json` con su orden original. La selección del 19 de diciembre de 2026 contiene 95 audios. Los domingos de san José incluye siete domingos y la solemnidad, Navidad tiene nueve meditaciones, Adviento 26, Semana Santa cinco y Pascua 47.
+
+Cada pista se identifica por el número de la publicación en el [pódcast del Opus Dei](https://feeds.soundcloud.com/users/soundcloud:users:913176346/sounds.rss). `src/especiales.js` construye la dirección del episodio y su enlace de reproducción. La aplicación guarda el índice y las ilustraciones para poder abrirlos sin conexión. El audio se escucha por internet. El índice solo cambia con una nueva versión de la app. Las fechas litúrgicas de esas listas se conservan en los títulos y no se asignan al calendario de las meditaciones diarias.
 
 ## Datos del dispositivo
 

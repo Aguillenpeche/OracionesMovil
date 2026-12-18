@@ -1,0 +1,130 @@
+/* Las ilustraciones no influyen en las medidas ni en la zona táctil. */
+.barra h1.titulo-serie {
+  font-size: clamp(14px, 4.65vw, min(1.2rem, 22px));
+}
+.colecciones {
+  display: grid;
+  gap: clamp(11px, 1.65vh, 16px);
+}
+.paisaje {
+  --tinta: #18493f;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  min-height: clamp(102px, 13.6vh, 150px);
+  padding: 18px 43% 18px clamp(17px, 5vw, 29px);
+  background: var(--tinta);
+  color: #fffdf6;
+  gap: 7px;
+  border-radius: 20px;
+}
+.paisaje::before,
+.paisaje::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+}
+.paisaje::before {
+  left: 44%;
+  background: var(--escena) center / cover no-repeat;
+}
+.paisaje::after {
+  background: linear-gradient(90deg, var(--tinta) 44%, transparent 68%),
+    linear-gradient(-90deg, #0b1c2a44, transparent 10%);
+}
+.paisaje > strong {
+  font-size: clamp(19px, 1.31rem, 26px);
+  letter-spacing: -.038em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.paisaje > span {
+  font-size: .83rem;
+  font-weight: 630;
+  color: #fff6dc;
+  line-height: 1.35;
+}
+.paisaje > svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  filter: drop-shadow(0 1px 3px #142941);
+  stroke-width: 2.2;
+}
+.paisaje.biblioteca {
+  margin: 18px 0 0;
+  min-height: clamp(104px, 28vw, 134px);
+  padding-right: 39%;
+}
+.biblioteca > strong {
+  font-size: 1.19rem;
+}
+.san-jose { --tinta: #624529 }
+.navidad { --tinta: #183757 }
+.adviento { --tinta: #4a325e }
+.semana-santa { --tinta: #642c3c }
+.pascua { --tinta: #125057 }
+.cabecera-serie {
+  padding-block: 22px;
+  min-height: clamp(145px, 38vw, 192px);
+  gap: 4px;
+}
+.cabecera-serie .iniciar-serie {
+  margin-top: 12px;
+  background: #fffaf0;
+  color: var(--tinta);
+  padding: 0 16px;
+  border-radius: 50px;
+  font-size: .92rem;
+  font-weight: 800;
+}
+.pistas-serie { margin: 10px 0 8px; }
+.pista-serie { display: flex; align-items: center; }
+.pista-serie + .pista-serie { border-top: 1px solid var(--linea); }
+.pista-serie .escuchar { padding: 17px 0; gap: 13px; }
+.pista-serie .datos strong { font-size: 1.02rem; }
+.pista-serie .favorita { align-self: center; margin: 0 -7px 0 3px; }
+.orden-serie {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tono);
+  color: var(--app);
+  width: 39px;
+  height: 39px;
+  flex: none;
+  font-size: .88rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pista-serie.actual .orden-serie { background: var(--app); color: var(--fondo); }
+.pista-serie.actual .datos strong { color: var(--app); }
+@media (min-width: 540px) {
+  .paisaje { min-height: 154px; }
+  .paisaje.biblioteca { min-height: 142px; }
+  .paisaje > strong { font-size: 1.57rem; }
+  .paisaje > span { font-size: .96rem; }
+  .paisaje > svg { right: 17px; }
+  .paisaje::before { left: 49%; }
+  .paisaje::after {
+    background: linear-gradient(90deg, var(--tinta) 49%, transparent 68%),
+      linear-gradient(-90deg, #0b1c2a33, transparent 10%);
+  }
+}
+@media (max-width: 370px) {
+  .paisaje { padding-left: 14px; padding-right: 42%; }
+  .paisaje > strong { font-size: min(1.14rem, 20px); }
+  .paisaje > span { font-size: min(.81rem,14px); }
+  .paisaje > svg { right: 5px; }
+  .pista-serie .escuchar { gap: 9px; }
+}

@@ -1,3 +1,4 @@
+import { porId } from './especiales.js'
 import { crearHistorial } from './historial.js'
 import { autor, dia, fechaLocal } from './canales.js'
 
@@ -18,6 +19,13 @@ function mapa(objeto, convertir) {
   return Object.fromEntries(Object.entries(objeto).map(([id, fila]) => [id, convertir(id, fila)]))
 }
 function episodio(id, e) {
+  if (e.canal === 'especial') {
+    // Solo se permiten las publicaciones conocidas. Recuperar la referencia
+    // del catálogo en lugar de confiar en URLs almacenadas en el archivo.
+    const original = porId.get(id)
+    verificar(original && e.id === id)
+    return original
+  }
   const c = autor(e.canal)
   const [canal, num] = id.split('-')
   verificar(c && c.id === canal && /^\d+$/.test(num) && id === canal + '-' + num && id === e.id)

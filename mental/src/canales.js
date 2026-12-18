@@ -15,7 +15,8 @@ export const canales = [
     host: 'www.ivoox.com',
   },
 ]
-export const autor = (id) => canales.find((c) => c.id === id)
+const especiales = { id: 'especial', nombre: 'Opus Dei', host: 'feeds.soundcloud.com' }
+export const autor = (id) => (id === especiales.id ? especiales : canales.find((c) => c.id === id))
 export const urlCatalogo = (canal) =>
   'https://itunes.apple.com/lookup?id=' +
   canal.coleccion +
@@ -149,7 +150,7 @@ export function buscar(lista, { texto = '', canal = '', fecha = '' }) {
   return lista.filter((e) => {
     if ((canal && e.canal !== canal) || (fecha && e.fecha !== fecha)) return false
     const contenido = clave(
-      [e.titulo, autor(e.canal).nombre, ...e.temas, fechaLarga(e.fecha, true, true), e.fecha].join(' '),
+      [e.titulo, autor(e.canal).nombre, ...e.temas, e.fecha && fechaLarga(e.fecha, true, true), e.fecha].join(' '),
     )
     return palabras.every((p) => contenido.includes(p))
   })

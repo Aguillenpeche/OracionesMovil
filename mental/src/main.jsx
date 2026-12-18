@@ -8,6 +8,8 @@ import { createRoot } from 'react-dom/client'
 import { useCatalogo, useDatos } from './almacen'
 import { useAudio } from './audio'
 import { combinar, reloj, hoy } from './canales'
+import { especiales, pistas } from './especiales'
+import { Colecciones, Serie } from './Colecciones'
 import { Boton, I } from './iconos'
 import { Inicio, Catalogo, MisNotas, Editor, Reproductor, Mini } from './vistas'
 import { Panel, Apariencia, Calendario, Temporizador, useReloj } from './paneles'
@@ -24,6 +26,7 @@ const tabs = [
 ]
 const titulos = Object.fromEntries([
   ...tabs,
+  ['especiales', 'Meditaciones especiales'],
   ['player', 'Meditación'],
   ['nota', 'Mi nota'],
   ['copias', 'Copias de seguridad'],
@@ -70,17 +73,23 @@ function App() {
   const [estadoVersion, indicar] = useState('')
   const activando = useRef(false)
   const { vista } = ruta
+  const serie = vista === 'serie' && especiales.find((s) => s.id === ruta.id)
+  const colecciones = vista === 'serie' || vista === 'especiales'
+  const seccion = colecciones ? 'inicio' : vista
+  const titulo = serie ? serie.nombre : titulos[vista]
   const fecha = ruta.fecha || c.fecha
   const lista = useMemo(
     () =>
       combinar(
         c.lista,
-        Object.values(favs),
-        Object.values(notas).map((n) => n.e),
+        Object.values(favs).filter((e) => e.canal !== 'especial'),
+        Object.values(notas).map((n) => n.e).filter((e) => e.canal !== 'especial'),
       ).filter((e) => e.fecha <= c.fecha),
     [c.lista, c.fecha, favs, notas],
   )
-  const e = lista.find((x) => x.id === ruta.id) || (p.episodio?.id === ruta.id ? p.episodio : null)
+  // El calendario solo recoge las meditaciones diarias.
+  const biblioteca = useMemo(() => [...lista, ...pistas], [lista])
+  const e = biblioteca.find((x) => x.id === ruta.id) || (p.episodio?.id === ruta.id ? p.episodio : null)
   const player = vista === 'player'
   const detalle = player || vista === 'nota' || vista === 'copias'
   const mini = !!p.episodio && !player && p.estado !== 'fin'
@@ -96,7 +105,7 @@ function App() {
     else pestana('inicio')
   }
   function guardarPosicion() {
-    if (!detalle && !ruta.fecha && contenido.current)
+    if (!detalle && !ruta.fecha && !colecciones && contenido.current)
       posiciones.current[vista] = { y: contenido.current.scrollTop, filtro, limite }
   }
   function pestana(v) {
@@ -168,9 +177,9 @@ function App() {
     return () => tema.removeEventListener('change', adaptar)
   }, [prefs])
   useLayoutEffect(() => {
-    document.title = vista === 'inicio' ? 'Oración mental' : titulos[vista] + ' · Oración mental'
+    document.title = vista === 'inicio' ? 'Oración mental' : titulo + ' · Oración mental'
     contenido.current?.scrollTo(0, ruta.y || 0)
-  }, [ruta, vista])
+  }, [ruta, vista, titulo])
   usePaso(contenido, ruta)
   useLayoutEffect(() => {
     const inicio = vista === 'inicio' && !ruta.fecha
@@ -238,7 +247,7 @@ function App() {
     if (vista === 'inicio') verDia(d)
     else {
       ampliar(20)
-      cambiarFiltro({ ...filtro, fecha: d })
+      cambiarFiltro({ ...filtro, canal: filtro.canal === 'especial' ? '' : filtro.canal, fecha: d })
       cerrar()
     }
   }
@@ -252,6 +261,9 @@ function App() {
     r,
     fecha,
     lista,
+    biblioteca,
+    abrirEspeciales: () => ir({ vista: 'especiales' }),
+    verSerie: (id) => ir({ vista: 'serie', id }),
     notas,
     favs,
     filtro,
@@ -298,7 +310,9 @@ function App() {
                 n={player ? 'bajar' : 'volver'}
                 onClick={volver}
               />
-              <h1 key={vista}>{titulos[vista]}</h1>
+              <h1 key={vista} className={colecciones ? 'titulo-serie' : undefined}>
+                {titulo}
+              </h1>
             </>
           )}
           <div className="herramientas">
@@ -351,6 +365,8 @@ function App() {
           </p>
         )}
         {vista === 'inicio' && <Inicio a={a} />}
+        {vista === 'especiales' && <Colecciones a={a} />}
+        {serie && <Serie a={a} serie={serie} />}
         {['buscar', 'estrella'].includes(vista) && <Catalogo a={a} favoritas={vista === 'estrella'} />}
         {vista === 'notas' && <MisNotas a={a} />}
         {player && e && <Reproductor a={a} e={e} />}
@@ -370,13 +386,13 @@ function App() {
               <span
                 aria-hidden="true"
                 className="indicador"
-                style={{ '--pestana': tabs.findIndex(([v]) => v === vista) }}
+                style={{ '--pestana': tabs.findIndex(([v]) => v === seccion) }}
               />
               {tabs.map(([v, t]) => (
                 <button
                   key={v}
                   onClick={() => pestana(v)}
-                  aria-current={vista === v ? 'page' : undefined}
+                  aria-current={seccion === v ? 'page' : undefined}
                 >
                   <I n={v} size={24} />
                   {t}
