@@ -13,17 +13,23 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./vela-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./vela-192.png">
-    <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
     <!-- PANTALLAS_IOS -->
     <style>
       html,body { margin:0; background:#fff }
       #inicio {
         position:fixed; inset:0; z-index:50; display:grid; place-items:center;
         background:#fff; color-scheme:light; touch-action:manipulation;
-        box-sizing:border-box; padding-bottom:var(--franja,0px);
+        box-sizing:border-box; overflow:hidden;
         user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
       }
-      #inicio>svg { display:block; width:var(--ancho-marca,min(70vmin,392px)); height:auto }
+      /* El fondo cubre el área disponible. La marca conserva sus coordenadas iniciales. */
+      #inicio>svg { position:absolute; display:none; height:auto }
+      #inicio[data-vela]>svg {
+        --marca:min(calc(var(--ancho) * .7),calc(var(--alto) * .7),392px);
+        display:block; width:var(--marca);
+        left:calc((var(--ancho) - var(--marca)) / 2);
+        top:calc((var(--alto) - var(--marca) * 328 / 700) / 2);
+      }
       #inicio>a {
         position:absolute; top:79%; padding:14px; color:#152f47;
         font:600 16px system-ui,sans-serif; visibility:hidden;
@@ -31,18 +37,14 @@
       }
       #inicio.listo>a { display:none }
       @keyframes ofrecer-reintento { to { visibility:visible } }
-      /* La misma figura permanece quieta. La vela se apaga un poco antes
-         de que los textos del menú resulten legibles debajo. */
       @media (prefers-reduced-motion:no-preference) {
-        #inicio, #inicio>svg { will-change:opacity }
-        #inicio.listo {
-          animation: revelar-app 620ms cubic-bezier(.42,0,.24,1) var(--anticipo,0ms) both;
-        }
-        #inicio.listo>svg {
-          animation: fundir-marca 365ms ease-in-out var(--anticipo,0ms) both;
-        }
-        @keyframes revelar-app { 0%,26% {opacity:1} 100% {opacity:0} }
-        @keyframes fundir-marca { 0%,32% {opacity:1} 100% {opacity:0} }
+        #inicio.listo { animation: revelar-app 280ms ease-out both }
+        /* Al abrir en el navegador, separar la desaparición de la vela de la
+           entrada del título de la cabecera. La app instalada ya mostró su imagen. */
+        #inicio[data-vela].listo { animation-delay:var(--salida) }
+        #inicio[data-vela].listo>svg { animation: apagar-vela 185ms ease-in var(--pausa) both }
+        @keyframes apagar-vela { from {opacity:1} to {opacity:0} }
+        @keyframes revelar-app { from {opacity:1} to {opacity:0} }
       }
     </style>
   </head>
@@ -52,18 +54,14 @@
       <a href="./">Volver a intentar</a>
     </div>
     <script>
-      // Si la barra de estado de iOS ocupa parte de la pantalla, mantener el
-      // centro físico del PNG. En una ventana de iPad se usa el centro de la ventana.
-      if (navigator.standalone) {
-        const ancho = Math.min(screen.width, screen.height)
-        const alto = Math.max(screen.width, screen.height)
-        const vertical = innerWidth <= innerHeight
-        const franja = (vertical ? alto : ancho) - innerHeight
-        if (innerWidth === (vertical ? ancho : alto) && franja > 0 && franja <= 80) {
-          const estilo = document.getElementById('inicio').style
-          estilo.setProperty('--franja', franja + 'px')
-          estilo.setProperty('--ancho-marca', Math.min(ancho * .7, 392) + 'px')
-        }
+      // El sistema ya muestra su propia pantalla al arrancar desde el icono.
+      // No volver a dibujar el logotipo en un segundo sistema de coordenadas.
+      const instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+      if (!instalada) {
+        const inicio = document.getElementById('inicio')
+        inicio.style.setProperty('--ancho', innerWidth + 'px')
+        inicio.style.setProperty('--alto', innerHeight + 'px')
+        inicio.dataset.vela = ''
       }
       performance.mark('oracion-inicio')
     </script>

@@ -45,14 +45,27 @@ test('El icono de iPhone se declara con su tamaño y el de Android tiene una var
   for (const i of manifest.icons) comprobarPNG(i.src, ...i.sizes.split('x').map(Number))
 })
 
-test('La aplicación instalada mantiene la misma portada y el mismo centro que la imagen de iOS', () => {
+test('Desde el icono se respeta la portada nativa y solo hay una vela al repetir', () => {
   const inicio = readFileSync('src/index.html', 'utf8')
-  assert.doesNotMatch(inicio, /\.hidden\s*=\s*true|#inicio\[hidden\]/)
+  assert.match(inicio, /navigator.standalone/)
+  assert.match(inicio, /display-mode: standalone/)
+  assert.match(inicio, /#inicio>svg [^{]*\{[^}]*display:none/)
+  assert.match(inicio, /if \(!instalada\)/)
+  const panel = readFileSync('src/paneles.jsx', 'utf8')
+  assert.match(panel, /onClick=\{repetir\}/)
+  assert.doesNotMatch(panel, /location.reload/)
+})
+
+test('El logotipo conserva su tamaño y su posición aunque cambie la altura de la ventana', () => {
+  const inicio = readFileSync('src/index.html', 'utf8')
+  assert.match(inicio, /top:calc\(\(var\(--alto\)/)
+  assert.match(inicio, /left:calc\(\(var\(--ancho\)/)
+  assert.doesNotMatch(inicio, /vmin|dvh|--franja|translate|transform|addEventListener\(['"]resize/)
   assert.match(inicio, /prefers-reduced-motion:no-preference/)
-  assert.match(inicio, /@keyframes revelar-app/)
-  const animacion = inicio.match(/@keyframes revelar-app[^\n]+/)[0]
-  assert.doesNotMatch(animacion, /transform|translate|scale/)
-  assert.match(inicio, /padding-bottom:var\(--franja,0px\)/)
+  for (const nombre of ['apagar-vela', 'revelar-app']) {
+    const anim = inicio.split('@keyframes ' + nombre)[1].split('\n')[0]
+    assert.match(anim, /from \{opacity:1\} to \{opacity:0\}/)
+  }
 })
 
 test('El acceso de prueba tiene datos propios y un ámbito relativo', () => {

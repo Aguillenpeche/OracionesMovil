@@ -1,5 +1,5 @@
 import './borde-ios.js'
-import { presentar, prepararPantallas } from './arranque'
+import { presentar, prepararPantallas, repetirArranque } from './arranque'
 import { configurarGestos, adaptarTeclado, prepararMenu } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
 import { vigilar } from './actualizaciones'
@@ -393,7 +393,14 @@ function App() {
               <Apariencia
                 prefs={prefs}
                 poner={preferir}
-                repetir={vista === 'inicio' && !p.episodio && !r.marcha}
+                repetir={
+                  vista === 'inicio' && !p.episodio && !r.marcha
+                    ? () => {
+                        cerrar()
+                        repetirArranque()
+                      }
+                    : null
+                }
                 copias={vista === 'copias' ? null : () => ir({ vista: 'copias' })}
               />
             )}

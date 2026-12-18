@@ -1,9 +1,22 @@
-// La misma composición de la imagen de lanzamiento permanece a la vista
-// hasta que existe una interfaz. No se espera al catálogo ni a los audios.
-export function presentar() {
+// La imagen nativa solo aparece al lanzar la aplicación. En una pestaña
+// mantenemos la vela en la posición que recibió antes del primer pintado.
+const modelo = document.getElementById('inicio')?.cloneNode(true)
+export function repetirArranque() {
+  // La ventana actual no se recarga ni cambia su posición de desplazamiento.
+  if (!modelo || document.getElementById('inicio')) return
+  const copia = modelo.cloneNode(true)
+  copia.style.setProperty('--ancho', innerWidth + 'px')
+  copia.style.setProperty('--alto', innerHeight + 'px')
+  copia.dataset.vela = ''
+  document.body.prepend(copia)
+  presentar(performance.now())
+}
+
+export function presentar(comienzo) {
   const portada = document.getElementById('inicio')
   if (!portada) return
   const reducir = matchMedia('(prefers-reduced-motion: reduce)')
+  const orientacion = matchMedia('(orientation: landscape)')
   let limite, liberar, cuadro
   function terminar() {
     cancelAnimationFrame(cuadro)
@@ -12,6 +25,7 @@ export function presentar() {
     portada.removeEventListener('animationend', finDeFondo)
     portada.removeEventListener('animationcancel', finDeFondo)
     reducir.removeEventListener('change', terminar)
+    orientacion.removeEventListener('change', terminar)
     window.removeEventListener('keydown', terminar, true)
     window.removeEventListener('pagehide', terminar)
     document.removeEventListener('visibilitychange', terminar)
@@ -22,30 +36,32 @@ export function presentar() {
   }
   if (reducir.matches || document.hidden) return terminar()
   function revelar() {
-    const comienzo = performance.getEntriesByName('oracion-inicio')[0]?.startTime ?? performance.now()
-    const anticipo = Math.min(115, Math.max(0, performance.now() - comienzo))
-    portada.style.setProperty('--anticipo', -anticipo + 'ms')
+    let salida = 0
+    if (portada.hasAttribute('data-vela')) {
+      const inicio =
+        comienzo ?? performance.getEntriesByName('oracion-inicio')[0]?.startTime ?? performance.now()
+      const pausa = Math.max(0, 115 - (performance.now() - inicio))
+      salida = pausa + 185
+      portada.style.setProperty('--pausa', pausa + 'ms')
+      portada.style.setProperty('--salida', salida + 'ms')
+    }
     portada.classList.add('listo')
-    // Los botones se habilitan cuando empiezan a ser visibles. Tocar
-    // el fondo antes de ese momento no inicia el audio ni corta el fundido.
+    // Un toque sobre el logotipo no debe iniciar una meditación oculta.
     liberar = setTimeout(() => {
       portada.style.pointerEvents = 'none'
-    }, 305 - anticipo)
+    }, salida + 75)
   }
   portada.addEventListener('animationend', finDeFondo)
   portada.addEventListener('animationcancel', finDeFondo)
   reducir.addEventListener('change', terminar)
+  orientacion.addEventListener('change', terminar)
   window.addEventListener('keydown', terminar, true)
   window.addEventListener('pagehide', terminar)
   document.addEventListener('visibilitychange', terminar)
-  // Dar al navegador una oportunidad de pintar la interfaz completa antes
-  // de bajar la opacidad. No se espera al catálogo ni a las fuentes remotas.
   cuadro = requestAnimationFrame(() => {
     cuadro = requestAnimationFrame(revelar)
   })
-  // Si el sistema suspende los fotogramas o se cancela la animación,
-  // la portada nunca se queda encima del menú.
-  limite = setTimeout(terminar, 1100)
+  limite = setTimeout(terminar, 1000)
   return terminar
 }
 

@@ -77,7 +77,7 @@ export function Apariencia({ prefs, poner, copias, repetir }) {
         </button>
       )}
       {repetir && (
-        <button className="sec a-copias" onClick={() => window.location.reload()}>
+        <button className="sec a-copias" onClick={repetir}>
           Repetir arranque <I n="renovar" size={18} />
         </button>
       )}

@@ -101,6 +101,12 @@ export function Inicio({ a }) {
           </button>
         )}
       </div>
+      <div className="tarjetas">
+        {diarias.map((e) => (
+          <Tarjeta e={e} key={e.id} a={a} />
+        ))}
+      </div>
+      {/* Una respuesta tardía no debe empujar las meditaciones que ya se ven. */}
       {!!c.fallos.length && (
         <p role="status" className="aviso">
           {navigator.onLine
@@ -110,11 +116,6 @@ export function Inicio({ a }) {
             : 'Sin conexión. Puedes consultar tus notas y favoritas. Para escuchar, vuelve a conectarte.'}
         </p>
       )}
-      <div className="tarjetas">
-        {diarias.map((e) => (
-          <Tarjeta e={e} key={e.id} a={a} />
-        ))}
-      </div>
       {diarias.length < canales.length &&
         !c.fallos.length &&
         !c.pendiente &&

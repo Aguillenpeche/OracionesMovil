@@ -1,7 +1,7 @@
 {
   "name": "oracion-mental",
   "private": true,
-  "version": "0.1.9-prueba.1",
+  "version": "0.1.9-prueba.2",
   "type": "module",
   "engines": {
     "node": ">=22.12"
