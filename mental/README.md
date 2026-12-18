@@ -10,6 +10,8 @@ Aplicación React instalable para rezar con 10 Minutos con Jesús y las Meditaci
 - En el temporizador, elige entre 10 y 60 minutos. El contador es independiente de la grabación. Puedes dejar que termine en silencio o pausarlo. El final se indica en pantalla.
 - **Aa** ajusta el tamaño de letra y el aspecto. El sistema puede instalar esta aplicación desde el navegador cuando está publicada por HTTPS.
 
+El contenido se desplaza entre la cabecera y el menú inferior. Puedes seleccionar texto en la búsqueda y al editar una nota. Al volver de una meditación se conservan los filtros y la posición. Las transiciones se interrumpen al tocar y respetan el ajuste de movimiento reducido del dispositivo.
+
 ## Catálogo
 
 Se consultan por separado las dos colecciones públicas del directorio de Apple Podcasts al abrir la aplicación, al recuperar la conexión, al cambiar de día y cada 20 minutos mientras está visible. El botón de actualización permite repetir la consulta. La aparición de un episodio depende de cuándo lo publique y lo indexe el canal.
@@ -24,6 +26,12 @@ La instalación incorpora un índice inicial de 14 episodios por canal. Las actu
 ## Datos del dispositivo
 
 El navegador conserva notas, favoritos, tiempos y preferencias en el almacenamiento local con el prefijo `oracion-mental:v1:`. Los datos no se sincronizan entre dispositivos. Borrar los datos del sitio puede eliminarlos. El reproductor necesita conexión. Tras la primera carga se puede consultar el catálogo guardado y las notas sin conexión.
+
+En **Aa → Copias de seguridad** puedes guardar una copia manual, ver el calendario y recuperar las notas, las favoritas y el aspecto. El historial local conserva hasta 12 copias diarias y 12 manuales, además de copias recientes anteriores a un borrado o una restauración. Si eliminas los datos de la web también puedes perder el historial. Con **Descargar copia** puedes guardar un archivo protegido por contraseña fuera del dispositivo. Para recuperarlo usa **Importar copia** y esa misma contraseña. Estos archivos no incluyen grabaciones, tiempos ni el progreso de escucha.
+
+## Actualización
+
+La app comprueba si hay una versión preparada y evita interrumpir la reproducción, la escritura o una sesión de oración en curso. **Más tarde** y la cruz descartan el aviso hasta la siguiente apertura. **Actualizar ahora** cierra el aviso al pulsar. Si la confirmación tarda puedes seguir trabajando. La app respeta los cambios que inicies mientras espera la respuesta.
 
 ## Desarrollo
 

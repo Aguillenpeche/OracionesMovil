@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { canales, combinar, hoy, leerCanal } from './canales'
 import inicial from './inicial.json'
 
-const prefijo = 'oracion-mental:v1:'
+export const prefijo = 'oracion-mental:v1:'
 export function leer(k, defecto) {
   try {
     return JSON.parse(localStorage.getItem(prefijo + k)) ?? defecto
@@ -38,7 +38,12 @@ export function useDatos(nombre, inicial) {
     },
     [nombre],
   )
-  return [valor, cambiar]
+  // Al restaurar, los tres campos ya se han escrito y comprobado juntos.
+  function adoptar(dato) {
+    actual.current = dato
+    pon(dato)
+  }
+  return [valor, cambiar, adoptar]
 }
 export function useCatalogo() {
   const [lista, poner] = useState(() => combinar(leer('catalogo', []), inicial))

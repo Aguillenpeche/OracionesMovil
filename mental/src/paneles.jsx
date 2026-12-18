@@ -5,16 +5,25 @@ import { iniciar, pausa, restante } from './tiempo'
 import { useDatos } from './almacen'
 import { version } from '../package.json'
 
-export function Panel({ titulo, cerrar, children, clase = '' }) {
+export function Panel({ titulo, cerrar, children, clase = '', retirando = false }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
+    if (retirando) return
     const d = ref.current
+    const anterior = document.activeElement
     d.showModal()
-    return () => d.close()
-  }, [])
+    d.querySelector('h2')?.focus({ preventScroll: true })
+    return () => {
+      d.close()
+      if (anterior instanceof HTMLButtonElement && anterior.isConnected)
+        anterior.focus({ preventScroll: true })
+    }
+  }, [retirando])
   return (
     <dialog
-      className={clase}
+      className={clase + (retirando ? ' retirando' : '')}
+      inert={retirando}
+      aria-hidden={retirando || undefined}
       ref={ref}
       aria-labelledby="nombre-panel"
       onCancel={(e) => {
@@ -28,8 +37,11 @@ export function Panel({ titulo, cerrar, children, clase = '' }) {
           cerrar()
       }}
     >
+      <span className="color-estado-dialogo" aria-hidden="true" />
       <div className="titular">
-        <h2 id="nombre-panel">{titulo}</h2>
+        <h2 tabIndex="-1" id="nombre-panel">
+          {titulo}
+        </h2>
         <Boton label="Cerrar" n="cerrar" onClick={cerrar} />
       </div>
       {children}
@@ -37,16 +49,16 @@ export function Panel({ titulo, cerrar, children, clase = '' }) {
   )
 }
 
-export function Apariencia({ prefs, poner }) {
+export function Apariencia({ prefs, poner, copias }) {
   return (
     <>
       {[
         ['letra', 'Tamaño de letra', ['Normal', 'Grande', 'Muy grande']],
-        ['tema', 'Aspecto', ['Claro', 'Noche', 'Sistema']],
+        ['tema', 'Aspecto', ['Blanco', 'Noche', 'Sistema', 'Claro']],
       ].map(([k, titulo, opciones]) => (
         <fieldset key={k}>
           <legend>{titulo}</legend>
-          <div className="grupo">
+          <div className={k === 'tema' ? 'grupo fondos' : 'grupo'}>
             {opciones.map((op, i) => (
               <button key={i} aria-pressed={i === prefs[k]} onClick={() => poner({ ...prefs, [k]: i })}>
                 {op}
@@ -55,6 +67,11 @@ export function Apariencia({ prefs, poner }) {
           </div>
         </fieldset>
       ))}
+      {copias && (
+        <button className="sec a-copias" onClick={copias}>
+          Copias de seguridad <I n="ir" size={18} />
+        </button>
+      )}
       <p className="version">Oración mental · {version}</p>
     </>
   )
@@ -75,7 +92,7 @@ export function Calendario({ lista, fecha, elegir }) {
         <strong>{mes.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</strong>
         <Boton n="ir" label="Mes siguiente" disabled={!siguiente} onClick={() => ponMes(mover(1))} />
       </div>
-      <div className="dias">
+      <div className="dias" key={mes.getTime()}>
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((x) => (
           <b key={x}>{x}</b>
         ))}

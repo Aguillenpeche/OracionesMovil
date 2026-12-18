@@ -65,20 +65,94 @@
 * {
   box-sizing: border-box;
 }
+/* El documento nunca se desplaza. La cabecera y el pie no comparten
+   el desplazamiento ni el rebote de las listas, tampoco al mostrar el audio. */
+html,
 body {
+  height: 100%;
+  width: 100%;
   margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
   color: var(--texto);
   background: var(--fondo);
+}
+#root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+#root > audio {
+  display: none;
+}
+#root > header,
+#root > footer {
+  flex: none;
+}
+:root[data-teclado] #root {
+  top: var(--desfase);
+  bottom: auto;
+  height: var(--alto-visible);
+}
+:root[data-teclado] footer {
+  display: none;
+}
+:root[data-teclado] .sesion {
+  display: none;
+}
+:root[data-teclado] main {
+  padding-block: 10px 24px;
+}
+:root[data-teclado] .editor textarea {
+  height: clamp(100px, calc(var(--alto-visible) - 235px), 350px);
+  min-height: 84px;
+}
+:where(html, body, body *) {
+  touch-action: pan-x pan-y;
   -webkit-user-select: none;
   user-select: none;
-  overscroll-behavior-x: none;
+  -webkit-touch-callout: none;
 }
-body:has(dialog[open]) {
-  overflow: hidden;
+img,
+svg {
+  -webkit-user-drag: none;
 }
-body,
-html {
-  min-height: 100%;
+input[type='range'] {
+  touch-action: pan-y;
+}
+body:has(dialog[open]) main {
+  overflow-y: hidden;
+}
+:root[data-tema='3'] {
+  --fondo: #fcf7ed;
+  --tono: #f3ecdf;
+  --linea: #ddd4c4;
+  --calido: #f6e8cd;
+}
+.color-estado-dialogo,
+#color-estado {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
+  @media (display-mode: standalone) {
+    #color-estado,
+    .color-estado-dialogo {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 12px;
+      z-index: 22;
+      pointer-events: none;
+      background-color: var(--fondo);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
 }
 button,
 input,
@@ -86,16 +160,20 @@ textarea {
   font: inherit;
   color: inherit;
 }
-input,
-textarea {
+input:not([type='range']):not([type='file']),
+textarea,
+[contenteditable='true'],
+[contenteditable='true'] * {
   -webkit-user-select: text;
   user-select: text;
+  -webkit-touch-callout: default;
+  font-size: max(16px, 1rem);
   min-width: 0;
   background: var(--fondo);
 }
 button,
 a {
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   cursor: pointer;
   -webkit-touch-callout: none;
 }
@@ -170,8 +248,7 @@ footer {
   background-color: var(--fondo);
 }
 header {
-  position: sticky;
-  top: 0;
+  position: relative;
   border-bottom: 1px solid var(--linea);
   padding-top: env(safe-area-inset-top);
 }
@@ -263,14 +340,18 @@ nav {
   font-variant-numeric: tabular-nums;
 }
 main {
-  padding: 18px var(--lado) calc(var(--barra) + var(--pie) + 32px);
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  scroll-padding-block: 12px;
   overflow-wrap: anywhere;
+  padding: 18px var(--lado) 24px;
 }
-main.detalle {
+main.detalle:not(.conmini) {
   padding-bottom: calc(var(--pie) + 24px);
-}
-main.conmini {
-  padding-bottom: calc(var(--pie) + 163px);
 }
 .amanecer {
   position: relative;
@@ -450,10 +531,7 @@ main.conmini {
   color: var(--suave);
 }
 footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   border-top: 1px solid var(--linea);
   padding-bottom: var(--pie);
 }
@@ -461,7 +539,10 @@ nav {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   height: var(--barra);
-  padding: 0 4px;
+  position: relative;
+  --inicio-nav: max(4px, env(safe-area-inset-left, 0px));
+  --fin-nav: max(4px, env(safe-area-inset-right, 0px));
+  padding-inline: var(--inicio-nav) var(--fin-nav);
 }
 nav button {
   flex-direction: column;
@@ -473,15 +554,6 @@ nav button {
 nav button[aria-current] {
   color: var(--oro);
   font-weight: 790;
-}
-nav button[aria-current]::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  height: 3px;
-  width: min(46px, 70%);
-  border-radius: 0 0 3px 3px;
-  background: var(--oro);
 }
 .mini {
   display: flex;
@@ -797,7 +869,9 @@ input[type='range']::-moz-range-thumb {
   margin: 6px 0 4px;
 }
 .editor textarea {
-  resize: vertical;
+  resize: none;
+  overflow: auto;
+  overscroll-behavior: contain;
   display: block;
   padding: 15px;
   width: 100%;
@@ -824,7 +898,8 @@ dialog {
   background: var(--fondo);
   width: 100%;
   max-width: 500px;
-  max-height: 88dvh;
+  max-height: 88vh;
+  max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 18px));
   overflow: auto;
   border: 0;
   border-radius: 25px 25px 0 0;
@@ -1050,32 +1125,142 @@ legend {
     margin: 8px auto 14px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  main,
-  dialog[open] {
-    animation: aparecer 0.13s ease-out;
+dialog.actualizar {
+  inset: 0;
+  margin: auto;
+  max-width: min(350px, calc(100% - 32px));
+  height: fit-content;
+  padding: 17px 22px 18px;
+  border-radius: 23px;
+  border: 1px solid var(--linea);
+  box-shadow: 0 12px 50px #06183229;
+  text-align: center;
+}
+dialog.actualizar .titular {
+  justify-content: center;
+  position: relative;
+  padding-inline: 24px;
+}
+dialog.actualizar .titular h2 {
+  font-size: 1.16rem;
+}
+dialog.actualizar .titular button {
+  position: absolute;
+  right: -2px;
+  top: -10px;
+}
+dialog.actualizar .todo {
+  margin-top: 5px;
+}
+dialog .titular h2 {
+  outline: none;
+}
+.aviso-estado {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  background: var(--tono);
+  color: var(--texto);
+  font-size: 0.875rem;
+  flex: none;
+  padding-inline: var(--lado);
+  justify-content: center;
+}
+.aviso-estado .icono {
+  margin-left: 4px;
+}
+@media (max-height: 460px) {
+  .barra {
+    height: 48px;
   }
-  button {
-    transition:
-      opacity 0.1s,
-      transform 0.1s;
+  nav {
+    height: 49px;
   }
-  button:enabled:active {
-    transition: none;
-    transform: scale(0.977);
+  nav button {
+    gap: 1px;
   }
-  .gira svg {
-    animation: girar 0.95s infinite linear;
+  nav button svg {
+    height: 20px;
   }
-  @keyframes aparecer {
-    from {
-      opacity: 0.92;
-      transform: translateY(4px);
-    }
+  .mini {
+    padding-block: 3px;
   }
-  @keyframes girar {
-    to {
-      transform: rotate(360deg);
-    }
+  .sesion {
+    min-height: 30px;
+  }
+  .editor h2 {
+    font-size: 1.05rem;
+  }
+}
+.grupo.fondos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.a-copias {
+  width: 100%;
+  margin-bottom: 17px;
+  justify-content: space-between;
+  padding-inline: 15px;
+}
+.copias,
+.copias form {
+  display: grid;
+  gap: 12px;
+}
+.copias p,
+.copias small {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--suave);
+  font-weight: 550;
+}
+.copias h2:not(:first-child) {
+  margin-top: 12px;
+}
+.copias label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.copias input[type='password'] {
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  padding: 12px 14px;
+  width: 100%;
+}
+.copias .copia {
+  justify-content: space-between;
+  text-align: left;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  padding: 14px;
+}
+.copias small {
+  display: block;
+  margin-top: 3px;
+}
+.copias .resultado-copia {
+  grid-row: 1;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--calido);
+  color: var(--oro);
+}
+.copias .pareja button {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 500px) {
+  dialog .titular {
+    margin-bottom: 10px;
+  }
+  dialog fieldset {
+    margin-bottom: 10px;
+  }
+  dialog.aa {
+    padding-block: 10px;
+  }
+  .grupo.fondos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

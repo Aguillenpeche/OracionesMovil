@@ -1,0 +1,104 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { configurarGestos } from '../src/movil.js'
+import { consultar } from '../src/actualizaciones.js'
+import { reemplazar, validarCopia } from '../src/copias.js'
+import { cifrar, descifrar } from '../src/archivo.js'
+import { rotar } from '../src/historial.js'
+import inicial from '../src/inicial.json' with { type: 'json' }
+
+test('Un dedo desplaza y dos no amplían la pantalla', () => {
+  const destino = new EventTarget()
+  configurarGestos(destino)
+  for (const tipo of ['touchstart', 'touchmove']) {
+    for (const n of [1, 2, 3]) {
+      const e = new Event(tipo, { cancelable: true })
+      e.touches = Array(n)
+      destino.dispatchEvent(e)
+      assert.equal(e.defaultPrevented, n > 1)
+    }
+  }
+  for (const tipo of ['gesturestart', 'gesturechange']) {
+    assert.equal(destino.dispatchEvent(new Event(tipo, { cancelable: true })), false)
+  }
+})
+test('Se puede editar y copiar el texto solo en campos editables', () => {
+  const campo = new EventTarget()
+  configurarGestos(campo)
+  for (const tipo of ['selectstart', 'contextmenu', 'dragstart']) {
+    for (const editable of [true, false]) {
+      campo.matches = () => editable
+      assert.equal(campo.dispatchEvent(new Event(tipo, { cancelable: true })), editable)
+    }
+  }
+})
+test('La confirmación de la versión tiene un límite aunque no conteste el navegador', async () => {
+  const datos = { tipo: 'instalar-version', version: 'preparada' }
+  assert.equal(await consultar(undefined, datos), null)
+  assert.equal(await consultar({ postMessage() {} }, datos, 15), null)
+  assert.equal(
+    await consultar(
+      {
+        postMessage() {
+          throw Error()
+        },
+      },
+      datos,
+    ),
+    null,
+  )
+  const servicio = {
+    postMessage(m, [canal]) {
+      canal.postMessage({ ok: m.version === datos.version })
+      canal.close()
+    },
+  }
+  assert.deepEqual(await consultar(servicio, datos), { ok: true })
+})
+function ejemplo() {
+  const e = structuredClone(inicial[0])
+  return {
+    notas: { [e.id]: { e, texto: 'Una nota para probar', cuando: 1000 } },
+    favoritas: { [e.id]: e },
+    aspecto: { letra: 1, tema: 2 },
+  }
+}
+test('La restauración valida el canal antes de modificar las notas', () => {
+  const datos = ejemplo()
+  assert.deepEqual(validarCopia(datos), datos)
+  Object.values(datos.favoritas)[0].audio = 'https://example.org/episodio'
+  assert.throws(() => validarCopia(datos))
+  assert.throws(() => validarCopia({ ...ejemplo(), aspecto: { letra: 3, tema: 0 } }))
+})
+test('Una restauración sin espacio deja intactos los datos originales', () => {
+  const almacen = new Map([
+    ['app:notas', 'anterior'],
+    ['app:aspecto', 'anterior'],
+  ])
+  const original = new Map(almacen)
+  const disco = {
+    getItem: (k) => almacen.get(k) ?? null,
+    setItem(k, v) {
+      if (k === 'app:aspecto') throw Error('Sin espacio')
+      almacen.set(k, v)
+    },
+    removeItem: (k) => almacen.delete(k),
+  }
+  assert.throws(() => reemplazar(disco, 'app:', ejemplo()), /Sin espacio/)
+  assert.deepEqual(almacen, original)
+})
+test('La copia del día conserva el cambio anterior y las copias manuales', () => {
+  const a = { tipo: 'automatica', dia: '2026-12-16' }
+  const b = { tipo: 'anterior' }
+  const c = { tipo: 'manual' }
+  assert.deepEqual(rotar([a, b, c], { ...a }), { previa: a, borrar: [b] })
+  assert.deepEqual(rotar([a, b, c], { ...a, dia: '2026-12-17' }), { previa: undefined, borrar: [] })
+})
+test('El archivo protegido se puede recuperar únicamente con su contraseña', async () => {
+  const datos = ejemplo()
+  const clave = 'Solo para esta prueba'
+  const archivo = await cifrar(datos, clave, 123)
+  assert.equal(JSON.stringify(archivo).includes('Una nota para probar'), false)
+  await assert.rejects(descifrar(archivo, 'Otra contraseña'))
+  assert.deepEqual(await descifrar(archivo, clave), { datos, fecha: 123 })
+})

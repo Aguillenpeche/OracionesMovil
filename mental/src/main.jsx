@@ -1,4 +1,7 @@
-import { useState, useMemo, useEffect, useLayoutEffect } from 'react'
+import './borde-ios.js'
+import { configurarGestos, adaptarTeclado } from './movil'
+import { vigilar } from './actualizaciones'
+import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useCatalogo, useDatos } from './almacen'
 import { useAudio } from './audio'
@@ -6,7 +9,10 @@ import { combinar, reloj, hoy } from './canales'
 import { Boton, I } from './iconos'
 import { Inicio, Catalogo, MisNotas, Editor, Reproductor, Mini } from './vistas'
 import { Panel, Apariencia, Calendario, Temporizador, useReloj } from './paneles'
+import { Copias, useHistorial } from './Copias'
+import { guardarCopia } from './copias'
 import './estilo.css'
+import { Presencia, usePaso } from './transiciones'
 
 const tabs = [
   ['inicio', 'Hoy'],
@@ -14,7 +20,12 @@ const tabs = [
   ['estrella', 'Favoritas'],
   ['notas', 'Mis notas'],
 ]
-const titulos = Object.fromEntries([...tabs, ['player', 'Meditación'], ['nota', 'Mi nota']])
+const titulos = Object.fromEntries([
+  ...tabs,
+  ['player', 'Meditación'],
+  ['nota', 'Mi nota'],
+  ['copias', 'Copias de seguridad'],
+])
 const titulosPanel = {
   reloj: 'Tiempo de oración',
   aa: 'Aspecto',
@@ -29,14 +40,30 @@ function App() {
   const c = useCatalogo(),
     p = useAudio(),
     r = useReloj()
-  const [prefs, preferir] = useDatos('aspecto', { letra: 0, tema: 0 })
-  const [notas, anotar] = useDatos('notas', {})
-  const [favs, marcar] = useDatos('favoritas', {})
+  const [prefs, preferir, adoptarPrefs] = useDatos('aspecto', { letra: 0, tema: 0 })
+  const [notas, anotar, adoptarNotas] = useDatos('notas', {})
+  const [favs, marcar, adoptarFavs] = useDatos('favoritas', {})
+  const datosPersonales = useMemo(
+    () => ({ favoritas: favs, notas, aspecto: prefs }),
+    [favs, notas, prefs],
+  )
+  useHistorial(datosPersonales)
+  function aplicarCopia(d) {
+    adoptarNotas(d.notas)
+    adoptarFavs(d.favoritas)
+    adoptarPrefs(d.aspecto)
+    fallar(false)
+  }
   const [ruta, poner] = useState(comienzo)
   const [modal, panel] = useState('')
   const [fallo, fallar] = useState(false)
   const [actualizacion, ofrecer] = useState(null)
   const [filtro, cambiarFiltro] = useState(limpio)
+  const [limite, ampliar] = useState(20)
+  const contenido = useRef(null)
+  const posiciones = useRef({})
+  const [estadoVersion, indicar] = useState('')
+  const activando = useRef(false)
   const { vista } = ruta
   const fecha = ruta.fecha || c.fecha
   const lista = useMemo(
@@ -50,13 +77,17 @@ function App() {
   )
   const e = lista.find((x) => x.id === ruta.id) || (p.episodio?.id === ruta.id ? p.episodio : null)
   const player = vista === 'player'
-  const detalle = player || vista === 'nota'
+  const detalle = player || vista === 'nota' || vista === 'copias'
   const mini = !!p.episodio && !player && p.estado !== 'fin'
   const cerrar = () => panel('')
   function ir(destino, apilar = true) {
-    const siguiente = { y: 0, ...destino }
+    const siguiente = {
+      y: 0,
+      nivel: destino.id || destino.vista === 'copias' ? (ruta.nivel || 0) + 1 : 0,
+      ...destino,
+    }
     if (apilar) {
-      history.replaceState({ ...ruta, y: window.scrollY }, '')
+      history.replaceState({ ...ruta, y: contenido.current?.scrollTop || 0 }, '')
       history.pushState(siguiente, '')
     } else history.replaceState(siguiente, '')
     cerrar()
@@ -66,15 +97,32 @@ function App() {
     if (ruta.padre) history.back()
     else ir(comienzo, false)
   }
+  function guardarPosicion() {
+    if (!detalle && !ruta.fecha && contenido.current)
+      posiciones.current[vista] = { y: contenido.current.scrollTop, filtro, limite }
+  }
   function pestana(v) {
     if (v === vista && !ruta.fecha) {
-      window.scrollTo(0, 0)
+      contenido.current?.scrollTo(0, 0)
       return
     }
-    cambiarFiltro(limpio)
-    ir({ vista: v }, vista === 'inicio' && v !== 'inicio')
+    if (v === 'inicio' && (ruta.padre || ruta.fecha)) {
+      history.back()
+      return
+    }
+    guardarPosicion()
+    const guardado = posiciones.current[v]
+    cambiarFiltro(guardado?.filtro || limpio)
+    ampliar(guardado?.limite || 20)
+    const desdeHoy = vista === 'inicio' && !ruta.fecha && v !== 'inicio'
+    ir({ vista: v, y: guardado?.y || 0, padre: v !== 'inicio' }, desdeHoy)
   }
   function verDia(d) {
+    if (ruta.fecha && d === c.fecha) {
+      cerrar()
+      history.back()
+      return
+    }
     ir({ vista: 'inicio', fecha: d === c.fecha ? undefined : d }, !ruta.fecha && d !== c.fecha)
   }
   const abrir = (med) => ir({ vista: 'player', id: med.id, padre: true })
@@ -92,7 +140,10 @@ function App() {
   function apuntar(med, texto) {
     const nuevas = { ...notas }
     if (texto) nuevas[med.id] = { e: med, texto, cuando: Date.now() }
-    else delete nuevas[med.id]
+    else {
+      if (notas[med.id]) guardarCopia('edicion', datosPersonales).catch(() => {})
+      delete nuevas[med.id]
+    }
     fallar(!anotar(nuevas))
   }
   useLayoutEffect(() => {
@@ -104,7 +155,11 @@ function App() {
         .querySelector('meta[name=theme-color]')
         .setAttribute(
           'content',
-          prefs.tema === 1 || (prefs.tema === 2 && tema.matches) ? '#111e2a' : '#ffffff',
+          prefs.tema === 1 || (prefs.tema === 2 && tema.matches)
+            ? '#111e2a'
+            : prefs.tema === 3
+              ? '#fcf7ed'
+              : '#ffffff',
         )
     adaptar()
     tema.addEventListener('change', adaptar)
@@ -112,16 +167,32 @@ function App() {
   }, [prefs])
   useLayoutEffect(() => {
     document.title = vista === 'inicio' ? 'Oración mental' : titulos[vista] + ' · Oración mental'
-    window.scrollTo(0, ruta.y || 0)
+    contenido.current?.scrollTo(0, ruta.y || 0)
   }, [ruta, vista])
+  usePaso(contenido, ruta)
+  useLayoutEffect(() => {
+    const alVolver = (ev) => {
+      guardarPosicion()
+      ofrecer(null)
+      panel('')
+      const destino = ev.state?.vista && Object.hasOwn(titulos, ev.state.vista) ? ev.state : comienzo
+      if (!detalle && destino.vista !== vista && !destino.nivel) {
+        const guardado = posiciones.current[destino.vista]
+        cambiarFiltro(guardado?.filtro || limpio)
+        ampliar(guardado?.limite || 20)
+      }
+      poner(destino)
+    }
+    window.addEventListener('popstate', alVolver)
+    return () => window.removeEventListener('popstate', alVolver)
+  }, [ruta, filtro, limite])
   useEffect(() => {
     history.scrollRestoration = 'manual'
     history.replaceState(comienzo, '')
-    window.addEventListener('popstate', (ev) => {
-      panel('')
-      poner(ev.state?.vista ? ev.state : comienzo)
-    })
-    window.addEventListener('falloAlGuardar', () => fallar(true))
+    const falloAlGuardar = () => fallar(true)
+    window.addEventListener('falloAlGuardar', falloAlGuardar)
+    let desmontado = false,
+      dejar
     if (
       import.meta.env.PROD &&
       location.protocol !== 'file:' &&
@@ -131,35 +202,48 @@ function App() {
       navigator.serviceWorker
         .register('./sw.js', { scope: './', updateViaCache: 'none' })
         .then((reg) => {
-          function avisar() {
-            if (navigator.serviceWorker.controller && reg.waiting) ofrecer(reg.waiting)
-          }
-          avisar()
-          reg.addEventListener('updatefound', () =>
-            reg.installing?.addEventListener('statechange', avisar),
-          )
-          document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
-              avisar()
-              reg.update().catch(() => {})
-            }
-          })
+          if (!desmontado)
+            dejar = vigilar(reg, (instalar) => {
+              ofrecer(() => instalar)
+              panel('actualizar')
+            })
         })
         .catch(() => {})
     }
+    return () => {
+      desmontado = true
+      dejar?.()
+      window.removeEventListener('falloAlGuardar', falloAlGuardar)
+    }
   }, [])
-  useEffect(() => {
-    if (actualizacion && !detalle && !p.activo && !r.t && !modal) panel('actualizar')
-  }, [actualizacion, detalle, p.activo, r.t, modal])
-  function actualizar() {
-    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
-      once: true,
-    })
-    actualizacion.postMessage('activar')
+  async function actualizar() {
+    if (!actualizacion || activando.current) return
+    activando.current = true
+    // Se libera el diálogo en el propio toque, aun si el servicio ya cambió.
+    salirPanel()
+    indicar('Actualizando…')
+    let huboActividad = false
+    const marcarActividad = () => {
+      huboActividad = true
+    }
+    const eventos = ['pointerdown', 'keydown', 'input']
+    eventos.forEach((tipo) => window.addEventListener(tipo, marcarActividad, true))
+    try {
+      if (!(await actualizacion())) throw Error()
+      if (huboActividad || document.querySelector('[data-en-uso], dialog[open]')) {
+        indicar('Actualización lista. Se aplicará la próxima vez que abras la app.')
+      } else location.reload()
+    } catch {
+      indicar('No se pudo actualizar. Puedes seguir utilizando esta versión.')
+    } finally {
+      eventos.forEach((tipo) => window.removeEventListener(tipo, marcarActividad, true))
+      activando.current = false
+    }
   }
   function elegir(d) {
     if (vista === 'inicio') verDia(d)
     else {
+      ampliar(20)
       cambiarFiltro({ ...filtro, fecha: d })
       cerrar()
     }
@@ -178,6 +262,8 @@ function App() {
     favs,
     filtro,
     cambiarFiltro,
+    limite,
+    ampliar,
     panel,
     verDia,
     abrir,
@@ -190,11 +276,11 @@ function App() {
   return (
     <>
       <audio ref={p.audio} preload="none" playsInline />
-      <header>
+      <header data-en-uso={vista !== 'inicio' || p.activo || r.marcha ? 'si' : undefined}>
         <div className={'barra ' + (vista === 'inicio' ? 'portico' : '')}>
           {vista === 'inicio' ? (
             <div className="marca">
-              <img src="./simbolo.svg" alt="" width="36" height="36" />
+              <img src="./simbolo.svg" alt="" draggable="false" width="36" height="36" />
               <span>
                 Oración <em>mental</em>
               </span>
@@ -202,7 +288,7 @@ function App() {
           ) : (
             <>
               <Boton label="Volver" n={player ? 'bajar' : 'volver'} onClick={volver} />
-              <h1>{titulos[vista]}</h1>
+              <h1 key={vista}>{titulos[vista]}</h1>
             </>
           )}
           <div className="herramientas">
@@ -237,7 +323,14 @@ function App() {
           </button>
         )}
       </header>
+      {estadoVersion && (
+        <div role="status" className="aviso-estado">
+          {estadoVersion}
+          <Boton label="Ocultar mensaje" n="cerrar" size={17} onClick={() => indicar('')} />
+        </div>
+      )}
       <main
+        ref={contenido}
         className={(detalle ? 'detalle ' : '') + (mini ? 'conmini' : '')}
         key={vista + '-' + (ruta.id || '')}
       >
@@ -251,7 +344,8 @@ function App() {
         {vista === 'notas' && <MisNotas a={a} />}
         {player && e && <Reproductor a={a} e={e} />}
         {vista === 'nota' && e && <Editor a={a} e={e} />}
-        {detalle && !e && (
+        {vista === 'copias' && <Copias datos={datosPersonales} aplicar={aplicarCopia} />}
+        {detalle && vista !== 'copias' && !e && (
           <button className="sec todo" onClick={volver}>
             Volver
           </button>
@@ -262,6 +356,11 @@ function App() {
           {mini && <Mini a={a} />}
           {!detalle && (
             <nav aria-label="Secciones">
+              <span
+                aria-hidden="true"
+                className="indicador"
+                style={{ '--pestana': tabs.findIndex(([v]) => v === vista) }}
+              />
               {tabs.map(([v, t]) => (
                 <button
                   key={v}
@@ -276,68 +375,78 @@ function App() {
           )}
         </footer>
       )}
-      {modal && (
-        <Panel titulo={titulosPanel[modal]} cerrar={salirPanel} clase={modal}>
-          {modal === 'aa' && <Apariencia prefs={prefs} poner={preferir} />}
-          {modal === 'calendario' && (
-            <Calendario
-              lista={vista === 'estrella' ? lista.filter((x) => favs[x.id]) : lista}
-              fecha={vista === 'inicio' ? fecha : filtro.fecha || hoy()}
-              elegir={elegir}
-            />
-          )}
-          {modal === 'reloj' && <Temporizador r={r} cerrar={cerrar} />}
-          {modal === 'velocidad' && (
-            <div className="opciones">
-              {[0.75, 1, 1.25, 1.5, 1.75, 2].map((n) => (
-                <button
-                  key={n}
-                  aria-pressed={p.velocidad === n}
-                  onClick={() => {
-                    p.cambiarRitmo(n)
-                    cerrar()
-                  }}
-                >
-                  {n === 1 ? 'Normal' : String(n).replace('.', ',') + '×'}
-                  {n === p.velocidad && <I n="listo" />}
-                </button>
-              ))}
-            </div>
-          )}
-          {modal === 'borrar' && (
-            <>
-              <p className="pista">Se borrará la nota de «{e.titulo}» de este dispositivo.</p>
-              <div className="pareja">
-                <button className="sec" onClick={cerrar}>
-                  Cancelar
-                </button>
-                <button
-                  className="primario peligro"
-                  onClick={() => {
-                    apuntar(e, '')
-                    cerrar()
-                    volver()
-                  }}
-                >
-                  Eliminar
-                </button>
+      <Presencia>
+        {modal && (
+          <Panel key={modal} titulo={titulosPanel[modal]} cerrar={salirPanel} clase={modal}>
+            {modal === 'aa' && (
+              <Apariencia
+                prefs={prefs}
+                poner={preferir}
+                copias={vista === 'copias' ? null : () => ir({ vista: 'copias', padre: true })}
+              />
+            )}
+            {modal === 'calendario' && (
+              <Calendario
+                lista={vista === 'estrella' ? lista.filter((x) => favs[x.id]) : lista}
+                fecha={vista === 'inicio' ? fecha : filtro.fecha || hoy()}
+                elegir={elegir}
+              />
+            )}
+            {modal === 'reloj' && <Temporizador r={r} cerrar={cerrar} />}
+            {modal === 'velocidad' && (
+              <div className="opciones">
+                {[0.75, 1, 1.25, 1.5, 1.75, 2].map((n) => (
+                  <button
+                    key={n}
+                    aria-pressed={p.velocidad === n}
+                    onClick={() => {
+                      p.cambiarRitmo(n)
+                      cerrar()
+                    }}
+                  >
+                    {n === 1 ? 'Normal' : String(n).replace('.', ',') + '×'}
+                    {n === p.velocidad && <I n="listo" />}
+                  </button>
+                ))}
               </div>
-            </>
-          )}
-          {modal === 'actualizar' && (
-            <>
-              <p className="pista">Hay una actualización de Oración mental preparada.</p>
-              <button className="primario" onClick={actualizar}>
-                Actualizar ahora
-              </button>
-              <button className="todo" onClick={salirPanel}>
-                Más tarde
-              </button>
-            </>
-          )}
-        </Panel>
-      )}
+            )}
+            {modal === 'borrar' && (
+              <>
+                <p className="pista">Se borrará la nota de «{e.titulo}» de este dispositivo.</p>
+                <div className="pareja">
+                  <button className="sec" onClick={cerrar}>
+                    Cancelar
+                  </button>
+                  <button
+                    className="primario peligro"
+                    onClick={() => {
+                      apuntar(e, '')
+                      cerrar()
+                      volver()
+                    }}
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </>
+            )}
+            {modal === 'actualizar' && (
+              <>
+                <p className="pista">Hay una actualización de Oración mental preparada.</p>
+                <button className="primario" onClick={actualizar}>
+                  Actualizar ahora
+                </button>
+                <button className="todo" onClick={salirPanel}>
+                  Más tarde
+                </button>
+              </>
+            )}
+          </Panel>
+        )}
+      </Presencia>
     </>
   )
 }
+configurarGestos(document)
+adaptarTeclado()
 createRoot(document.getElementById('root')).render(<App />)

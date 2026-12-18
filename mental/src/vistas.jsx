@@ -178,7 +178,7 @@ export function Catalogo({ a, favoritas = false }) {
     () => buscar(favoritas ? guardadas : a.lista, filtro),
     [filtro, guardadas, a.lista, favoritas],
   )
-  const [limite, ampliar] = useState(20)
+  const { limite, ampliar } = a
   const cambio = (datos) => {
     cambiarFiltro({ ...filtro, ...datos })
     ampliar(20)
