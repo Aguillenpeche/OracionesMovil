@@ -1,0 +1,29 @@
+/* Color propio del Libro de oraciones: azul, el mismo del icono. */
+:root,
+html.claro,
+html.blanco {
+  --app: #2a5a95;
+  --accent: #2a5a95;
+  --gold: #2a5a95;
+  --action: #2a5a95;
+  --on-action: #fff;
+  --tint: #e6eef8;
+}
+html.noche {
+  --app: #9cc0ec;
+  --accent: #a4c6ef;
+  --gold: #a4c6ef;
+  --action: #8fb5e4;
+  --on-action: #0c1a2c;
+  --tint: rgba(143, 181, 228, 0.13);
+}
+/* Logotipo: «Libro de» en tinta; el libro y «oraciones» en el color de la app, la cruz en oro. */
+.marca svg {
+  color: var(--app);
+}
+.marca svg path + path {
+  stroke: #c99a3e;
+}
+html.noche .marca svg path + path {
+  stroke: #e6bd6a;
+}

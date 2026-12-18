@@ -10,12 +10,12 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "iphone-192.png",
+      "src": "azul-192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "iphone-512.png",
+      "src": "azul-512.png",
       "type": "image/png",
       "sizes": "512x512"
     }

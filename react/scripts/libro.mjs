@@ -21,7 +21,7 @@ for (const f of readdirSync('..').filter(
   (f) => /^icono-oraciones2-.+\.png$/.test(f) || f === 'libro.svg',
 ))
   copyFileSync('../' + f, 'app/public/' + f);
-for (const f of readdirSync('.').filter((f) => /^(?:arranque-blanco-\d+x\d+|iphone-(?:180|192|512|maskable-512))\.png$/.test(f)))
+for (const f of readdirSync('.').filter((f) => /^(?:arranque-blanco-\d+x\d+|azul-(?:180|192|512|maskable-512))\.png$/.test(f)))
   copyFileSync(f, 'app/public/' + f);
 const manifest = JSON.parse(readFileSync('../manifest.webmanifest', 'utf8'));
 Object.assign(manifest, {
@@ -34,9 +34,9 @@ Object.assign(manifest, {
   scope: './',
   // Icono blanco, a juego con la pantalla de arranque.
   icons: [
-    { src: 'iphone-192.png', sizes: '192x192', type: 'image/png' },
-    { src: 'iphone-512.png', sizes: '512x512', type: 'image/png' },
-    { src: 'iphone-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: 'azul-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'azul-512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'azul-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 });
 writeFileSync('app/public/manifest.webmanifest', JSON.stringify(manifest, null, 2) + '\n');
@@ -51,8 +51,8 @@ writeFileSync(
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="./iphone-180.png">
-<link rel="icon" href="./iphone-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./azul-180.png">
+<link rel="icon" href="./azul-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Oraciones">

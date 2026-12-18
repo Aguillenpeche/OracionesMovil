@@ -8,7 +8,7 @@ for (const f of assets) copyFileSync(join('dist/assets', f), join('assets', f));
 for (const file of readdirSync('dist', { withFileTypes: true })) {
   if (
     file.isFile() &&
-    /^(?:index\.html|iphone\.html|iphone\.webmanifest|sw\.js|manifest\.webmanifest|libro\.svg|(?:arranque-|icono-oraciones2-|iphone-)[\w-]+\.png)$/.test(
+    /^(?:index\.html|iphone\.html|iphone\.webmanifest|sw\.js|manifest\.webmanifest|libro\.svg|(?:arranque-|icono-oraciones2-|azul-)[\w-]+\.png)$/.test(
       file.name,
     )
   )
