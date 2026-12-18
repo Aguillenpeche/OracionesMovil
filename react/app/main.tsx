@@ -3,6 +3,11 @@ import '../../lector.css';
 import '../../movil.css';
 import './react.css';
 import './copias.css';
+import './vida.css';
+import { Contexto, type Vida } from './vida';
+import { Plan, Personalizar } from './ui/hoy';
+import { Coleccion, EditarPropia, TextoPropio } from './ui/coleccion';
+import { Rosario, Misterio, Lectura } from './ui/misterios';
 import { Copias } from './Copias.jsx';
 import { copiasOraciones } from './copiasOraciones.js';
 import { colores, fondoGuardado } from './fondo';
@@ -15,18 +20,19 @@ import {
   namespace,
   keep,
   read,
+  cargarPersonal,
+  guardarPersonal,
   previous,
-  normalize,
-  startDay,
   combine,
+  startDay,
   type Personal,
 } from './datos';
 import { now } from '../../utilidades.js';
 import { useNavigation } from './navegacion';
 import { Ajustes, Cabecera, Navegacion } from './ui/barras';
-import { Capitulo, Portada, Stars, Buscar, Favoritas, Rosario } from './ui/paginas';
+import { Capitulo, Portada, Stars, Buscar } from './ui/paginas';
 import { Intenciones } from './ui/intenciones';
-import { Contador } from './ui/contador';
+
 import { Dialogo } from './ui/dialogos';
 import { Button, LinkRow } from './ui/elementos';
 import { useVoice, Reproductor, VozAvanzada } from './ui/voz';
@@ -80,12 +86,12 @@ function App() {
   }, []);
 
   const [query, setQuery] = useState('');
-  const [data, setData] = useState<Personal>(() => normalize(read('datos', null), now(), valid));
+  const [data, setData] = useState<Personal>(() => cargarPersonal(now(), valid));
   const [source, setSource] = useState<Personal | null>(null);
-  const [active, setActive] = useState('');
   const [canCopy, setCanCopy] = useState(false);
+  const [active, setActive] = useState('');
   const save = (value: Personal) => {
-    if (!keep('datos', value)) {
+    if (!guardarPersonal(value)) {
       notify('El navegador no ha podido guardar los cambios en este dispositivo.');
       return false;
     }
@@ -118,6 +124,10 @@ function App() {
       window.removeEventListener('pageshow', refresh);
     };
   }, [data.imported]);
+  function guardar(v:Vida){
+    const actualizado=startDay({...data,vida:v},now());
+    return save(actualizado);
+  }
   function toggleFavorite(href: string) {
     if (!valid.has(href)) return;
     const favorites = data.favorites.includes(href)
@@ -143,6 +153,7 @@ function App() {
   const nav = useNavigation(
     () => {
       close();
+      setFocus(false);
       voice.player.stop();
     },
     () => setQuery(''),
@@ -153,10 +164,10 @@ function App() {
       namespace(),
       defaults,
       valid,
-      (d: { datos: Personal; ajustes: Prefs; ultima: { href: string; mark: string } | null }) => {
+      (d: { ajustes: Prefs; ultima: { href: string; mark: string } | null }) => {
         voice.player.stop();
         setPrefs(d.ajustes);
-        setData(d.datos);
+        setData(cargarPersonal(now(), valid));
         restaurada((n) => n + 1);
         nav.last.current = d.ultima;
       },
@@ -165,16 +176,22 @@ function App() {
   useEffect(() => copias.iniciar(), [copias]);
   const { key, reading } = nav.current;
   const copy = canCopy && !data.imported ? () => open('copy') : undefined;
+  const puedeOrar=reading||key==='propia'||key==='lectura';
   useLayoutEffect(() => {
-    if (!reading) setFocus(false);
-  }, [reading]);
-  const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
-  useKeepAwake((reading && focus) || dialog === 'decade');
+    if (!puedeOrar) setFocus(false);
+  }, [puedeOrar]);
+  const anchor = useRef<{ node: HTMLElement; top: number; relativo?:boolean } | null>(null);
+  function margenLectura(){
+    if(document.documentElement.classList.contains('orando'))return parseFloat(getComputedStyle(document.body).paddingTop)||0;
+    return (document.getElementById('barra')?.offsetHeight||0)
+      +(document.querySelector<HTMLElement>('.pg.on nav.mini')?.offsetHeight||0);
+  }
+  useKeepAwake((puedeOrar && focus) || key === 'guia');
   useLayoutEffect(() => {
     const root = document.documentElement;
     for (const id of Object.keys(colores)) root.classList.toggle(id, prefs.theme === id);
     root.classList.toggle('just', prefs.align === 'justify');
-    root.classList.toggle('orando', focus && reading);
+    root.classList.toggle('orando', focus && puedeOrar);
     root.style.setProperty('--fs', String(prefs.scale));
     root.style.setProperty('--tlh', String(prefs.line));
     document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content =
@@ -182,14 +199,19 @@ function App() {
     document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content =
       prefs.theme === 'noche' ? 'dark' : 'light';
     if (anchor.current?.node.isConnected)
-      window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top);
+      window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top
+        - (anchor.current.relativo ? margenLectura() : 0));
     anchor.current = null;
-  }, [prefs, focus, reading]);
+  }, [prefs, focus, puedeOrar]);
   useEffect(() => {
     const click = (e: PointerEvent) => {
       if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);
     };
     const handle = (e: KeyboardEvent) => {
+      if (focus && ['Escape','Enter','Tab',' '].includes(e.key)) {
+        if(e.key!=='Tab')e.preventDefault();
+        concentrar(false);return;
+      }
       if (e.key === 'Escape' && !dialog) {
         if (panel) setPanel(false);
         else if (voice.player.active()) voice.player.stop();
@@ -200,13 +222,19 @@ function App() {
         nav.go('buscar');
       }
     };
+    const volver = (e:MouseEvent) => {
+      if(e.target instanceof Element && e.target.closest('dialog'))return;
+      e.preventDefault();e.stopPropagation();concentrar(false);
+    };
+    if(focus) document.addEventListener('click', volver, true);
     document.addEventListener('pointerdown', click);
     document.addEventListener('keydown', handle);
     return () => {
+      document.removeEventListener('click', volver, true);
       document.removeEventListener('pointerdown', click);
       document.removeEventListener('keydown', handle);
     };
-  }, [dialog, panel, voice.player, key]);
+  }, [dialog, panel, voice.player, key, focus]);
   function change(values: Partial<Prefs>) {
     const node = reading && nav.top();
     if (node) anchor.current = { node, top: node.getBoundingClientRect().top };
@@ -214,6 +242,14 @@ function App() {
     const settings = { ...prefs, ...values };
     setPrefs(settings);
     if (!keep('ajustes', settings)) notify('No se pudieron guardar los ajustes.');
+  }
+  function concentrar(next:boolean){
+    const margen=margenLectura();
+    const node=Array.from(document.querySelectorAll<HTMLElement>('.pg.on [data-block],.mioracion p,.lectura-dia p'))
+      .find(el=>el.getClientRects().length&&el.getBoundingClientRect().bottom>=margen);
+    if(node)anchor.current={node,top:node.getBoundingClientRect().top-margen,relativo:true};
+    if(!next)document.getElementById('focus')?.classList.remove('retraido');
+    setPanel(false);notify('');setFocus(next);
   }
   function menu() {
     return (
@@ -249,23 +285,20 @@ function App() {
         {!reading && nav.resume && (
           <LinkRow to={nav.resume.mark}>Continuar en «{nav.resume.title}»</LinkRow>
         )}
-        {key !== 'buscar' && <LinkRow to="buscar">Buscar una oración</LinkRow>}
-        {key !== 'favoritas' && <LinkRow to="favoritas">Favoritas</LinkRow>}
-        {key !== 'intenciones' && <LinkRow to="intenciones">Mis intenciones</LinkRow>}
-        {key !== 'rosario' && <LinkRow to="rosario">Santo Rosario</LinkRow>}
-        {(key === 'c10' || key === 'rosario') && (
-          <Button action={() => open('decade')} icon="list">
-            Contar avemarías
-          </Button>
-        )}
-        <Button action={() => open('advanced')} icon="settings-2">
-          Interlineado y voz
-        </Button>
         {copy && (
           <Button action={copy} icon="book-marked">
             Copiar favoritas e intenciones
           </Button>
         )}
+        {key !== 'plan' && <LinkRow to="plan">Mi plan de vida</LinkRow>}
+        {key !== 'buscar' && <LinkRow to="buscar">Buscar una oración</LinkRow>}
+        {key !== 'favoritas' && <LinkRow to="favoritas">Favoritas</LinkRow>}
+        {key !== 'intenciones' && <LinkRow to="intenciones">Mis intenciones</LinkRow>}
+        {key !== 'rosario' && <LinkRow to="rosario">Santo Rosario</LinkRow>}
+        {key==='c10'&&!data.vida.guia?.final&&<LinkRow to="guia">Rezar con contador</LinkRow>}
+        <Button action={() => open('advanced')} icon="settings-2">
+          Interlineado y voz
+        </Button>
         <Button action={() => open('copias')} icon="clock-3" style="indice-link abrir-copias">
           Copias de seguridad
         </Button>
@@ -277,6 +310,36 @@ function App() {
   }
   function content() {
     switch (dialog) {
+      case 'copy':
+        return (
+          source && (
+            <>
+              <p className="lead">
+                En este navegador hay {source.favorites.length}{' '}
+                {source.favorites.length === 1 ? 'favorita' : 'favoritas'} y{' '}
+                {source.intentions.length}{' '}
+                {source.intentions.length === 1 ? 'intención' : 'intenciones'} del libro anterior.
+              </p>
+              <p className="lead">
+                Se añadirán a este libro sin duplicarlas. Los datos del otro libro se conservarán.
+                Los cambios posteriores quedarán en cada versión.
+              </p>
+              <Button
+                style="btn principal full"
+                icon="check"
+                action={() => {
+                  close();
+                  if (save(combine(data, source))) notify('Favoritas e intenciones copiadas.');
+                }}
+              >
+                Copiar a este libro
+              </Button>
+              <Button style="btn full" action={close}>
+                Cancelar
+              </Button>
+            </>
+          )
+        );
       case 'copias':
         return <Copias servicio={copias} />;
       case 'more':
@@ -311,40 +374,8 @@ function App() {
             )}
           </>
         );
-      case 'decade':
-        return <Contador key={data.day} day={data.day} />;
       case 'install':
         return <Instalar app={app} close={close} />;
-      case 'copy':
-        return (
-          source && (
-            <>
-              <p className="lead">
-                En este navegador hay {source.favorites.length}{' '}
-                {source.favorites.length === 1 ? 'favorita' : 'favoritas'} y{' '}
-                {source.intentions.length}{' '}
-                {source.intentions.length === 1 ? 'intención' : 'intenciones'} del libro anterior.
-              </p>
-              <p className="lead">
-                Se añadirán a este libro sin duplicarlas. Los datos del otro libro se conservarán.
-                Los cambios posteriores quedarán en cada versión.
-              </p>
-              <Button
-                style="btn principal full"
-                icon="check"
-                action={() => {
-                  close();
-                  if (save(combine(data, source))) notify('Favoritas e intenciones copiadas.');
-                }}
-              >
-                Copiar a este libro
-              </Button>
-              <Button style="btn full" action={close}>
-                Cancelar
-              </Button>
-            </>
-          )
-        );
     }
   }
   return (
@@ -362,10 +393,11 @@ function App() {
       <Presencia>
         {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
       </Presencia>
+      <Contexto.Provider value={{data,guardar,ir:nav.go,aviso:notify}}>
       <main id="contenido" tabIndex={-1}>
         <Stars.Provider value={{ items: data.favorites, toggle: toggleFavorite }}>
           <section
-            key={key}
+            key={key+':'+recuperacion}
             id={'p-' + key}
             data-key={key}
             className={'pg on' + (key === 'index' ? ' home' : '')}
@@ -377,10 +409,15 @@ function App() {
                 install={app.installed ? undefined : () => open('install')}
               />
             ) : key === 'rosario' ? (
-              <Rosario date={data.day} counter={() => open('decade')} />
-            ) : key === 'favoritas' ? (
-              <Favoritas copy={copy} />
-            ) : key === 'intenciones' ? (
+              <Rosario/>
+            ) : key === 'plan' ? <Plan/>
+              : key === 'guia' ? <Misterio/>
+              : key === 'lectura' ? <Lectura/>
+              : key === 'propia' ? <TextoPropio id={nav.current.anchor}/>
+              : key === 'editar' ? <EditarPropia id={nav.current.anchor}/>
+              : key === 'personalizar' ? <Personalizar turno={/^[0-3]$/.test(nav.current.anchor)?Number(nav.current.anchor):0}/>
+              : key === 'favoritas' ? <Coleccion copy={copy}/>
+              : key === 'intenciones' ? (
               <Intenciones
                 key={recuperacion}
                 data={data}
@@ -396,23 +433,16 @@ function App() {
           </section>
         </Stars.Provider>
       </main>
+      </Contexto.Provider>
       <Navegacion
         page={key}
-        reading={reading}
+        reading={puedeOrar}
         focus={focus}
-        toggle={() => {
-          setFocus(!focus);
-          notify(
-            focus
-              ? 'Modo «En oración» desactivado.'
-              : navigator.wakeLock
-                ? 'Modo «En oración» activado.'
-                : 'Modo «En oración» activado. La pantalla puede bloquearse.',
-          );
-        }}
+        toggle={() => concentrar(!focus)}
       />
       <Reproductor voice={voice} />
-      <div className="emaviso" role="status" aria-live="polite" id="aviso">
+      <span className="sr" role="status">{focus?'En oración. Toca la pantalla para volver a ver los controles.':''}</span>
+      <div className="emaviso"  role="status" aria-live="polite" id="aviso">
         {message}
       </div>
       <Presencia>

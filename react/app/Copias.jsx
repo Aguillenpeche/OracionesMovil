@@ -239,8 +239,7 @@ export function Copias({ servicio }) {
           </>
         )}
         <p>
-          Si restauras todo, se sustituirán las intenciones, favoritas, ajustes, punto de lectura y
-          contador. Antes se guardará una copia para poder volver atrás.
+          Si restauras todo, se sustituirán los datos del libro, incluidas las oraciones propias, las carpetas y el plan. Antes se guardará una copia para poder volver atrás.
         </p>
         {estado && <p role="alert">{estado}</p>}
         <button type="button" disabled={esperando} onClick={() => restaurar(false)}>
@@ -319,11 +318,11 @@ export function Copias({ servicio }) {
             </summary>
             <p>
               Cada día que uses el libro se guarda una copia en este dispositivo. Se actualiza al
-              cambiar tus intenciones, favoritas, ajustes, lectura o contador del Rosario.
+              cambiar las oraciones, las carpetas, el plan, las intenciones, las favoritas, los ajustes o el Rosario.
             </p>
             <p>
               Se conservan 12 copias diarias, 12 manuales, el cambio anterior, 3 previas a restaurar
-              y 3 anteriores a editar o borrar intenciones.
+              y 3 anteriores a editar o borrar intenciones u oraciones propias.
             </p>
             <p>
               Si borras los datos de la app puedes perder el historial. Para cambiar de móvil,

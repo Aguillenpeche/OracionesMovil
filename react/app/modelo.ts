@@ -49,6 +49,7 @@ export const valid = new Set(byHref.keys());
 export const paths = new Map(book.tabs.map((t) => [t.href, t.d]));
 export const titles: Record<string, string> = {
   index: 'Libro de oraciones',
+  editar: 'Editar oración', plan: 'Mi plan de vida', guia: 'Santo Rosario', lectura: 'Lectura espiritual', propia: 'Mi oración', personalizar:'Personalizar',
   buscar: 'Buscar',
   rosario: 'Santo Rosario',
   favoritas: 'Favoritas',

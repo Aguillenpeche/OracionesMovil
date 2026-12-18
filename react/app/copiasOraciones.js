@@ -1,3 +1,4 @@
+import { validarVida, recuperarVida, nuevoDia } from './vidaDatos.ts';
 import { crearHistorial, diaLocal } from './historial.js';
 import { escribirConjunto } from './escritura.js';
 import { abrir, cifrar, descifrar } from './archivo.js';
@@ -11,7 +12,7 @@ function unicos(items, prueba) {
   comprobar(Array.isArray(items) && items.every(prueba) && new Set(items).size === items.length);
   return items.slice();
 }
-export function validarLibro({ datos, ajustes, ultima, rosario }, valid) {
+export function validarLibro({ datos, ajustes, ultima, rosario, vida }, valid) {
   const { day, imported } = datos;
   comprobar(
     typeof day === 'string' &&
@@ -60,7 +61,9 @@ export function validarLibro({ datos, ajustes, ultima, rosario }, valid) {
     );
     rosario = { day, group, decade, count };
   }
+  if (vida !== undefined) comprobar(vida && typeof vida.day === 'string' && fullDate(vida.day));
   return {
+    ...(vida === undefined ? {} : { vida: { ...validarVida(vida, valid), day: vida.day } }),
     datos: { favorites, intentions, day, done, imported },
     ajustes: { theme, align, line, scale, voice, rate },
     ultima,
@@ -69,7 +72,10 @@ export function validarLibro({ datos, ajustes, ultima, rosario }, valid) {
 }
 export function paraHoy(origen, hoy) {
   const datos = origen.datos.day === hoy ? origen.datos : { ...origen.datos, day: hoy, done: [] };
-  return { ...origen, datos, rosario: origen.rosario?.day === hoy ? origen.rosario : null };
+  const resultado = { ...origen, datos, rosario: origen.rosario?.day === hoy ? origen.rosario : null };
+  if (origen.vida && origen.vida.day !== hoy)
+    resultado.vida = { ...nuevoDia(origen.vida), day: hoy };
+  return resultado;
 }
 // Recuperar solo lo que falta conserva lo que se ha escrito después de la fecha elegida.
 export function sumarIntenciones(actual, copia) {
@@ -89,12 +95,16 @@ export function sumarIntenciones(actual, copia) {
 }
 export function hayEdicion(antes, despues) {
   if (!antes) return false;
+  if (antes.vida?.propias.some(p => !despues.vida?.propias.some(q =>
+    q.id === p.id && q.titulo === p.titulo && q.texto === p.texto
+  ))) return true;
   const nuevas = new Map(despues.datos.intentions.map((i) => [i.id, i]));
   return antes.datos.intentions.some(
     (i) => nuevas.get(i.id)?.n !== i.n || nuevas.get(i.id)?.i !== i.i,
   );
 }
-function describir({ datos }) {
+function describir({ datos, vida }) {
+  const propias = vida?.propias.length || 0;
   const n = datos.intentions.length,
     m = datos.favorites.length;
   return (
@@ -102,7 +112,8 @@ function describir({ datos }) {
     (n === 1 ? ' intención' : ' intenciones') +
     ' · ' +
     m +
-    (m === 1 ? ' favorita' : ' favoritas')
+    (m === 1 ? ' favorita' : ' favoritas') +
+    (propias ? ' · ' + propias + (propias === 1 ? ' oración propia' : ' oraciones propias') : '')
   );
 }
 export function copiasOraciones(prefijo, defaults, valid, actualizar) {
@@ -128,6 +139,7 @@ export function copiasOraciones(prefijo, defaults, valid, actualizar) {
         ajustes: { ...defaults, ...valor('ajustes', {}) },
         ultima: valor('ultima', null),
         rosario: valor('rosario', null),
+        vida: valor('vida', undefined),
       }),
       now(),
     );
@@ -219,6 +231,10 @@ export function copiasOraciones(prefijo, defaults, valid, actualizar) {
       const texto = JSON.stringify(antes);
       await guardar('seguridad', antes);
       if (JSON.stringify(leer()) !== texto) throw Error('Cambio simultáneo');
+      // Si se restaura una copia anterior a 0.3, el contador pasa a la guía
+      // y el plan se inicia con sus valores por defecto. Se conserva «Antes de restaurar».
+      if (!soloIntenciones && !nuevo.vida)
+        nuevo.vida = { ...recuperarVida(null, nuevo.rosario, now(), valid), day: now() };
       const cambios = soloIntenciones ? { datos: nuevo.datos } : nuevo;
       escribirConjunto(
         localStorage,

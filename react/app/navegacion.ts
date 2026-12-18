@@ -81,9 +81,16 @@ function trackSections() {
   const targets = links.map((a) => document.getElementById(a.hash.split('/').pop()!));
   const btn = document.getElementById('focus')!;
   btn.classList.remove('retraido');
+  let concentrado = document.documentElement.classList.contains('orando');
   let lastY = scrollY,
     selected = -1;
   return () => {
+    const oculto = document.documentElement.classList.contains('orando');
+    if (oculto !== concentrado) {
+      concentrado = oculto;
+      lastY = scrollY;
+      btn.classList.remove('retraido');
+    }
     const dy = scrollY - lastY;
     if (Math.abs(dy) > 6 || scrollY < 30) {
       btn.classList.toggle(
@@ -127,7 +134,9 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
   const { key, anchor, reading } = current;
   const last = useRef(read<{ href: string; mark: string } | null>('ultima', null));
   const previous = history.state?.from;
-  const parent = reading && ['favoritas', 'buscar', 'rosario'].includes(previous) ? previous : 'index';
+  const parent = (reading || ['editar','propia','guia','lectura','intenciones','rosario','personalizar','favoritas'].includes(key)) &&
+    ['propia','favoritas','buscar','rosario','guia','plan','personalizar','lectura','index'].includes(previous) ? previous :
+    key==='propia'?'favoritas':key==='guia'?'rosario':'index';
   const back = key === 'index' ? null : [parent, 'Volver'];
   const title = titles[key];
   function save() {

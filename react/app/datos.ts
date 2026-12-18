@@ -1,5 +1,8 @@
+import { inicioVida, recuperarVida, nuevoDia, contadorClasico, type Vida } from './vidaDatos.ts';
+import { escribirConjunto } from './escritura.js';
 export type Intention = { id: string; n: string; i: string };
 export type Personal = {
+  vida: Vida;
   favorites: string[];
   intentions: Intention[];
   day: string;
@@ -63,10 +66,10 @@ export function normalize(raw: unknown, today: string, valid: ReadonlySet<string
           ),
         ]
       : [];
-  return { favorites, intentions, day: today, done, imported: data.imported === true };
+  return { vida: inicioVida(), favorites, intentions, day: today, done, imported: data.imported === true };
 }
 export function startDay(data: Personal, day: string): Personal {
-  return data.day === day ? data : { ...data, day, done: [] };
+  return data.day === day ? data : { ...data, day, done: [], vida: nuevoDia(data.vida) };
 }
 // Las dos ediciones anteriores guardaban las intenciones en formatos distintos.
 // Se consulta únicamente el almacenamiento local y se escribe solo en esta edición.
@@ -112,4 +115,30 @@ export function combine(current: Personal, earlier: Personal): Personal {
     if (earlier.day === current.day && earlier.done.includes(entry.id)) done.add(target.id);
   }
   return { ...current, favorites, intentions, done: [...done], imported: true };
+}
+
+export function cargarPersonal(hoy: string, valid: ReadonlySet<string>): Personal {
+  const estado = normalize(read('datos', null), hoy, valid);
+  try {
+    estado.vida = recuperarVida(read('vida', null), read('rosario', null), hoy, valid);
+  } catch {
+    // Conservamos los datos originales si un dato adicional no es legible.
+  }
+  return estado;
+}
+
+export function guardarPersonal(estado: Personal) {
+  const prefijo = namespace();
+  const { vida, ...datos } = estado;
+  try {
+    escribirConjunto(localStorage, {
+      [prefijo + 'datos']: datos,
+      [prefijo + 'vida']: { ...vida, day: datos.day },
+      [prefijo + 'rosario']: contadorClasico(vida.guia),
+    });
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('oraciones-guardado'));
+    return true;
+  } catch {
+    return false;
+  }
 }
