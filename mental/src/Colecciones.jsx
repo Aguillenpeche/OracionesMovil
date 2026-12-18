@@ -97,7 +97,7 @@ export function Serie({ a, serie }) {
   return (
     <>
       <div className={'paisaje cabecera-serie ' + serie.id} style={imagen(serie.id)}>
-        <strong>Opus Dei</strong>
+        <strong>{serie.nombre}</strong>
         <span>{serie.episodios.length} audios · {tiempo(serie.duracion)}</span>
         <button className="iniciar-serie" onClick={() => a.escuchar(pendiente || serie.episodios[0])}>
           <I n={sonando ? 'ondas' : 'play'} size={16} />

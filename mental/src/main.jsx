@@ -311,7 +311,7 @@ function App() {
                 onClick={volver}
               />
               <h1 key={vista} className={colecciones ? 'titulo-serie' : undefined}>
-                {titulo}
+                {serie ? titulos.especiales : titulo}
               </h1>
             </>
           )}

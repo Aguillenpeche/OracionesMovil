@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { autor, buscar, canales } from '../src/canales.js'
+import { autor, buscar, canales, tituloFuente } from '../src/canales.js'
 import { continuar, especiales, pistas, porId } from '../src/especiales.js'
 import { validarCopia } from '../src/copias.js'
 import inicial from '../src/inicial.json' with { type: 'json' }
@@ -33,6 +33,12 @@ test('Cinco listas completas en orden y 95 pistas sin duplicados', () => {
       assert.equal(e.audio, 'https://feeds.soundcloud.com/stream/' + e.id.slice(9) + '-meditaciones-fe-cristiana-' + slug + '.mp3')
     })
   }
+})
+
+test('Las especiales muestran el título de la colección y las diarias mantienen su canal', () => {
+  for (const serie of especiales)
+    for (const e of serie.episodios) assert.equal(tituloFuente(e), serie.nombre)
+  for (const e of inicial) assert.equal(tituloFuente(e), autor(e.canal).nombre)
 })
 
 test('Las especiales se buscan por serie, autor o título sin alterar los dos canales diarios', () => {

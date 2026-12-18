@@ -1,5 +1,5 @@
 import { useRef, useCallback, useState, useEffect } from 'react'
-import { autor } from './canales'
+import { tituloFuente } from './canales'
 import { guardar, leer } from './almacen'
 
 export function useAudio() {
@@ -61,7 +61,7 @@ export function useAudio() {
           try {
             navigator.mediaSession.metadata = new MediaMetadata({
               title: e.titulo,
-              artist: autor(e.canal).nombre,
+              artist: tituloFuente(e),
               album: 'Oración mental',
               artwork: [
                 {

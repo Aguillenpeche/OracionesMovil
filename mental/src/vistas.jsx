@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { autor, buscar, canales, dia, fechaLarga, hoy, reloj } from './canales'
+import { buscar, canales, dia, fechaLarga, hoy, reloj, tituloFuente } from './canales'
 import { AccesoEspeciales, Favorito, portada, descripcion } from './Colecciones'
 import { I, Boton } from './iconos'
 
@@ -18,7 +18,7 @@ function Tarjeta({ e, a }) {
           ' · ' +
           e.titulo +
           ' · ' +
-          autor(e.canal).nombre
+          tituloFuente(e)
         }
         onClick={() => a.escuchar(e)}
       >
@@ -28,7 +28,7 @@ function Tarjeta({ e, a }) {
           </span>
         </span>
         <span className="datos">
-          <span className="autor">{autor(e.canal).nombre}</span>
+          <span className="autor">{tituloFuente(e)}</span>
           <strong>{e.titulo}</strong>
           <span className="duracion">
             <I n={suena ? 'play' : 'reloj'} size={15} />
@@ -236,8 +236,8 @@ export function Catalogo({ a, favoritas = false }) {
       )}
       {resultados.slice(0, limite).map((e, i) => (
         <div className="resultado" key={e.id}>
-          {(resultados[i - 1]?.serie || resultados[i - 1]?.fecha) !== (e.serie || e.fecha) && (
-            <h3>{e.coleccion || fechaLarga(e.fecha, true, e.fecha.slice(0, 4) !== hoy().slice(0, 4))}</h3>
+          {e.fecha && resultados[i - 1]?.fecha !== e.fecha && (
+            <h3>{fechaLarga(e.fecha, true, e.fecha.slice(0, 4) !== hoy().slice(0, 4))}</h3>
           )}
           <Tarjeta e={e} a={a} />
         </div>
@@ -265,7 +265,7 @@ export function MisNotas({ a }) {
       {lista.map(({ e, texto }) => (
         <button key={e.id} className="apunte" onClick={() => a.nota(e)}>
           <span className="autor">
-            {autor(e.canal).nombre} · {e.coleccion || fechaLarga(e.fecha, false)}
+            {tituloFuente(e)}{e.fecha && ' · ' + fechaLarga(e.fecha, false)}
           </span>
           <strong>{e.titulo}</strong>
           <span>{texto}</span>
@@ -279,9 +279,9 @@ export function Editor({ e, a }) {
   const n = a.notas[e.id]
   return (
     <div className="editor">
-      <span className="autor">{autor(e.canal).nombre}</span>
+      <span className="autor">{tituloFuente(e)}</span>
       <h2>{e.titulo}</h2>
-      <span className="intro">{e.coleccion || fechaLarga(e.fecha, true, true)}</span>
+      {e.fecha && <span className="intro">{fechaLarga(e.fecha, true, true)}</span>}
       <textarea
         aria-label="Mi nota"
         value={n?.texto || ''}
@@ -341,9 +341,9 @@ export function Reproductor({ a, e }) {
       />
       <div className="ficha">
         <div>
-          <p className="autor">{autor(e.canal).nombre}</p>
+          <p className="autor">{tituloFuente(e)}</p>
           <h1>{e.titulo}</h1>
-          <span>{e.coleccion || fechaLarga(e.fecha)}</span>
+          {e.fecha && <span>{fechaLarga(e.fecha)}</span>}
         </div>
         <Favorito e={e} a={a} />
       </div>
@@ -443,7 +443,7 @@ export function Mini({ a }) {
         <span>
           <strong>{e.titulo}</strong>
           <small>
-            {p.estado === 'error' ? 'No se pudo reproducir' : autor(e.canal).nombre} ·{' '}
+            {p.estado === 'error' ? 'No se pudo reproducir' : tituloFuente(e)} ·{' '}
             {reloj(p.posicion)}
           </small>
           <span className="pista-mini" aria-hidden="true">

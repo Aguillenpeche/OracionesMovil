@@ -17,6 +17,7 @@ export const canales = [
 ]
 const especiales = { id: 'especial', nombre: 'Opus Dei', host: 'feeds.soundcloud.com' }
 export const autor = (id) => (id === especiales.id ? especiales : canales.find((c) => c.id === id))
+export const tituloFuente = (e) => e.coleccion || autor(e.canal).nombre
 export const urlCatalogo = (canal) =>
   'https://itunes.apple.com/lookup?id=' +
   canal.coleccion +
