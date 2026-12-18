@@ -22,7 +22,7 @@
         background:#fff; color-scheme:light; touch-action:manipulation;
         user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
       }
-      #inicio>svg { display:block; width:min(70vmin,392px); height:auto }
+      #inicio>svg { display:block; width:min(70vmin,392px); height:auto; transform:translateY(var(--salto,0px)) }
       #inicio>a {
         position:absolute; top:79%; padding:14px; color:#152f47;
         font:600 16px system-ui,sans-serif; visibility:hidden;
@@ -39,6 +39,16 @@
       <!-- MARCA_INICIAL -->
       <a href="./">Volver a intentar</a>
     </div>
+    <script>
+      // En la app instalada, iOS dibuja la imagen de arranque a pantalla completa, pero la página
+      // empieza debajo de la barra de estado. Se sube el logotipo esa mitad para que no dé un salto.
+      ;(function () {
+        var s = screen, v = innerHeight, alto = innerWidth > v ? Math.min(s.width, s.height) : Math.max(s.width, s.height)
+        var d = alto - v
+        if (navigator.standalone && d > 0 && d < 80)
+          document.getElementById('inicio').style.setProperty('--salto', -d / 2 + 'px')
+      })()
+    </script>
     <script>performance.mark('oracion-inicio')</script>
     <div id="color-estado" aria-hidden="true"></div>
     <div id="root"></div>
