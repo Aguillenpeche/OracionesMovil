@@ -1,0 +1,16 @@
+{
+  "name":"Oración mental · Prueba de arranque",
+  "short_name":"Oración prueba",
+  "lang":"es",
+  "id":"./",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#ffffff",
+  "theme_color":"#ffffff",
+  "icons":[
+    {"src":"vela-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"vela-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"vela-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
