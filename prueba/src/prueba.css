@@ -1,0 +1,134 @@
+/* La prueba comparte tipografía, temas, barra y áreas seguras con el libro. */
+.portada-nueva,.diario{font-size:clamp(16px,1rem,22px);line-height:1.45;overflow-wrap:anywhere;--borde:1px solid var(--line)}
+.portada-nueva{margin:18px 0 16px;border:var(--borde);border-radius:22px;overflow:hidden;background:var(--card)}
+:is(.portada-nueva,.diario) button{font:inherit;line-height:1.35;font-weight:720;border:0;color:inherit;background:none;padding:0;min-height:44px}
+:is(.portada-nueva,.diario) button:disabled{opacity:.35;cursor:default}
+:is(.portada-nueva,.diario) :is(a,button):active{opacity:.68}
+:is(.portada-nueva,.diario,.resultados) .ico{flex:none;width:20px;height:20px;stroke-width:1.85}
+.paisaje{position:relative;overflow:hidden;isolation:isolate;color:#162d43;display:flex;align-items:center;min-height:clamp(116px,32vw,164px);background:#ffefd2}
+.paisaje.franja1{background:#e8f4fa}.paisaje.franja2{background:#fce5cd}
+.paisaje.franja3{color:#fff;background:#233957}
+.postal{position:absolute;inset:auto 0 0 auto;height:100%;width:100%;z-index:-1}
+.tit-hoy{padding:1.18em 0 1.24em clamp(17px,5vw,36px);width:60%}
+.tit-hoy time{display:block;font:690 clamp(12px,.84em,18px)/1.3 var(--fu);opacity:.85}
+.tit-hoy h1,.diario h1{font:800 clamp(25px,1.77em,38px)/1.15 var(--fu);letter-spacing:-.043em;text-wrap:balance;color:inherit}
+.tit-hoy h1{font-size:clamp(23px,6.6vw,36px);margin-top:.25em}
+.momentos{display:flex;justify-content:space-between;margin:10px 12px 0;gap:2px;box-shadow:0 1px var(--line)}
+.momentos button{flex:1 1 auto;min-width:0;color:var(--soft);font-size:clamp(12px,3.55vw,16px);font-weight:660;letter-spacing:-.02em;position:relative}
+.momentos [aria-pressed=true]{color:var(--accent);font-weight:820}
+.momentos [aria-pressed=true]::after{content:"";position:absolute;inset:auto 6% -1px;height:3px;border-radius:4px;background:currentColor}
+.portada-nueva:has(.atajos [href="#guia"])+#hint [href="#guia"],.portada-nueva:has(.atajos [href="#intenciones"])+#hint [href="#intenciones"]{display:none}
+.atajos{padding:3px 16px 0}
+.atajo{display:flex;align-items:center;gap:12px;font-size:1.02em;font-weight:760;letter-spacing:-.018em;min-height:62px;padding:10px 0}
+.atajo+.atajo,.linea+.linea{border-top:var(--borde)}
+.atajo .medalla{background:var(--tint);display:grid;place-items:center;flex:none;width:36px;height:36px;color:var(--accent);border-radius:12px}
+.atajo>.ico:last-child,.vinculo>.ico:last-child,.resultados .ico{margin-left:auto;color:var(--soft);width:17px}
+.atajo small,.diario small{display:block;font-size:.86em;color:var(--soft);font-weight:530;line-height:1.4;margin-top:3px;letter-spacing:0}
+.enlace-config,.diario .texto-btn,.tit-vida button{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--accent);font-size:.92em;min-height:44px;font-weight:740;text-align:center;margin:0 auto}
+.enlace-config{background:var(--line2);font-size:.86em}
+.enlace-config .ico{width:16px}
+.nota-prueba{text-align:center;color:var(--soft);font-size:14px;margin:26px auto 6px}
+.nota-prueba a{color:var(--accent);font-weight:740;padding:10px;display:inline-block}
+.diario{padding:clamp(18px,5vw,32px) 0;color:var(--ink)}
+.diario h2,.tit-vida h2{font:790 1.2em/1.26 var(--fu);letter-spacing:-.03em;margin:1.4em 0 .7em}
+.diario .ayuda{font-size:.95em;color:var(--soft);margin:10px 0 20px;line-height:1.5;text-wrap:pretty}
+.diario .pie{text-align:center;text-wrap:balance;margin:18px auto;max-width:29em;font-size:.87em}
+.tit-vida,.par,.linea,.flechas,.vinculo,.avance{display:flex;align-items:center;gap:10px}
+.tit-vida{justify-content:space-between}.tit-vida button{flex:none;max-width:44%;margin:0}
+.diario .caja{border:var(--borde);border-radius:18px;background:var(--card);margin:12px auto}
+.linea{min-height:59px;padding:4px 12px}
+.linea b{flex:1;padding:8px 0 8px 4px;line-height:1.36;font-weight:660}
+.linea .vinculo{flex:1;min-width:0;padding:10px 3px;text-align:left;min-height:48px;line-height:1.34;font-weight:710;letter-spacing:-.016em}
+.linea .marcar,.flechas button,.linea .icon-btn,.linea .fav{width:44px;min-height:44px;flex:none;display:grid;place-items:center;color:var(--accent);border-radius:12px}
+.linea .marcar{margin-left:-6px}
+.marcar span{border:1.6px solid var(--soft);border-radius:50%;width:25px;height:25px;display:grid;place-items:center}
+.marcar[aria-pressed=true] span{background:var(--action);color:var(--on-action);border-color:transparent}
+.marcar[aria-pressed=true]+.vinculo{color:var(--soft);font-weight:560}
+.flechas{margin-left:auto;gap:0;flex:none}
+.flechas button:first-child{transform:rotate(180deg)}
+:is(.diario,.personaliza) :is(.dorado,.suave){min-height:49px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.985em;font-weight:770;line-height:1.3;text-align:center;padding:11px 14px;border-radius:14px;border:1px solid transparent;letter-spacing:-.01em;overflow-wrap:anywhere}
+.diario .dorado{background:var(--action);color:var(--on-action)}
+.diario .suave{color:var(--ink);border:var(--borde);background:var(--card)}
+.diario .ancho{width:100%;margin:16px auto 0}
+.par{margin-top:20px;align-items:stretch;flex-wrap:wrap}
+.par>*{flex:1 1 7em;min-width:0}
+.diario label{display:block;text-align:left;margin:1.15em 0 .4em;font-size:.94em;font-weight:720}
+.diario :is(input,textarea){display:block;width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--soft);border-radius:13px;font:530 max(16px,1rem)/1.4 var(--fu);background:var(--card);color:var(--ink);margin:8px 0 10px;user-select:text;-webkit-user-select:text}
+.diario textarea{resize:vertical;max-height:42dvh;overflow-y:auto;line-height:1.5}
+.diario .rojo,.diario [role=alert]{color:var(--red)}
+.confirmar{border:var(--borde);padding:16px;background:var(--card);border-radius:16px;margin-top:16px}
+.confirmar .par{margin-top:10px}
+.lista-opciones{max-height:min(39dvh,350px);overflow-y:auto;overscroll-behavior:contain;border:var(--borde);border-radius:14px;background:var(--card);margin:10px 0}
+.lista-opciones button{padding:11px 15px;display:flex;align-items:center;width:100%;text-align:left;justify-content:space-between;gap:10px;font-weight:665}
+.lista-opciones button+button{border-top:var(--borde)}
+.lista-opciones button>span+span{color:var(--accent);font-size:1.2em}
+.filtros{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 20px}
+.filtros button{background:var(--card);color:var(--soft);padding:9px 14px;border:var(--borde);border-radius:18px;max-width:100%;font-size:.91em}
+.filtros button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:transparent}
+.vacia,.cartela{padding:1.4em 1.08em;background:var(--banner);border-radius:20px;margin-top:16px;text-align:center;text-wrap:balance}
+.vacia p,.cartela p{margin:.5em 0;font-size:.93em;color:var(--soft)}
+.vacia h2{margin:.48em 0}
+.vacia>.ico,.cartela>.ico{width:32px;height:32px;color:var(--accent)}
+.mioracion h1{text-align:center;margin:12px 0 1em}
+.mioracion p{white-space:pre-wrap;font-size:1.1rem;line-height:var(--tlh);margin-bottom:2em}
+.mioracion,.lectura-dia{padding-bottom:90px}
+.cartela{margin-top:0}
+.cartela time{display:block;margin:6px 0 9px;color:var(--accent);font-size:.9em;font-weight:690}
+.cartela .dorado{max-width:340px}
+.cartela .texto-btn{margin-top:6px}
+.hoy-elegido{background:var(--tint);border-radius:12px}
+.avance,.rotulo{font-size:.85em;color:var(--accent);font-weight:765;justify-content:space-between}
+.cinco{display:flex;gap:4px;flex:none}.cinco i{width:12px;height:4px;border-radius:4px;background:var(--line)}.cinco .hecho{background:currentColor}
+.contemplar h1{font-size:1.55em;margin:.55em 0 .4em;text-wrap:pretty}
+.contemplar .cita{font-size:.85em;margin:0 0 1em;color:var(--accent);font-weight:735}
+.cita span{font-weight:560;color:var(--soft)}
+.contemplar p{font-size:1.03rem;line-height:var(--tlh);text-wrap:pretty}
+.contemplar .plegaria{margin:1em 0;border-left:3px solid var(--gold);padding-left:15px;font-weight:605}
+.contemplar .fruto-guia{font-size:.93em;color:var(--soft)}
+.fruto-guia b{color:var(--accent);margin-right:5px}
+.ofrecer .ancho{color:var(--accent);font-size:.94em}
+.rezar{max-width:430px;margin:22px auto 6px;text-align:center;background:var(--banner);border-radius:20px;padding:18px}
+.rezar .cuentas{margin:0 auto 10px}
+.rezar p{font-weight:710}.rezar .ayuda{min-height:3em;font-size:.85em;font-weight:520;margin:10px 0 0}
+.rezar .control .sumar{background:var(--action);color:var(--on-action);padding:10px}
+.rezar .control .paso{color:var(--accent);background:var(--card)}
+.rezar .control{margin-bottom:0}
+.resultados .extracto{font-weight:500;display:block;margin-top:7px;line-height:1.5;font-size:.92em;color:var(--ink2);white-space:normal;overflow-wrap:anywhere;letter-spacing:normal}
+.resultados mark{background:var(--tint);color:var(--accent);border-radius:3px;font-weight:790}
+.resultados .row{align-items:center}
+/* El texto y el desplazamiento permanecen en la página, también en horizontal. */
+html.orando :is(#barra,.modo,.tabs,.vbar,nav.mini,.fav,.pn,#ajustes,#aviso,.mioracion button,.lectura-dia a){display:none!important}
+html.orando body{padding-top:calc(var(--bar-inset) + 10px);padding-bottom:var(--bottom)}
+html.orando,html.orando body,html.orando #app{cursor:pointer}
+html.orando #app{min-height:92dvh;overflow-anchor:none}
+html.orando :is(.pg,main){min-height:90dvh}
+html.orando .pg .ph .kk{display:none}
+html.orando .k-or details:not([open]){display:none}
+html.orando .k-or details[open] summary{display:none}
+html.orando .k-or a{pointer-events:none}
+html.orando .k-or .ph{margin-block:0}
+html.orando .k-or h2{padding-inline:0}
+@media(min-width:570px){
+  .postal{width:min(82%,510px);height:auto;max-height:100%}
+  .tit-hoy{width:56%}
+  .momentos{margin-inline:20px}
+  .atajos{padding-inline:24px}
+}
+@media(max-width:365px){
+  .linea{gap:4px;padding-inline:8px}
+  .flechas button{width:39px}
+  .momentos{margin-inline:8px}
+  .tit-hoy{padding-left:14px;padding-block:16px}
+  .tit-hoy h1{font-size:clamp(20px,6.65vw,23px)}
+  .tit-hoy time{font-size:12px}
+  .cinco i{width:8px}
+  .rezar{padding:14px}
+  .tit-vida button{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .diario button,.atajo,.momentos button,.marcar span{transition:background .16s ease,color .16s ease,opacity .16s ease}
+ .diario button:active,.portada-nueva a:active{transform:scale(.987)}
+ .flechas button:first-child:active{transform:rotate(180deg) scale(.96)}
+ .contemplar,.atajos{animation:aparecer-vida .26s ease-out}
+ @keyframes aparecer-vida{from{opacity:.25;transform:translateY(3px)}}
+}
