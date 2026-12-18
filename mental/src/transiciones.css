@@ -21,6 +21,48 @@ nav .indicador::before {
   :root {
     --curva: cubic-bezier(0.22, 0.75, 0.22, 1);
   }
+  main[data-paso] {
+    --dx: 0px;
+    --dy: 0px;
+    --duracion: 320ms;
+    animation: entrar-pantalla var(--duracion) cubic-bezier(0.19, 0.68, 0.26, 1);
+  }
+  main[data-paso='entrada'] {
+    --dy: 12px;
+    --duracion: 220ms;
+  }
+  main[data-paso='derecha'] {
+    --dx: min(14vw, 76px);
+  }
+  main[data-paso='izquierda'] {
+    --dx: max(-14vw, -76px);
+  }
+  main[data-paso='avanzar'] {
+    --dx: min(22vw, 104px);
+    --duracion: 355ms;
+  }
+  main[data-paso='volver'] {
+    --dx: max(-19vw, -92px);
+    --duracion: 330ms;
+  }
+  main[data-paso='subir'] {
+    --dy: min(16vh, 120px);
+    --duracion: 375ms;
+  }
+  main[data-paso='bajar'] {
+    --dy: max(-6vh, -44px);
+    --duracion: 300ms;
+  }
+  @keyframes entrar-pantalla {
+    from {
+      opacity: 0.04;
+      transform: translate3d(var(--dx), var(--dy), 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   nav .indicador {
     transition: transform 310ms var(--curva);
   }

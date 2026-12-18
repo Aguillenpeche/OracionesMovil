@@ -4,13 +4,13 @@ Aplicación React instalable para rezar con 10 Minutos con Jesús y las Meditaci
 
 ## Uso
 
-- En **Hoy**, toca una meditación para escucharla. Con la flecha de la cabecera puedes seguir escuchándola desde otras pantallas.
+- En **Hoy**, toca una meditación para escucharla. La flecha de la cabecera minimiza el reproductor. La **X** lo cierra desde cualquiera de sus dos tamaños y conserva el punto de escucha para la próxima vez.
 - En **Calendario**, los días con grabaciones están activos. **Buscar** filtra por título, autor, tema y día.
 - La estrella guarda una favorita. **Mi nota** permite escribir, editar o eliminar una nota de la meditación.
 - En el temporizador, elige entre 10 y 60 minutos. El contador es independiente de la grabación. Puedes dejar que termine en silencio o pausarlo. El final se indica en pantalla.
 - **Aa** ajusta el tamaño de letra y el aspecto. El sistema puede instalar esta aplicación desde el navegador cuando está publicada por HTTPS.
 
-El contenido se desplaza entre la cabecera y el menú inferior. Puedes seleccionar texto en la búsqueda y al editar una nota. Al volver de una meditación se conservan los filtros y la posición. Las transiciones se interrumpen al tocar y respetan el ajuste de movimiento reducido del dispositivo.
+El contenido se desplaza entre la cabecera y el menú inferior. Puedes seleccionar texto en la búsqueda y al editar una nota. El menú responde directamente al toque aunque el navegador limite el historial. Al volver de una meditación se conservan los filtros y la posición. Las transiciones se interrumpen al tocar y respetan el ajuste de movimiento reducido del dispositivo.
 
 ## Catálogo
 

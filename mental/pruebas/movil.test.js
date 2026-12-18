@@ -1,3 +1,4 @@
+import { crearRetroceso, entrar, sinReproductor } from '../src/navegacion.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { configurarGestos } from '../src/movil.js'
@@ -101,4 +102,56 @@ test('El archivo protegido se puede recuperar únicamente con su contraseña', a
   assert.equal(JSON.stringify(archivo).includes('Una nota para probar'), false)
   await assert.rejects(descifrar(archivo, 'Otra contraseña'))
   assert.deepEqual(await descifrar(archivo, clave), { datos, fecha: 123 })
+})
+
+test('El menú sigue disponible incluso cuando el navegador rechaza el historial', () => {
+  let errores = 0
+  const navegador = crearRetroceso({
+    pushState() {
+      errores++
+      throw Error('Límite')
+    },
+  })
+  assert.doesNotThrow(() => navegador.sincronizar(false))
+  assert.equal(errores, 1)
+  const instalada = crearRetroceso(null)
+  assert.doesNotThrow(() => instalada.sincronizar(false))
+})
+test('Cambiar muchas veces de pestaña solo necesita un marcador', () => {
+  const navegador = {
+    state: null,
+    veces: 0,
+    pushState(estado) {
+      this.state = estado
+      this.veces++
+    },
+    back() {
+      this.state = null
+    },
+  }
+  const botones = crearRetroceso(navegador)
+  for (let i = 0; i < 200; i++) botones.sincronizar(false)
+  assert.equal(navegador.veces, 1)
+  botones.sincronizar(true)
+  botones.sincronizar(false)
+  botones.retroceso(false, () =>
+    assert.fail('Un cambio tardío no debe devolver al usuario a la pantalla previa'),
+  )
+  assert.equal(navegador.veces, 2)
+})
+test('Minimizar y volver a abrir desde una nota conserva la lista y no duplica el reproductor', () => {
+  const buscar = { vista: 'buscar' }
+  const nota = { vista: 'nota', id: 'uno' }
+  const audio = { vista: 'player', id: 'uno' }
+  let pila = entrar([], buscar, audio, 532)
+  for (let i = 0; i < 15; i++) {
+    pila = entrar(pila, audio, nota, 10)
+    pila = entrar(pila, nota, audio, 25)
+  }
+  assert.deepEqual(pila, [
+    { ...buscar, y: 532 },
+    { ...nota, y: 25 },
+  ])
+  pila = entrar(pila, audio, nota, 0)
+  assert.deepEqual(sinReproductor(pila), [{ ...buscar, y: 532 }])
 })

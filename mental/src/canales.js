@@ -30,13 +30,20 @@ export const dos = (n) => String(n).padStart(2, '0')
 export const fechaLocal = (d) => [d.getFullYear(), dos(d.getMonth() + 1), dos(d.getDate())].join('-')
 export const hoy = () => fechaLocal(new Date())
 export const dia = (iso) => new Date(iso + 'T12:00:00')
+const formatos = new Map()
 export const fechaLarga = (iso, conDia = true, anio = false) => {
-  const fecha = dia(iso).toLocaleDateString('es-ES', {
-    weekday: conDia ? 'long' : undefined,
-    day: 'numeric',
-    month: 'long',
-    year: anio ? 'numeric' : undefined,
-  })
+  const clave = Number(conDia) * 2 + Number(anio)
+  if (!formatos.has(clave))
+    formatos.set(
+      clave,
+      new Intl.DateTimeFormat('es-ES', {
+        weekday: conDia ? 'long' : undefined,
+        day: 'numeric',
+        month: 'long',
+        year: anio ? 'numeric' : undefined,
+      }),
+    )
+  const fecha = formatos.get(clave).format(dia(iso))
   return fecha[0].toUpperCase() + fecha.slice(1)
 }
 export const reloj = (segundos) => {

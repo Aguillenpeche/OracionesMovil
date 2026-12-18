@@ -267,6 +267,12 @@ nav {
   align-items: center;
   padding: 0 calc(var(--lado) - 5px);
 }
+.barra.con-audio {
+  grid-template-columns: 89px minmax(0, 1fr) 89px;
+}
+.barra.con-audio .herramientas {
+  gap: 0;
+}
 .barra h1 {
   font-size: clamp(17px, 1.22rem, 22px);
   text-align: center;
@@ -559,12 +565,13 @@ nav button[aria-current] {
   display: flex;
   position: relative;
   align-items: center;
-  padding: 8px calc(var(--lado) + 1px) 9px;
-  gap: 12px;
+  padding: 10px calc(var(--lado) - 7px) 12px var(--lado);
+  gap: 6px;
   border-bottom: 1px solid var(--linea);
 }
 .mini button:first-child {
   flex: 1;
+  min-width: 0;
   justify-content: start;
   text-align: left;
   gap: 12px;
@@ -594,12 +601,38 @@ nav button[aria-current] {
   font-weight: 580;
   margin-top: 3px;
 }
+.mini .cerrar-audio {
+  color: var(--suave);
+}
+.mini small {
+  font-variant-numeric: tabular-nums;
+}
+.pista-mini,
 .progreso {
-  position: absolute;
-  height: 2px;
-  bottom: -1px;
-  left: 0;
-  background: var(--oro);
+  display: block;
+  height: 3px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.pista-mini {
+  width: 100%;
+  margin-top: 7px;
+  background: var(--linea);
+  overflow: hidden;
+}
+.progreso {
+  background: var(--verde);
+  transform-origin: left center;
+}
+nav button,
+.mini button,
+.barra button {
+  touch-action: manipulation;
+}
+nav button > *,
+.mini button > *,
+.barra button > * {
+  pointer-events: none;
 }
 .buscador,
 .texto {
@@ -615,15 +648,28 @@ nav button[aria-current] {
   padding: 0 13px;
   color: var(--suave);
 }
-.texto input {
+.texto input[type='search'] {
+  appearance: none;
+  -webkit-appearance: none;
   flex: 1;
   height: 48px;
-  background: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
   border: 0;
   color: var(--texto);
   outline: none;
   min-width: 0;
   width: 100%;
+}
+.texto input::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+.texto input::placeholder {
+  color: var(--suave);
+  opacity: 1;
 }
 .texto:focus-within {
   border-color: var(--oro);
@@ -652,6 +698,12 @@ nav button[aria-current] {
   margin-top: 9px;
   color: var(--oro);
   background: var(--calido);
+}
+@media (max-width: 355px) {
+  :root[data-letra='0'] .filtros button {
+    padding-inline: 7px;
+    font-size: 0.75rem;
+  }
 }
 .filtros button[aria-pressed='true'],
 .grupo button[aria-pressed='true'],
@@ -1059,6 +1111,19 @@ legend {
   .herramientas {
     gap: 0;
   }
+  .mini {
+    gap: 1px;
+  }
+  .mini button:first-child {
+    gap: 8px;
+  }
+  .miniatura {
+    width: 37px;
+    height: 37px;
+  }
+  .barra.con-audio h1 {
+    font-size: 17px;
+  }
   .amanecer > div {
     padding: 15px;
   }
@@ -1183,7 +1248,10 @@ dialog .titular h2 {
     height: 20px;
   }
   .mini {
-    padding-block: 3px;
+    padding-block: 4px 8px;
+  }
+  .pista-mini {
+    margin-top: 4px;
   }
   .sesion {
     min-height: 30px;

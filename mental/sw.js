@@ -2,8 +2,8 @@
 // de pódcast se piden siempre al proveedor.
 const base = self.registration.scope
 const prefijo = 'oracion-mental:' + base + ':'
-const nombre = prefijo + '7a4c4b9dfd4ba3f1'
-const archivos = ["colinas.svg","icono-180.png","icono-192.png","icono-512.png","index.html","lago.svg","manifest.webmanifest","manrope.woff2","recursos/index-CMjYiJVw.js","recursos/index-LRmuycC0.css","simbolo.svg"].map((ruta) => new URL(ruta, base).href)
+const nombre = prefijo + 'f1f69fa4fc102579'
+const archivos = ["colinas.svg","icono-180.png","icono-192.png","icono-512.png","index.html","lago.svg","manifest.webmanifest","manrope.woff2","recursos/index-DE6WtoHG.css","recursos/index-DkM-MloX.js","simbolo.svg"].map((ruta) => new URL(ruta, base).href)
 const versiones = gestionarVersiones(prefijo, nombre, archivos)
 async function instalar() {
   const cache = await caches.open(nombre)

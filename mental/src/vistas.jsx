@@ -198,6 +198,10 @@ export function Catalogo({ a, favoritas = false }) {
           <input
             aria-label="Buscar por título, autor o tema"
             type="search"
+            enterKeyHint="search"
+            onKeyDown={(evento) => {
+              if (evento.key === 'Enter' && !evento.nativeEvent.isComposing) evento.currentTarget.blur()
+            }}
             autoComplete="off"
             placeholder="Título, autor o tema"
             value={filtro.texto}
@@ -454,6 +458,14 @@ export function Mini({ a }) {
             {p.estado === 'error' ? 'No se pudo reproducir' : autor(e.canal).nombre} ·{' '}
             {reloj(p.posicion)}
           </small>
+          <span className="pista-mini" aria-hidden="true">
+            <span
+              className="progreso"
+              style={{
+                transform: 'scaleX(' + Math.min(1, Math.max(0, p.posicion / (p.duracion || 1))) + ')',
+              }}
+            />
+          </span>
         </span>
       </button>
       <Boton
@@ -462,9 +474,12 @@ export function Mini({ a }) {
         className="principal"
         onClick={() => p.alternar(e)}
       />
-      <span
-        className="progreso"
-        style={{ width: Math.min(100, (p.posicion * 100) / (p.duracion || 1)) + '%' }}
+      <Boton
+        label="Cerrar audio"
+        n="cerrar"
+        size={21}
+        className="cerrar-audio"
+        onClick={a.cerrarAudio}
       />
     </div>
   )

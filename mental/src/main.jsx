@@ -1,5 +1,6 @@
 import './borde-ios.js'
-import { configurarGestos, adaptarTeclado } from './movil'
+import { configurarGestos, adaptarTeclado, prepararMenu } from './movil'
+import { crearRetroceso, entrar, sinReproductor } from './navegacion'
 import { vigilar } from './actualizaciones'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -62,6 +63,8 @@ function App() {
   const [limite, ampliar] = useState(20)
   const contenido = useRef(null)
   const posiciones = useRef({})
+  const pila = useRef([])
+  const [retroceso] = useState(() => crearRetroceso(navigator.standalone ? null : window.history))
   const [estadoVersion, indicar] = useState('')
   const activando = useRef(false)
   const { vista } = ruta
@@ -80,22 +83,15 @@ function App() {
   const detalle = player || vista === 'nota' || vista === 'copias'
   const mini = !!p.episodio && !player && p.estado !== 'fin'
   const cerrar = () => panel('')
-  function ir(destino, apilar = true) {
-    const siguiente = {
-      y: 0,
-      nivel: destino.id || destino.vista === 'copias' ? (ruta.nivel || 0) + 1 : 0,
-      ...destino,
-    }
-    if (apilar) {
-      history.replaceState({ ...ruta, y: contenido.current?.scrollTop || 0 }, '')
-      history.pushState(siguiente, '')
-    } else history.replaceState(siguiente, '')
+  function ir(destino) {
+    pila.current = entrar(pila.current, ruta, destino, contenido.current?.scrollTop || 0)
     cerrar()
-    poner(siguiente)
+    poner({ y: 0, ...destino, nivel: pila.current.length })
   }
   function volver() {
-    if (ruta.padre) history.back()
-    else ir(comienzo, false)
+    const anterior = pila.current.pop()
+    if (anterior) poner(anterior)
+    else pestana('inicio')
   }
   function guardarPosicion() {
     if (!detalle && !ruta.fecha && contenido.current)
@@ -106,27 +102,31 @@ function App() {
       contenido.current?.scrollTo(0, 0)
       return
     }
-    if (v === 'inicio' && (ruta.padre || ruta.fecha)) {
-      history.back()
-      return
-    }
     guardarPosicion()
     const guardado = posiciones.current[v]
     cambiarFiltro(guardado?.filtro || limpio)
     ampliar(guardado?.limite || 20)
-    const desdeHoy = vista === 'inicio' && !ruta.fecha && v !== 'inicio'
-    ir({ vista: v, y: guardado?.y || 0, padre: v !== 'inicio' }, desdeHoy)
+    pila.current = []
+    cerrar()
+    poner({ vista: v, y: guardado?.y || 0, nivel: 0 })
   }
   function verDia(d) {
-    if (ruta.fecha && d === c.fecha) {
-      cerrar()
-      history.back()
+    cerrar()
+    if (d === c.fecha) {
+      if (ruta.fecha) pestana('inicio')
+      else contenido.current?.scrollTo(0, 0)
       return
     }
-    ir({ vista: 'inicio', fecha: d === c.fecha ? undefined : d }, !ruta.fecha && d !== c.fecha)
+    guardarPosicion()
+    poner({ vista: 'inicio', fecha: d, y: 0, nivel: 0 })
   }
-  const abrir = (med) => ir({ vista: 'player', id: med.id, padre: true })
-  const nota = (med) => ir({ vista: 'nota', id: med.id, padre: true })
+  function cerrarAudio() {
+    p.cerrar()
+    pila.current = sinReproductor(pila.current)
+    if (player) volver()
+  }
+  const abrir = (med) => ir({ vista: 'player', id: med.id })
+  const nota = (med) => ir({ vista: 'nota', id: med.id })
   function escuchar(med) {
     if (p.episodio?.id !== med.id || !p.activo) p.empezar(med)
     abrir(med)
@@ -171,24 +171,13 @@ function App() {
   }, [ruta, vista])
   usePaso(contenido, ruta)
   useLayoutEffect(() => {
-    const alVolver = (ev) => {
-      guardarPosicion()
-      ofrecer(null)
-      panel('')
-      const destino = ev.state?.vista && Object.hasOwn(titulos, ev.state.vista) ? ev.state : comienzo
-      if (!detalle && destino.vista !== vista && !destino.nivel) {
-        const guardado = posiciones.current[destino.vista]
-        cambiarFiltro(guardado?.filtro || limpio)
-        ampliar(guardado?.limite || 20)
-      }
-      poner(destino)
-    }
+    const inicio = vista === 'inicio' && !ruta.fecha
+    const alVolver = () => retroceso.retroceso(inicio, modal ? salirPanel : volver)
     window.addEventListener('popstate', alVolver)
+    retroceso.sincronizar(inicio)
     return () => window.removeEventListener('popstate', alVolver)
-  }, [ruta, filtro, limite])
+  }, [ruta, modal, filtro, limite, retroceso])
   useEffect(() => {
-    history.scrollRestoration = 'manual'
-    history.replaceState(comienzo, '')
     const falloAlGuardar = () => fallar(true)
     window.addEventListener('falloAlGuardar', falloAlGuardar)
     let desmontado = false,
@@ -271,13 +260,14 @@ function App() {
     escuchar,
     favorita,
     apuntar,
+    cerrarAudio,
     fallo,
   }
   return (
     <>
       <audio ref={p.audio} preload="none" playsInline />
       <header data-en-uso={vista !== 'inicio' || p.activo || r.marcha ? 'si' : undefined}>
-        <div className={'barra ' + (vista === 'inicio' ? 'portico' : '')}>
+        <div className={'barra ' + (vista === 'inicio' ? 'portico' : player ? 'con-audio' : '')}>
           {vista === 'inicio' ? (
             <div className="marca">
               <img src="./simbolo.svg" alt="" draggable="false" width="36" height="36" />
@@ -287,7 +277,12 @@ function App() {
             </div>
           ) : (
             <>
-              <Boton label="Volver" n={player ? 'bajar' : 'volver'} onClick={volver} />
+              <Boton
+                label="Volver"
+                title={player ? 'Minimizar audio' : 'Volver'}
+                n={player ? 'bajar' : 'volver'}
+                onClick={volver}
+              />
               <h1 key={vista}>{titulos[vista]}</h1>
             </>
           )}
@@ -308,6 +303,7 @@ function App() {
             >
               Aa
             </button>
+            {player && <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />}
           </div>
         </div>
         {r.t && (
@@ -332,7 +328,7 @@ function App() {
       <main
         ref={contenido}
         className={(detalle ? 'detalle ' : '') + (mini ? 'conmini' : '')}
-        key={vista + '-' + (ruta.id || '')}
+        key={vista + '-' + (ruta.id || ruta.fecha || '')}
       >
         {fallo && (
           <p className="aviso" role="alert">
@@ -355,7 +351,7 @@ function App() {
         <footer>
           {mini && <Mini a={a} />}
           {!detalle && (
-            <nav aria-label="Secciones">
+            <nav ref={prepararMenu} aria-label="Secciones">
               <span
                 aria-hidden="true"
                 className="indicador"
@@ -382,7 +378,7 @@ function App() {
               <Apariencia
                 prefs={prefs}
                 poner={preferir}
-                copias={vista === 'copias' ? null : () => ir({ vista: 'copias', padre: true })}
+                copias={vista === 'copias' ? null : () => ir({ vista: 'copias' })}
               />
             )}
             {modal === 'calendario' && (

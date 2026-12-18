@@ -21,10 +21,12 @@ export function useAudio() {
     if (!a || !e || irA.current !== null || a.error) return
     const t = Math.floor(a.currentTime)
     if (!fin && !a.ended && (!Number.isFinite(t) || a.readyState === 0)) return
+    const segundo = fin || a.ended ? 0 : t
+    if (tiempos.current[e.id] === segundo) return
     const anterior = { ...tiempos.current }
     delete anterior[e.id]
     const siguientes = Object.entries(anterior).slice(-199)
-    siguientes.push([e.id, fin || a.ended ? 0 : t])
+    siguientes.push([e.id, segundo])
     tiempos.current = Object.fromEntries(siguientes)
     progresar(tiempos.current)
     guardar('progreso', tiempos.current)
@@ -35,8 +37,8 @@ export function useAudio() {
     const n = ++intento.current
     estadoA('cargando')
     a.play().catch((error) => {
-      if (n === intento.current && error.name !== 'AbortError')
-        estadoA(error.name === 'NotAllowedError' ? 'pausa' : 'error')
+      if (n !== intento.current || !actual.current) return
+      estadoA(error.name === 'NotAllowedError' || error.name === 'AbortError' ? 'pausa' : 'error')
     })
   }, [])
   const empezar = useCallback(
@@ -82,13 +84,35 @@ export function useAudio() {
     estadoA('pausa')
     guardarTiempo()
   }, [guardarTiempo])
+  const cerrar = useCallback(() => {
+    const a = audio.current
+    if (!a || !actual.current) return
+    // Invalidar primero las promesas de play que puedan terminar más tarde.
+    ++intento.current
+    guardarTiempo()
+    actual.current = null
+    irA.current = null
+    elegir(null)
+    estadoA('pausa')
+    mover(0)
+    dura(0)
+    a.pause()
+    a.removeAttribute('src')
+    a.load()
+    try {
+      if (navigator.mediaSession) {
+        navigator.mediaSession.metadata = null
+        navigator.mediaSession.playbackState = 'none'
+      }
+    } catch {}
+  }, [guardarTiempo])
   const alternar = useCallback(
     (e) => {
       const a = audio.current
-      if (e && actual.current?.id === e.id && !a.paused) pausar()
+      if (e && actual.current?.id === e.id && (!a.paused || estado === 'cargando')) pausar()
       else empezar(e || actual.current)
     },
-    [empezar, pausar],
+    [empezar, pausar, estado],
   )
   const saltar = useCallback((t) => {
     const a = audio.current
@@ -110,10 +134,11 @@ export function useAudio() {
     const a = audio.current
     const recordar = () => guardarTiempo()
     const duracionReal = () => {
-      if (Number.isFinite(a.duration) && a.duration > 0) dura(a.duration)
+      if (actual.current && Number.isFinite(a.duration) && a.duration > 0) dura(a.duration)
     }
     const eventos = {
       loadedmetadata: () => {
+        if (!actual.current || a.readyState < 1) return
         duracionReal()
         const t = irA.current
         irA.current = null
@@ -123,21 +148,25 @@ export function useAudio() {
       },
       durationchange: duracionReal,
       timeupdate: () => {
-        if (irA.current !== null) return
-        mover(a.currentTime)
+        if (!actual.current || irA.current !== null || !Number.isFinite(a.currentTime)) return
+        // Los indicadores muestran segundos enteros. Evitar repintar la lista con cada fracción.
+        mover(Math.floor(a.currentTime))
         if (Date.now() - ultimo.current > 5000) recordar()
       },
-      playing: () => estadoA('sonando'),
+      playing: () => {
+        if (actual.current && !a.paused) estadoA('sonando')
+      },
       waiting: () => {
-        if (!a.paused) estadoA('cargando')
+        if (actual.current && !a.paused) estadoA('cargando')
       },
       pause: () => {
-        if (a.paused && !a.error) {
+        if (actual.current && a.paused && !a.ended && !a.error) {
           estadoA('pausa')
           recordar()
         }
       },
       ended: () => {
+        if (!actual.current || !a.ended) return
         estadoA('fin')
         guardarTiempo(true)
       },
@@ -151,6 +180,7 @@ export function useAudio() {
     const acciones = {
       play: () => empezar(actual.current),
       pause: pausar,
+      stop: cerrar,
       seekbackward: () => saltar(a.currentTime - 15),
       seekforward: () => saltar(a.currentTime + 15),
       seekto: (detail) => saltar(detail.seekTime),
@@ -168,7 +198,7 @@ export function useAudio() {
           navigator.mediaSession?.setActionHandler(k, null)
         } catch {}
     }
-  }, [empezar, guardarTiempo, pausar, saltar])
+  }, [empezar, guardarTiempo, pausar, saltar, cerrar])
   return {
     audio,
     episodio,
@@ -179,6 +209,7 @@ export function useAudio() {
     velocidad,
     progreso,
     alternar,
+    cerrar,
     empezar,
     saltar,
     cambiarRitmo,
