@@ -130,3 +130,4 @@ html.orando .k-or h2{padding-inline:0}
  .contemplar,.atajos{animation:aparecer-vida .26s ease-out}
  @keyframes aparecer-vida{from{opacity:.25;transform:translateY(3px)}}
 }
+html.orando .k-or :is(h2,h3):has(> .fav){--lado-estrella:0px}

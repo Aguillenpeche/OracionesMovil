@@ -662,11 +662,12 @@ ul.bul {
 }
 ul.bul li {
   position: relative;
+  padding-left: 18px;
 }
 ul.bul li:before {
   content: '';
   position: absolute;
-  left: calc(var(--col) - 15px);
+  left: 3px;
   top: 0.62em;
   width: 6px;
   height: 6px;
