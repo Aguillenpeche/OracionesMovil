@@ -306,11 +306,10 @@ nav {
   letter-spacing: -0.045em;
   line-height: 1.2;
 }
-.marca img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #fffaf0;
+.marca .vela {
+  width: 20px;
+  height: 32px;
+  flex: none;
 }
 .marca em {
   font-style: normal;
@@ -1101,9 +1100,9 @@ legend {
   .barra {
     height: 56px;
   }
-  .marca img {
-    width: 31px;
-    height: 31px;
+  .marca .vela {
+    width: 18px;
+    height: 29px;
   }
   .marca {
     gap: 5px;
@@ -1261,7 +1260,7 @@ dialog .titular h2 {
   }
 }
 .grupo.fondos {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .a-copias {

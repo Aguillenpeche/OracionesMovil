@@ -54,16 +54,20 @@ export function Apariencia({ prefs, poner, copias }) {
     <>
       {[
         ['letra', 'Tamaño de letra', ['Normal', 'Grande', 'Muy grande']],
-        ['tema', 'Aspecto', ['Blanco', 'Noche', 'Sistema', 'Claro']],
+        // Se guarda el número de siempre (0 Blanco, 1 Noche, 2 Auto, 3 Claro); se muestra en el orden de las otras apps.
+        ['tema', 'Aspecto', [[2, 'Auto'], [0, 'Blanco'], [3, 'Claro'], [1, 'Noche']]],
       ].map(([k, titulo, opciones]) => (
         <fieldset key={k}>
           <legend>{titulo}</legend>
           <div className={k === 'tema' ? 'grupo fondos' : 'grupo'}>
-            {opciones.map((op, i) => (
-              <button key={i} aria-pressed={i === prefs[k]} onClick={() => poner({ ...prefs, [k]: i })}>
-                {op}
-              </button>
-            ))}
+            {opciones.map((op, i) => {
+              const [v, nombre] = Array.isArray(op) ? op : [i, op]
+              return (
+                <button key={v} aria-pressed={v === prefs[k]} onClick={() => poner({ ...prefs, [k]: v })}>
+                  {nombre}
+                </button>
+              )
+            })}
           </div>
         </fieldset>
       ))}
