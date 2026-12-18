@@ -3,6 +3,10 @@
 export function presentar() {
   const portada = document.getElementById('inicio')
   if (!portada) return
+  if (portada.hidden) {
+    portada.remove()
+    return
+  }
   let salida, limite
   function terminar() {
     clearTimeout(salida)
