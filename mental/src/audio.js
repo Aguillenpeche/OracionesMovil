@@ -1,9 +1,11 @@
 import { useRef, useCallback, useState, useEffect } from 'react'
+import { crearSesion } from './sesionAudio'
 import { tituloFuente } from './canales'
 import { guardar, leer } from './almacen'
 
 export function useAudio() {
   const audio = useRef(null)
+  const [sesion] = useState(() => crearSesion(navigator))
   const actual = useRef(null)
   const irA = useRef(null)
   const intento = useRef(0)
@@ -34,13 +36,16 @@ export function useAudio() {
   }, [])
   const reproducir = useCallback(() => {
     const a = audio.current
+    if (!a || !actual.current) return
     const n = ++intento.current
+    sesion.preparar()
     estadoA('cargando')
     a.play().catch((error) => {
       if (n !== intento.current || !actual.current) return
+      sesion.liberar()
       estadoA(error.name === 'NotAllowedError' || error.name === 'AbortError' ? 'pausa' : 'error')
     })
-  }, [])
+  }, [sesion])
   const empezar = useCallback(
     (e) => {
       const a = audio.current
@@ -81,9 +86,10 @@ export function useAudio() {
   const pausar = useCallback(() => {
     ++intento.current
     audio.current.pause()
+    sesion.liberar()
     estadoA('pausa')
     guardarTiempo()
-  }, [guardarTiempo])
+  }, [guardarTiempo, sesion])
   const cerrar = useCallback(() => {
     const a = audio.current
     if (!a || !actual.current) return
@@ -99,13 +105,13 @@ export function useAudio() {
     a.pause()
     a.removeAttribute('src')
     a.load()
+    sesion.liberar('none')
     try {
       if (navigator.mediaSession) {
         navigator.mediaSession.metadata = null
-        navigator.mediaSession.playbackState = 'none'
       }
     } catch {}
-  }, [guardarTiempo])
+  }, [guardarTiempo, sesion])
   const alternar = useCallback(
     (e) => {
       const a = audio.current
@@ -133,6 +139,7 @@ export function useAudio() {
   useEffect(() => {
     const a = audio.current
     const recordar = () => guardarTiempo()
+    const desconectar = sesion.escuchar(a, reproducir)
     const duracionReal = () => {
       if (actual.current && Number.isFinite(a.duration) && a.duration > 0) dura(a.duration)
     }
@@ -154,24 +161,32 @@ export function useAudio() {
         if (Date.now() - ultimo.current > 5000) recordar()
       },
       playing: () => {
-        if (actual.current && !a.paused) estadoA('sonando')
+        if (actual.current && !a.paused) {
+          sesion.sonando()
+          estadoA('sonando')
+        }
       },
       waiting: () => {
         if (actual.current && !a.paused) estadoA('cargando')
       },
       pause: () => {
         if (actual.current && a.paused && !a.ended && !a.error) {
+          sesion.pausaExterna()
           estadoA('pausa')
           recordar()
         }
       },
       ended: () => {
         if (!actual.current || !a.ended) return
+        sesion.liberar('none')
         estadoA('fin')
         guardarTiempo(true)
       },
       error: () => {
-        if (a.error && actual.current) estadoA('error')
+        if (a.error && actual.current) {
+          sesion.liberar('none')
+          estadoA('error')
+        }
       },
     }
     for (const [k, v] of Object.entries(eventos)) a.addEventListener(k, v)
@@ -190,6 +205,7 @@ export function useAudio() {
         navigator.mediaSession?.setActionHandler(k, v)
       } catch {}
     return () => {
+      desconectar()
       for (const [k, v] of Object.entries(eventos)) a.removeEventListener(k, v)
       window.removeEventListener('pagehide', recordar)
       document.removeEventListener('visibilitychange', recordar)
@@ -198,7 +214,8 @@ export function useAudio() {
           navigator.mediaSession?.setActionHandler(k, null)
         } catch {}
     }
-  }, [empezar, guardarTiempo, pausar, saltar, cerrar])
+  }, [empezar, guardarTiempo, pausar, saltar, cerrar, reproducir, sesion])
+  useEffect(() => () => sesion.liberar('none'), [sesion])
   return {
     audio,
     episodio,
