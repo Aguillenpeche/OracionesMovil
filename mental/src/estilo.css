@@ -795,8 +795,20 @@ nav button > *,
   font-size: 0.89rem;
   font-weight: 600;
 }
-.ficha .favorita {
+.ficha-acciones {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin: 1px -6px 0 0;
+}
+.ficha-acciones .icono {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  align-self: center;
+}
+.ficha-acciones .salida {
+  color: var(--suave);
 }
 input[type='range'] {
   appearance: none;

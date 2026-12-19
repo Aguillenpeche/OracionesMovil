@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { buscar, canales, dia, fechaLarga, hoy, reloj, tituloFuente } from './canales'
 import { AccesoEspeciales, Favorito, portada, descripcion } from './Colecciones'
 import { I, Boton } from './iconos'
@@ -310,8 +310,28 @@ export function Editor({ e, a }) {
   )
 }
 
+// Selector de salida de audio del iPhone (AirPlay y Bluetooth emparejados).
+// Solo se muestra cuando el sistema avisa de que hay otra salida disponible.
+function useSalida(ref) {
+  const [hay, poner] = useState(false)
+  useEffect(() => {
+    const a = ref.current
+    if (!a || !window.WebKitPlaybackTargetAvailabilityEvent) return
+    const cambio = (ev) => poner(ev.availability === 'available')
+    a.addEventListener('webkitplaybacktargetavailabilitychanged', cambio)
+    return () => a.removeEventListener('webkitplaybacktargetavailabilitychanged', cambio)
+  }, [ref])
+  const elegir = () => {
+    try {
+      ref.current?.webkitShowPlaybackTargetPicker?.()
+    } catch {}
+  }
+  return { hay, elegir }
+}
+
 export function Reproductor({ a, e }) {
   const { p } = a
+  const salida = useSalida(p.audio)
   const [aviso, avisar] = useState('')
   async function compartir() {
     try {
@@ -345,7 +365,14 @@ export function Reproductor({ a, e }) {
           <h1>{e.titulo}</h1>
           {e.fecha && <span>{fechaLarga(e.fecha)}</span>}
         </div>
-        <Favorito e={e} a={a} />
+        <div className="ficha-acciones">
+          {salida.hay && (
+            <button className="icono salida" aria-label="Salida de audio" onClick={salida.elegir}>
+              <I n="salida" size={23} />
+            </button>
+          )}
+          <Favorito e={e} a={a} />
+        </div>
       </div>
       <input
         type="range"

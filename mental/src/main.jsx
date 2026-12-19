@@ -282,7 +282,7 @@ function App() {
   }
   return (
     <>
-      <audio ref={p.audio} preload="none" playsInline />
+      <audio ref={p.audio} preload="none" playsInline x-webkit-airplay="allow" />
       <header data-en-uso={vista !== 'inicio' || p.activo || r.marcha ? 'si' : undefined}>
         <div className={'barra ' + (vista === 'inicio' ? 'portico' : player ? 'con-audio' : '')}>
           {vista === 'inicio' ? (
