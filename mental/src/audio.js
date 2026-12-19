@@ -1,4 +1,5 @@
 import { useRef, useCallback, useState, useEffect } from 'react'
+import { recuperarAudio, memoriaAudio } from './memoriaAudio'
 import { crearSesion } from './sesionAudio'
 import { tituloFuente } from './canales'
 import { guardar, leer } from './almacen'
@@ -6,13 +7,17 @@ import { guardar, leer } from './almacen'
 export function useAudio() {
   const audio = useRef(null)
   const [sesion] = useState(() => crearSesion(navigator))
-  const actual = useRef(null)
-  const irA = useRef(null)
+  // En un arranque nuevo solo mostramos el reproductor. El archivo, los
+  // controles del sistema y la sesión de audio esperan al toque en Reproducir.
+  const [inicio] = useState(() => recuperarAudio(leer('reproductor', null)))
+  const [memoria] = useState(() => memoriaAudio(inicio, guardar))
+  const actual = useRef(inicio?.e ?? null)
+  const irA = useRef(inicio?.segundo ?? null)
   const intento = useRef(0)
-  const [episodio, elegir] = useState(null)
+  const [episodio, elegir] = useState(inicio?.e ?? null)
   const [estado, estadoA] = useState('pausa')
-  const [posicion, mover] = useState(0)
-  const [duracion, dura] = useState(0)
+  const [posicion, mover] = useState(inicio?.segundo ?? 0)
+  const [duracion, dura] = useState(inicio?.duracion ?? 0)
   const [velocidad, ritmo] = useState(() => leer('velocidad', 1))
   const [progreso, progresar] = useState(() => leer('progreso', {}))
   const tiempos = useRef(progreso)
@@ -20,10 +25,13 @@ export function useAudio() {
   const guardarTiempo = useCallback((fin = false) => {
     const a = audio.current,
       e = actual.current
-    if (!a || !e || irA.current !== null || a.error) return
-    const t = Math.floor(a.currentTime)
-    if (!fin && !a.ended && (!Number.isFinite(t) || a.readyState === 0)) return
+    if (!a || !e || a.error) return
+    const t = Math.floor(irA.current ?? a.currentTime)
+    if (!fin && !a.ended && (!Number.isFinite(t) || (a.readyState === 0 && irA.current === null)))
+      return
     const segundo = fin || a.ended ? 0 : t
+    if (fin || a.ended) memoria.quitar()
+    else memoria.registrar(e, t, a.duration)
     if (tiempos.current[e.id] === segundo) return
     const anterior = { ...tiempos.current }
     delete anterior[e.id]
@@ -33,7 +41,7 @@ export function useAudio() {
     progresar(tiempos.current)
     guardar('progreso', tiempos.current)
     ultimo.current = Date.now()
-  }, [])
+  }, [memoria])
   const reproducir = useCallback(() => {
     const a = audio.current
     if (!a || !actual.current) return
@@ -50,16 +58,18 @@ export function useAudio() {
     (e) => {
       const a = audio.current
       if (!e || !a) return
-      if (actual.current?.id !== e.id || a.error) {
+      const misma = actual.current?.id === e.id
+      if (!misma || a.error || !a.getAttribute('src')) {
         guardarTiempo()
         ++intento.current
         a.pause()
         actual.current = e
         elegir(e)
-        const t = tiempos.current[e.id] || 0
+        const t = (misma ? irA.current : null) ?? tiempos.current[e.id] ?? 0
         irA.current = t
         mover(t)
         dura(e.duracion)
+        if (!misma) memoria.registrar(e, t, e.duracion)
         a.src = e.audio
         a.playbackRate = velocidad
         if (navigator.mediaSession && window.MediaMetadata) {
@@ -81,9 +91,10 @@ export function useAudio() {
       }
       reproducir()
     },
-    [guardarTiempo, reproducir, velocidad],
+    [guardarTiempo, reproducir, velocidad, memoria],
   )
   const pausar = useCallback(() => {
+    if (!actual.current || audio.current.ended) return
     ++intento.current
     audio.current.pause()
     sesion.liberar()
@@ -96,6 +107,7 @@ export function useAudio() {
     // Invalidar primero las promesas de play que puedan terminar más tarde.
     ++intento.current
     guardarTiempo()
+    memoria.quitar()
     actual.current = null
     irA.current = null
     elegir(null)
@@ -111,7 +123,7 @@ export function useAudio() {
         navigator.mediaSession.metadata = null
       }
     } catch {}
-  }, [guardarTiempo, sesion])
+  }, [guardarTiempo, sesion, memoria])
   const alternar = useCallback(
     (e) => {
       const a = audio.current
@@ -125,12 +137,13 @@ export function useAudio() {
     if (!a || !actual.current || !Number.isFinite(t)) return
     const destino = Math.min(
       Math.max(0, t),
-      Number.isFinite(a.duration) ? a.duration : actual.current.duracion || t,
+      Number.isFinite(a.duration) ? a.duration : duracion || actual.current.duracion || t,
     )
     if (a.readyState < 1) irA.current = destino
     else a.currentTime = destino
     mover(destino)
-  }, [])
+    memoria.registrar(actual.current, destino, a.duration || duracion)
+  }, [memoria, duracion])
   function cambiarRitmo(n) {
     audio.current.playbackRate = n
     ritmo(n)
@@ -149,7 +162,7 @@ export function useAudio() {
         duracionReal()
         const t = irA.current
         irA.current = null
-        if (t && t < a.duration - 2) saltar(t)
+        if (t && (!Number.isFinite(a.duration) || t < a.duration)) saltar(t)
         else mover(0)
         a.playbackRate = leer('velocidad', 1)
       },
@@ -158,10 +171,14 @@ export function useAudio() {
         if (!actual.current || irA.current !== null || !Number.isFinite(a.currentTime)) return
         // Los indicadores muestran segundos enteros. Evitar repintar la lista con cada fracción.
         mover(Math.floor(a.currentTime))
+        if (!a.error && !a.ended && a.readyState > 0)
+          memoria.registrar(actual.current, a.currentTime, a.duration)
         if (Date.now() - ultimo.current > 5000) recordar()
       },
+      seeked: recordar,
       playing: () => {
         if (actual.current && !a.paused) {
+          recordar()
           sesion.sonando()
           estadoA('sonando')
         }
@@ -195,9 +212,11 @@ export function useAudio() {
     const acciones = {
       play: () => empezar(actual.current),
       pause: pausar,
-      stop: cerrar,
-      seekbackward: () => saltar(a.currentTime - 15),
-      seekforward: () => saltar(a.currentTime + 15),
+      // Una orden de detener del sistema debe parar el sonido sin borrar la
+      // pista que el usuario dejó abierta. Solo la X descarta el reproductor.
+      stop: pausar,
+      seekbackward: () => saltar((irA.current ?? a.currentTime) - 15),
+      seekforward: () => saltar((irA.current ?? a.currentTime) + 15),
       seekto: (detail) => saltar(detail.seekTime),
     }
     for (const [k, v] of Object.entries(acciones))
@@ -214,7 +233,7 @@ export function useAudio() {
           navigator.mediaSession?.setActionHandler(k, null)
         } catch {}
     }
-  }, [empezar, guardarTiempo, pausar, saltar, cerrar, reproducir, sesion])
+  }, [empezar, guardarTiempo, pausar, saltar, memoria, reproducir, sesion])
   useEffect(() => () => sesion.liberar('none'), [sesion])
   return {
     audio,

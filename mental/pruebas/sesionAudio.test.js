@@ -87,3 +87,45 @@ test('Funciona sin las API de sesión y conserva una sesión preexistente', () =
       assert.equal(entorno.audioSession.type, 'play-and-record')
   }
 })
+
+test('Si la pausa llega antes del aviso de interrupción, reanuda una sola vez al volver', () => {
+  const { control, estado, cambios } = caso()
+  control.preparar()
+  control.sonando()
+  estado('active')
+  control.pausaExterna()
+  estado('interrupted')
+  estado('inactive')
+  assert.deepEqual(cambios, [])
+  estado('active')
+  estado('active')
+  assert.deepEqual(cambios, ['play'])
+})
+
+test('Sin aviso de interrupción no se reanuda después de la pausa', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { control, estado, cambios, sistema } = caso()
+  control.preparar()
+  control.sonando()
+  estado('active')
+  control.pausaExterna()
+  t.mock.timers.tick(1000)
+  assert.equal(sistema.type, 'auto')
+  estado('interrupted')
+  estado('active')
+  assert.deepEqual(cambios, [])
+})
+
+test('La pausa manual y el cierre invalidan un aviso tardío de interrupción', () => {
+  for (const salida of ['paused', 'none']) {
+    const { control, estado, cambios, panel } = caso()
+    control.preparar()
+    control.sonando()
+    control.pausaExterna()
+    control.liberar(salida)
+    estado('interrupted')
+    estado('active')
+    assert.deepEqual(cambios, [])
+    assert.equal(panel.playbackState, salida)
+  }
+})

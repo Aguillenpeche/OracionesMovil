@@ -18,7 +18,7 @@ function mapa(objeto, convertir) {
   verificar(objeto && typeof objeto === 'object' && !Array.isArray(objeto))
   return Object.fromEntries(Object.entries(objeto).map(([id, fila]) => [id, convertir(id, fila)]))
 }
-function episodio(id, e) {
+export function episodio(id, e) {
   if (e.canal === 'especial') {
     // Solo se permiten las publicaciones conocidas. Recuperar la referencia
     // del catálogo en lugar de confiar en URLs almacenadas en el archivo.
