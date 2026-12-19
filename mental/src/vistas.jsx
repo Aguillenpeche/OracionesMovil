@@ -313,11 +313,19 @@ export function Editor({ e, a }) {
 // Selector de salida de audio del iPhone (AirPlay y Bluetooth emparejados).
 // Solo se muestra cuando el sistema avisa de que hay otra salida disponible.
 function useSalida(ref) {
-  const [hay, poner] = useState(false)
+  // En la app instalada no siempre llega el aviso de salidas disponibles.
+  // Si el navegador tiene el selector, mostrar el icono.
+  const [hay, poner] = useState(
+    () =>
+      typeof HTMLMediaElement !== 'undefined' &&
+      'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype,
+  )
   useEffect(() => {
     const a = ref.current
     if (!a || !window.WebKitPlaybackTargetAvailabilityEvent) return
-    const cambio = (ev) => poner(ev.availability === 'available')
+    const cambio = (ev) => {
+      if (ev.availability === 'available') poner(true)
+    }
     a.addEventListener('webkitplaybacktargetavailabilitychanged', cambio)
     return () => a.removeEventListener('webkitplaybacktargetavailabilitychanged', cambio)
   }, [ref])
