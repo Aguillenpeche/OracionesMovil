@@ -125,17 +125,25 @@ function trackSections() {
   };
 }
 
-export function useNavigation(onLeave: () => void, resetSearch: () => void) {
+export function useNavigation(onLeave: () => void, resetSearch: () => void, mostrarLectura: () => void) {
   const [visit, setVisit] = useState<{ hash: string; mode: Mode; top?: number }>(() => ({
     hash: location.hash,
     mode: 'first',
   }));
-  const current = parseRoute(visit.hash);
+  const ruta = parseRoute(visit.hash);
+  // Los enlaces antiguos a #lectura también muestran el consejo sobre la portada.
+  const current = ruta.key === 'lectura' ? parseRoute('#index') : ruta;
+  useLayoutEffect(() => {
+    if (ruta.key !== 'lectura') return;
+    history.replaceState(history.state, '', '#index');
+    setVisit({ hash: '#index', mode: 'first' });
+    mostrarLectura();
+  }, [visit.hash]);
   const { key, anchor, reading } = current;
   const last = useRef(read<{ href: string; mark: string } | null>('ultima', null));
   const previous = history.state?.from;
-  const parent = (reading || ['editar','propia','guia','lectura','intenciones','rosario','personalizar','favoritas'].includes(key)) &&
-    ['propia','favoritas','buscar','rosario','guia','plan','personalizar','lectura','index'].includes(previous) ? previous :
+  const parent = (reading || ['editar','propia','guia','intenciones','rosario','personalizar','favoritas'].includes(key)) &&
+    ['propia','favoritas','buscar','rosario','guia','plan','personalizar','index'].includes(previous) ? previous :
     key==='propia'?'favoritas':key==='guia'?'rosario':'index';
   const back = key === 'index' ? null : [parent, 'Volver'];
   const title = titles[key];
@@ -152,6 +160,8 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void) {
       history.replaceState({ ...history.state, top: scrollY }, '', location.href);
   }
   function go(path: string, mode: Exclude<Mode, 'first'> = 'forward') {
+    // Un recordatorio no cambia la pantalla, la franja, el historial ni el plan.
+    if (path === 'lectura') return mostrarLectura();
     if (!/^[a-z0-9/-]+$/i.test(path) || !Object.hasOwn(titles, path.split('/')[0])) return;
     motion.cancel();
     motion.clearSelection();

@@ -69,13 +69,14 @@
 .vacia>.ico,.cartela>.ico{width:32px;height:32px;color:var(--accent)}
 .mioracion h1{text-align:center;margin:12px 0 1em}
 .mioracion p{white-space:pre-wrap;font-size:1.1rem;line-height:var(--tlh);margin-bottom:2em}
-.mioracion,.lectura-dia{padding-bottom:90px}
+.mioracion{padding-bottom:90px}
+#consejo-lectura{font:500 clamp(17px,1rem,25px)/var(--tlh) var(--fu);color:var(--ink);text-wrap:pretty}
 .cartela{margin-top:0}
 .cartela time{display:block;margin:6px 0 9px;color:var(--accent);font-size:.9em;font-weight:690}
 .cartela .dorado{max-width:340px}
 .cartela .texto-btn{margin-top:6px}
 .hoy-elegido{background:var(--tint);border-radius:12px}
-.avance,.rotulo{font-size:.85em;color:var(--accent);font-weight:765;justify-content:space-between}
+.avance{font-size:.85em;color:var(--accent);font-weight:765;justify-content:space-between}
 .cinco{display:flex;gap:4px;flex:none}.cinco i{width:12px;height:4px;border-radius:4px;background:var(--line)}.cinco .hecho{background:currentColor}
 .contemplar h1{font-size:1.55em;margin:.55em 0 .4em;text-wrap:pretty}
 .contemplar .cita{font-size:.85em;margin:0 0 1em;color:var(--accent);font-weight:735}
@@ -95,7 +96,7 @@
 .resultados mark{background:var(--tint);color:var(--accent);border-radius:3px;font-weight:790}
 .resultados .row{align-items:center}
 /* El texto y el desplazamiento permanecen en la página, también en horizontal. */
-html.orando :is(#barra,.modo,.tabs,.vbar,nav.mini,.fav,.pn,#ajustes,#aviso,.mioracion button,.lectura-dia a){display:none!important}
+html.orando :is(#barra,.modo,.tabs,.vbar,nav.mini,.fav,.pn,#ajustes,#aviso,.mioracion button){display:none!important}
 html.orando body{padding-top:calc(var(--bar-inset) + 10px);padding-bottom:var(--bottom)}
 html.orando,html.orando body,html.orando #app{cursor:pointer}
 html.orando #app{min-height:92dvh;overflow-anchor:none}

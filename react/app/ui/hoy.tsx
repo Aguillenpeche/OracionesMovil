@@ -52,7 +52,7 @@ export function Atajo({refe}:{refe:string}){
   const g=data.vida.guia;
   const seguir=refe==='rosario'&&g&&!g.final;
   const sub=refe==='rosario'?(seguir?'Misterio '+(g.misterio+1)+' · '+g.cuenta+' de 10':daily(data.day).mystery):'';
-  return <a className="atajo" href={'#'+(seguir?'guia':destino(refe,data.day))}>
+  return <a className="atajo" aria-haspopup={refe==='lectura'?'dialog':undefined} href={'#'+(seguir?'guia':destino(refe,data.day))}>
     <span className="medalla">{refe==='rosario'?<Dibujo ico d={book.icons.rosary}/>:refe==='angelus'?<Dibujo ico d={book.icons.angelus}/>:<Icon name={refe==='lectura'?'book-open':'cross'}/>}</span>
     <span>{seguir?'Continuar el Rosario':nombre(refe,data)}{sub&&<small>{sub}</small>}</span><Icon name="chevron-right"/>
   </a>
@@ -156,7 +156,7 @@ export function Plan(){
       return <div key={p.id} className="linea">
         {orden?<><button className="vinculo" onClick={()=>abrir(p)}>{n}</button><Ordenar nombre={n} indice={i} total={plan.length} onMove={d=>guardarPlan(mover(plan,i,d))}/></>:<>
           <button type="button" className="marcar" aria-label={n} aria-pressed={p.hecha} onClick={marcar}><span>{p.hecha&&<Icon name="check"/>}</span></button>
-          {p.ref?<a className="vinculo" href={'#'+destino(p.ref,data.day)}>{n}<Icon name="chevron-right"/></a>:<button className="vinculo" onClick={marcar}>{n}</button>}
+          {p.ref?<a className="vinculo" aria-haspopup={p.ref==='lectura'?'dialog':undefined} href={'#'+destino(p.ref,data.day)}>{n}<Icon name="chevron-right"/></a>:<button className="vinculo" onClick={marcar}>{n}</button>}
         </>}
       </div>
     })}</div>:<p>Añade tu primera práctica para empezar.</p>}

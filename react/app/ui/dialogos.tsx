@@ -3,6 +3,7 @@ import { Tool } from './elementos';
 import type { DialogName } from '../modelo';
 const titles: Record<DialogName, string> = {
   more: 'Libro de oraciones',
+  lectura: 'Lectura espiritual',
   advanced: 'Interlineado y voz',
   screen: 'Leer pantalla',
   install: 'Instalación y uso sin conexión',
@@ -67,6 +68,7 @@ export function Dialogo({
       id="dialogo"
       data-dialogo={name}
       aria-labelledby="modal-heading"
+      aria-describedby={name === 'lectura' ? 'consejo-lectura' : undefined}
       ref={ref}
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;

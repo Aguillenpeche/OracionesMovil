@@ -52,13 +52,6 @@ function Pasaje({grupo,misterio}:{grupo:number;misterio:number}){
     <p className="fruto-guia"><b>Fruto</b> {m.fruit}</p>
   </article>
 }
-export function Lectura(){
-  const {data}=useLibro();
-  const grupo=hoy(data.day),misterio=Math.floor(Date.parse(data.day)/86400000)%5;
-  return <div className="diario lectura-dia"><p className="rotulo">{formatDate(data.day,true)}</p>
-    <Pasaje grupo={grupo} misterio={misterio}/><a href="#rosario" className="suave ancho">Santo Rosario <Icon name="chevron-right"/></a>
-  </div>
-}
 export function Misterio(){
   const {data,guardar,ir}=useLibro(),v=data.vida;
   const g=v.guia||empezar(hoy(data.day),data.day);

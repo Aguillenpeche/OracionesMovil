@@ -8,7 +8,7 @@ import './color-app.css';
 import { Contexto, type Vida } from './vida';
 import { Plan, Personalizar } from './ui/hoy';
 import { Coleccion, EditarPropia, TextoPropio } from './ui/coleccion';
-import { Rosario, Misterio, Lectura } from './ui/misterios';
+import { Rosario, Misterio } from './ui/misterios';
 import { Copias } from './Copias.jsx';
 import { copiasOraciones } from './copiasOraciones.js';
 import { colores, fondoEfectivo, fondoGuardado } from './fondo';
@@ -171,6 +171,7 @@ function App() {
       voice.player.stop();
     },
     () => setQuery(''),
+    () => open('lectura'),
   );
   const [recuperacion, restaurada] = useState(0);
   const [copias] = useState(() =>
@@ -190,7 +191,7 @@ function App() {
   useEffect(() => copias.iniciar(), [copias]);
   const { key, reading } = nav.current;
   const copy = canCopy && !data.imported ? () => open('copy') : undefined;
-  const puedeOrar=reading||key==='propia'||key==='lectura';
+  const puedeOrar=reading||key==='propia';
   useLayoutEffect(() => {
     if (!puedeOrar) setFocus(false);
   }, [puedeOrar]);
@@ -261,7 +262,7 @@ function App() {
   }
   function concentrar(next:boolean){
     const margen=margenLectura();
-    const node=Array.from(document.querySelectorAll<HTMLElement>('.pg.on [data-block],.mioracion p,.lectura-dia p'))
+    const node=Array.from(document.querySelectorAll<HTMLElement>('.pg.on [data-block],.mioracion p'))
       .find(el=>el.getClientRects().length&&el.getBoundingClientRect().bottom>=margen);
     if(node)anchor.current={node,top:node.getBoundingClientRect().top-margen,relativo:true};
     if(!next)document.getElementById('focus')?.classList.remove('retraido');
@@ -326,6 +327,15 @@ function App() {
   }
   function content() {
     switch (dialog) {
+      case 'lectura':
+        return (
+          <>
+            <p className="lead" id="consejo-lectura">
+              Dedica unos minutos a leer el Evangelio o unas páginas de un libro espiritual.
+            </p>
+            <Button action={close} style="btn full">Entendido</Button>
+          </>
+        );
       case 'copy':
         return (
           source && (
@@ -428,7 +438,6 @@ function App() {
               <Rosario/>
             ) : key === 'plan' ? <Plan/>
               : key === 'guia' ? <Misterio/>
-              : key === 'lectura' ? <Lectura/>
               : key === 'propia' ? <TextoPropio id={nav.current.anchor}/>
               : key === 'editar' ? <EditarPropia id={nav.current.anchor}/>
               : key === 'personalizar' ? <Personalizar turno={/^[0-3]$/.test(nav.current.anchor)?Number(nav.current.anchor):0}/>

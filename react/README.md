@@ -9,6 +9,7 @@
 En iPhone, abre el libro en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. En Android, abre el menú de Chrome y elige **Instalar aplicación** o **Añadir a pantalla de inicio**. Una vez descargada, comprueba el estado en **Más opciones → Instalación y uso sin conexión**.
 
 - Elige **Mañana**, **Mediodía**, **Tarde** o **Noche**. En **Personalizar accesos** puedes escoger hasta seis oraciones por franja y ordenarlas. El Ángelus cambia al Regina Caeli en tiempo pascual.
+- **Lectura espiritual** muestra un breve consejo. Pulsa **Entendido** para seguir en la misma pantalla.
 - En **Mi plan de vida** puedes añadir, vincular y ordenar las prácticas del día. Cada día comienza con las casillas en blanco.
 - En **Rosario** puedes ofrecer cada misterio por una intención y continuar en la cuenta que dejaste. Los veinte misterios incluyen una referencia bíblica, una paráfrasis y una meditación.
 - **Favoritas** permite crear carpetas y guardar oraciones propias. **Buscar** encuentra títulos y fragmentos también sin tildes.

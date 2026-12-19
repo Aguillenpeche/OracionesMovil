@@ -142,7 +142,7 @@ export function Navegacion({
   reading: boolean;
   toggle: () => void;
 }) {
-  const tab = page==='guia'||page==='c10'?'rosario':['editar','propia'].includes(page)?'favoritas':reading||['plan','personalizar','lectura'].includes(page)?'index':page;
+  const tab = page==='guia'||page==='c10'?'rosario':['editar','propia'].includes(page)?'favoritas':reading||['plan','personalizar'].includes(page)?'index':page;
   return (
     <>
       <nav className="tabs" aria-label="Secciones">

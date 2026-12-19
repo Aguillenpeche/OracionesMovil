@@ -10,7 +10,7 @@ export type Prefs = {
   rate: number;
 };
 export type DialogName =
-  'more' | 'advanced' | 'screen' | 'install' | 'jump' | 'copy' | 'delete' | 'decade' | 'copias';
+  'more' | 'advanced' | 'screen' | 'install' | 'jump' | 'copy' | 'delete' | 'decade' | 'copias' | 'lectura';
 export type NodeData = string | [string, Record<string, string>, NodeData[]];
 type Link = { href: string; title: string; hint: string };
 export type Entry = {
