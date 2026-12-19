@@ -782,6 +782,12 @@ nav button > *,
   gap: 8px;
   align-items: start;
 }
+/* El texto ocupa el hueco libre y parte las líneas; los botones nunca se encogen. */
+.ficha > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .ficha h1 {
   font-size: 1.52rem;
   line-height: 1.22;
@@ -796,6 +802,7 @@ nav button > *,
   font-weight: 600;
 }
 .ficha-acciones {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
