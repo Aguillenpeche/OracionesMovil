@@ -7,10 +7,10 @@ export const portada = (e) => e.serie
   ? './series/' + e.serie + '.svg'
   : e.canal === 'diez' ? './lago.svg' : './colinas.svg'
 const ilustraciones = {
-  'san-jose': 'Azucenas en el taller de san José',
-  navidad: 'La estrella sobre Belén',
-  adviento: 'Las cuatro velas de la corona de Adviento',
-  'semana-santa': 'Las tres cruces del Calvario',
+  'san-jose': 'La casa y el taller de Nazaret, con la vara florida de san José',
+  navidad: 'La estrella sobre el portal de Belén',
+  adviento: 'La corona de Adviento y el camino hacia la luz',
+  'semana-santa': 'Las tres cruces del Calvario entre olivos',
   pascua: 'El sepulcro vacío al amanecer',
 }
 export const descripcion = (e) => ilustraciones[e.serie] ||
