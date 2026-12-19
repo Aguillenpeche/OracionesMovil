@@ -1,6 +1,6 @@
 # Oración mental
 
-Aplicación React instalable para rezar con 10 Minutos con Jesús y las Meditaciones diarias de D. José Brage. Tiene dirección, icono, caché y preferencias propias.
+Aplicación React instalable para rezar con 10 Minutos con Jesús y las Meditaciones diarias de D. José Brage. Tiene dirección, icono, caché y preferencias propias. 
 
 ## Uso
 
