@@ -22,6 +22,9 @@ export function useAudio() {
   const [progreso, progresar] = useState(() => leer('progreso', {}))
   const tiempos = useRef(progreso)
   const ultimo = useRef(0)
+  // Pausas pedidas por la persona (botón, pantalla de bloqueo, cambio de pista).
+  const pausaPropia = useRef(false)
+  const rescate = useRef({ veces: 0, desde: 0, dispositivo: 0 })
   const guardarTiempo = useCallback((fin = false) => {
     const a = audio.current,
       e = actual.current
@@ -62,6 +65,7 @@ export function useAudio() {
       if (!misma || a.error || !a.getAttribute('src')) {
         guardarTiempo()
         ++intento.current
+        pausaPropia.current = true
         a.pause()
         actual.current = e
         elegir(e)
@@ -96,6 +100,7 @@ export function useAudio() {
   const pausar = useCallback(() => {
     if (!actual.current || audio.current.ended) return
     ++intento.current
+    pausaPropia.current = true
     audio.current.pause()
     sesion.liberar()
     estadoA('pausa')
@@ -114,6 +119,7 @@ export function useAudio() {
     estadoA('pausa')
     mover(0)
     dura(0)
+    pausaPropia.current = true
     a.pause()
     a.removeAttribute('src')
     a.load()
@@ -177,6 +183,7 @@ export function useAudio() {
       },
       seeked: recordar,
       playing: () => {
+        pausaPropia.current = false
         if (actual.current && !a.paused) {
           recordar()
           sesion.sonando()
@@ -187,7 +194,38 @@ export function useAudio() {
         if (actual.current && !a.paused) estadoA('cargando')
       },
       pause: () => {
+        const propia = pausaPropia.current
+        pausaPropia.current = false
         if (actual.current && a.paused && !a.ended && !a.error) {
+          // En iPhone, al cerrar otra app instalada desde Safari el sistema
+          // pausa el audio de las demás. Si estamos en segundo plano y la
+          // pausa no la pidió la persona, reanudar en el mismo punto.
+          // No se reanuda si acaban de quitarse los auriculares.
+          const r = rescate.current
+          const ahora = Date.now()
+          if (ahora - r.desde > 60000) Object.assign(r, { veces: 0, desde: ahora })
+          if (
+            !propia &&
+            document.visibilityState === 'hidden' &&
+            ahora - r.dispositivo > 2000 &&
+            r.veces < 5
+          ) {
+            r.veces++
+            const n = intento.current
+            setTimeout(() => {
+              if (
+                n === intento.current &&
+                actual.current &&
+                a.paused &&
+                !a.ended &&
+                !a.error &&
+                ahora - rescate.current.dispositivo > 2000 &&
+                Date.now() - rescate.current.dispositivo > 2000
+              )
+                reproducir()
+            }, 400)
+            return
+          }
           sesion.pausaExterna()
           estadoA('pausa')
           recordar()
@@ -209,6 +247,10 @@ export function useAudio() {
     for (const [k, v] of Object.entries(eventos)) a.addEventListener(k, v)
     window.addEventListener('pagehide', recordar)
     document.addEventListener('visibilitychange', recordar)
+    const cambioSalida = () => {
+      rescate.current.dispositivo = Date.now()
+    }
+    navigator.mediaDevices?.addEventListener?.('devicechange', cambioSalida)
     const acciones = {
       play: () => empezar(actual.current),
       pause: pausar,
@@ -228,6 +270,7 @@ export function useAudio() {
       for (const [k, v] of Object.entries(eventos)) a.removeEventListener(k, v)
       window.removeEventListener('pagehide', recordar)
       document.removeEventListener('visibilitychange', recordar)
+      navigator.mediaDevices?.removeEventListener?.('devicechange', cambioSalida)
       for (const k of Object.keys(acciones))
         try {
           navigator.mediaSession?.setActionHandler(k, null)
