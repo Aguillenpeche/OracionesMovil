@@ -53,7 +53,7 @@ test('Una sola identidad centrada se mantiene durante el montaje del lector', ()
   assert.ok(!document.querySelector('#apertura svg image, #apertura img, #app #apertura'));
   assert.ok(html.indexOf('id="apertura"') < html.indexOf('rel="stylesheet"'));
   for (const pieza of ['800 - (performance.now()', 'prefers-color-scheme: dark', 'prefers-reduced-motion',
-    'apagar-identidad 150ms', 'opacity 190ms', 'visibilitychange', 'Volver a intentar'])
+    'apagar-identidad 150ms', 'opacity 135ms ease-in-out 150ms', 'visibilitychange', 'Volver a intentar'])
     assert.ok(html.includes(pieza), pieza);
 });
 

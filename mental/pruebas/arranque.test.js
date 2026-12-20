@@ -27,6 +27,8 @@ test('El símbolo y el nombre se dibujan antes de descargar el código, la fuent
   assert.doesNotMatch(inicio, /apple-touch-startup-image|navigator.standalone/)
   assert.match(inicio, /id="apertura".*hidden/)
   assert.match(inicio, /apagar-identidad 150ms/)
+  assert.match(inicio, /opacity 135ms ease-in-out 150ms/)
+  assert.doesNotMatch(inicio, /html\[data-(?:abriendo|mostrando)\]/)
   assert.match(inicio, /prefers-reduced-motion/)
   assert.ok(inicio.indexOf('id="apertura"') < inicio.indexOf('id="root"'))
   assert.ok(inicio.includes('Volver a intentar'))
