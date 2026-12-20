@@ -22,6 +22,57 @@ export function configurarGestos(destino) {
   for (const tipo of ['gesturestart', 'gesturechange'])
     destino.addEventListener(tipo, impedir, opciones)
   for (const tipo of ['touchstart', 'touchmove']) destino.addEventListener(tipo, pinza, opciones)
+  protegerBotones(destino)
+}
+
+// Si se mueve la lista entre el inicio del toque y el clic nativo, el
+// navegador puede dirigir el clic al botón que acaba de ocupar ese lugar.
+// Cancelar ese gesto, sin redirigirlo ni generar otra pulsación.
+function protegerBotones(doc) {
+  let inicio, terminado
+  const boton = (nodo) => nodo?.closest?.('button')
+  const dentro = (b, t) => {
+    const r = b.getBoundingClientRect()
+    return t.clientX >= r.left && t.clientX < r.right && t.clientY >= r.top && t.clientY < r.bottom
+  }
+  const borrar = () => { inicio = terminado = null }
+  doc.addEventListener('touchstart', (e) => {
+    borrar()
+    const b = boton(e.target)
+    if (!b || e.touches.length !== 1) return
+    const t = e.touches[0]
+    inicio = { b, id: t.identifier, valido: dentro(b, t), ancho: doc.documentElement.clientWidth }
+  }, { capture: true, passive: true })
+  doc.addEventListener('touchcancel', borrar, true)
+  doc.addEventListener('touchend', (e) => {
+    const gesto = inicio
+    inicio = null
+    if (!gesto || e.touches.length || e.defaultPrevented) return
+    const t = e.changedTouches[0]
+    if (!t || gesto.id !== t.identifier) return
+    // No aceptar coordenadas de la orientación anterior ni de una fila desplazada.
+    const valido = gesto.valido && gesto.ancho === doc.documentElement.clientWidth &&
+      gesto.b.isConnected && dentro(gesto.b, t)
+    terminado = { b: gesto.b, valido, cuando: e.timeStamp }
+    if (!valido && e.cancelable) e.preventDefault()
+  }, { capture: true, passive: false })
+
+  // También hay navegadores que emiten el clic después de un touchend
+  // no cancelable. Dejar intactos el teclado, el ratón y la accesibilidad.
+  doc.addEventListener('click', (e) => {
+    const gesto = terminado
+    terminado = null
+    if (!gesto || !e.detail || e.timeStamp - gesto.cuando > 700 ||
+        e.sourceCapabilities?.firesTouchEvents === false) return
+    const b = boton(e.target)
+    if (b && (!gesto.valido || b !== gesto.b)) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+  }, true)
+  doc.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') borrar()
+  }, true)
 }
 
 // Las barras pertenecen al marco de la app. Solo el teclado puede reducirlo.
@@ -34,7 +85,8 @@ export function adaptarTeclado() {
   function ajustar() {
     cuadro = 0
     const campo = document.activeElement
-    const abierto = campoEditable(campo) && window.innerHeight - vv.height > 100 && vv.scale === 1
+    const abierto = campoEditable(campo) && Math.abs(window.innerWidth - vv.width) < 2 &&
+      window.innerHeight - vv.height > 100 && vv.scale === 1
     if (abierto) {
       root.dataset.teclado = 'si'
       root.style.setProperty('--alto-visible', Math.round(vv.height) + 'px')
@@ -56,7 +108,8 @@ export function adaptarTeclado() {
   }
   for (const tipo of ['resize', 'scroll']) vv.addEventListener(tipo, pedir, { passive: true })
   for (const tipo of ['focusin', 'focusout', 'visibilitychange']) document.addEventListener(tipo, pedir)
-  window.addEventListener('pageshow', pedir)
+  for (const tipo of ['pageshow', 'resize', 'orientationchange'])
+    window.addEventListener(tipo, pedir, { passive: true })
 }
 
 // Un toque válido en una pestaña se resuelve al levantar el dedo, aunque

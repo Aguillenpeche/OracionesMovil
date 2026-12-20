@@ -155,3 +155,60 @@ test('Minimizar y volver a abrir desde una nota conserva la lista y no duplica e
   pila = entrar(pila, audio, nota, 0)
   assert.deepEqual(sinReproductor(pila), [{ ...buscar, y: 532 }])
 })
+
+function simularToques() {
+  const doc = new EventTarget()
+  doc.documentElement = { clientWidth: 393 }
+  configurarGestos(doc)
+  const boton = (y) => ({
+    y,
+    isConnected: true,
+    closest() { return this },
+    getBoundingClientRect() { return { left: 325, right: 369, top: this.y, bottom: this.y + 44 } },
+  })
+  const actualizar = boton(249)
+  const favorita = boton(308)
+  const emitir = (tipo, destino, props) => {
+    const e = Object.assign(new Event(tipo, { cancelable: true }), props)
+    doc.closest = () => destino
+    return doc.dispatchEvent(e)
+  }
+  const toque = { identifier: 1, clientX: 350, clientY: 271 }
+  return {
+    doc, actualizar, favorita,
+    pulsar: (b) => emitir('touchstart', b, { touches: [toque] }),
+    soltar: (b) => emitir('touchend', b, { touches: [], changedTouches: [toque] }),
+    clic: (b, detail = 1) => emitir('click', b, { detail }),
+  }
+}
+test('Si la lista se mueve bajo el dedo, Actualizar no marca la estrella', () => {
+  const { actualizar, favorita, pulsar, soltar, clic } = simularToques()
+  pulsar(actualizar)
+  actualizar.y -= 59
+  favorita.y -= 59
+  assert.equal(soltar(actualizar), false)
+  assert.equal(clic(favorita), false)
+  pulsar(favorita)
+  assert.equal(soltar(favorita), true)
+  assert.equal(clic(favorita), true)
+})
+test('Si cambia el botón entre touchend y click, no se activa la acción equivocada', () => {
+  const { actualizar, favorita, pulsar, soltar, clic } = simularToques()
+  pulsar(actualizar)
+  assert.equal(soltar(actualizar), true)
+  assert.equal(clic(favorita), false)
+  pulsar(actualizar)
+  assert.equal(soltar(actualizar), true)
+  assert.equal(clic(actualizar), true)
+})
+test('Girar a mitad del toque cancela solo ese gesto y permite el teclado', () => {
+  const { doc, actualizar, favorita, pulsar, soltar, clic } = simularToques()
+  pulsar(actualizar)
+  doc.documentElement.clientWidth = 852
+  assert.equal(soltar(actualizar), false)
+  assert.equal(clic(favorita, 0), true)
+  doc.documentElement.clientWidth = 393
+  pulsar(actualizar)
+  assert.equal(soltar(actualizar), true)
+  assert.equal(clic(actualizar), true)
+})
