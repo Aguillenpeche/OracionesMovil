@@ -212,3 +212,14 @@ test('Girar a mitad del toque cancela solo ese gesto y permite el teclado', () =
   assert.equal(soltar(actualizar), true)
   assert.equal(clic(actualizar), true)
 })
+
+test('El marco permanece anclado y solo la lista se desplaza al girar', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../src/estilo.css', import.meta.url), 'utf8')
+  const marco = css.match(/^#root\s*\{([^}]*)\}/m)?.[1] || ''
+  assert.match(marco, /position:\s*fixed;/)
+  assert.match(marco, /inset:\s*0;/)
+  assert.match(marco, /overflow:\s*hidden;/)
+  assert.match(css, /^main\s*\{[^}]*overflow-y:\s*auto;/m)
+  assert.match(css, /#root > header,\s*#root > footer\s*\{\s*flex:\s*none;/)
+})

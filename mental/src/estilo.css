@@ -77,10 +77,9 @@ body {
   color: var(--texto);
   background: var(--fondo);
 }
-/* Un único marco en el flujo normal. Al girar, el área táctil y las
-   barras se recalculan con la lista, sin otra capa fija sobre la ventana. */
 #root {
-  position: relative;
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -96,8 +95,6 @@ body {
   flex: none;
 }
 :root[data-teclado] #root {
-  position: fixed;
-  inset-inline: 0;
   top: var(--desfase);
   bottom: auto;
   height: var(--alto-visible);
