@@ -65,8 +65,8 @@
 * {
   box-sizing: border-box;
 }
-/* El documento nunca se desplaza. La cabecera y el pie no comparten
-   el desplazamiento ni el rebote de las listas, tampoco al mostrar el audio. */
+/* En las vistas con desplazamiento interno la cabecera y el pie
+   permanecen fuera de la lista, también al mostrar el audio. */
 html,
 body {
   height: 100%;
@@ -93,6 +93,45 @@ body {
 #root > header,
 #root > footer {
   flex: none;
+}
+/* Portada del iPhone. La lista se desplaza en la página, y cada barra
+   conserva su sitio en el borde correspondiente sin cubrir la otra. */
+html[data-inicio-movil] {
+  /* Al cambiar el margen superior tras un giro, mantener el desplazamiento
+     de la página sin que el navegador lo compense una segunda vez. */
+  overflow-anchor: none;
+}
+html[data-inicio-movil],
+html[data-inicio-movil] body {
+  overflow: visible;
+  overflow-x: clip;
+}
+html[data-inicio-movil] #root {
+  position: static;
+  min-height: 100%;
+  height: auto;
+  overflow: visible;
+}
+html[data-inicio-movil] #root > header {
+  position: sticky;
+  top: 0;
+}
+html[data-inicio-movil] #root > footer {
+  position: sticky;
+  bottom: 0;
+  order: 1;
+}
+html[data-inicio-movil] main {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+html[data-inicio-movil]:has(dialog[open]) {
+  overflow: hidden;
+}
+/* Dejar la estrella a la altura de la meditación que modifica. */
+html[data-inicio-movil] .tarjeta .favorita {
+  align-self: center;
+  margin-top: 0;
 }
 :root[data-teclado] #root {
   top: var(--desfase);

@@ -41,6 +41,10 @@ const titulosPanel = {
 }
 const limpio = { texto: '', canal: '', fecha: '' }
 const comienzo = { vista: 'inicio', y: 0 }
+// En el iPhone la portada se desplaza en el documento. No mantener dos
+// sistemas de coordenadas (un panel fijo y una lista que se mueve dentro).
+const iphone = /iPhone|iPod|Macintosh.*Mobile/.test(navigator.userAgent) &&
+  !/iPad/.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 600
 function App() {
   const c = useCatalogo(),
     p = useAudio(),
@@ -93,8 +97,14 @@ function App() {
   const detalle = player || vista === 'nota' || vista === 'copias'
   const mini = !!p.episodio && !player && p.estado !== 'fin'
   const cerrar = () => panel('')
+  const inicioMovil = iphone && vista === 'inicio'
+  const posicion = () => Math.max(0, inicioMovil ? window.scrollY : contenido.current?.scrollTop || 0)
+  function desplazar(y) {
+    const destino = inicioMovil ? window : contenido.current
+    destino?.scrollTo(0, y)
+  }
   function ir(destino) {
-    pila.current = entrar(pila.current, ruta, destino, contenido.current?.scrollTop || 0)
+    pila.current = entrar(pila.current, ruta, destino, posicion())
     cerrar()
     poner({ y: 0, ...destino, nivel: pila.current.length })
   }
@@ -105,11 +115,11 @@ function App() {
   }
   function guardarPosicion() {
     if (!detalle && !ruta.fecha && !colecciones && contenido.current)
-      posiciones.current[vista] = { y: contenido.current.scrollTop, filtro, limite }
+      posiciones.current[vista] = { y: posicion(), filtro, limite }
   }
   function pestana(v) {
     if (v === vista && !ruta.fecha) {
-      contenido.current?.scrollTo(0, 0)
+      desplazar(0)
       return
     }
     guardarPosicion()
@@ -124,7 +134,7 @@ function App() {
     cerrar()
     if (d === c.fecha) {
       if (ruta.fecha) pestana('inicio')
-      else contenido.current?.scrollTo(0, 0)
+      else desplazar(0)
       return
     }
     guardarPosicion()
@@ -177,7 +187,8 @@ function App() {
   }, [prefs])
   useLayoutEffect(() => {
     document.title = vista === 'inicio' ? 'Oración mental' : titulo + ' · Oración mental'
-    contenido.current?.scrollTo(0, ruta.y || 0)
+    document.documentElement.toggleAttribute('data-inicio-movil', inicioMovil)
+    desplazar(ruta.y || 0)
   }, [ruta, vista, titulo])
   usePaso(contenido, ruta)
   useLayoutEffect(() => {

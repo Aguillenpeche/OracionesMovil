@@ -213,9 +213,16 @@ test('Girar a mitad del toque cancela solo ese gesto y permite el teclado', () =
   assert.equal(clic(actualizar), true)
 })
 
-test('El marco permanece anclado y solo la lista se desplaza al girar', async () => {
+test('Las pantallas interiores conservan su lista y la portada del iPhone ancla cada barra por separado', async () => {
   const { readFileSync } = await import('node:fs')
   const css = readFileSync(new URL('../src/estilo.css', import.meta.url), 'utf8')
+  for (const [selector, posicion] of [['header', 'top'], ['footer', 'bottom']]) {
+    const bloque = css.split('html[data-inicio-movil] #root > ' + selector + ' {')[1]?.split('}')[0]
+    assert.ok(bloque?.includes('position: sticky;') && bloque.includes(posicion + ': 0;'))
+  }
+  assert.ok(css.includes('html[data-inicio-movil] #root {\n  position: static;'))
+  assert.match(css, /html\[data-inicio-movil\]\s*\{[^}]*overflow-anchor:\s*none;/)
+  assert.match(css, /html\[data-inicio-movil\] #root > footer\s*\{[^}]*order:\s*1;/)
   const marco = css.match(/^#root\s*\{([^}]*)\}/m)?.[1] || ''
   assert.match(marco, /position:\s*fixed;/)
   assert.match(marco, /inset:\s*0;/)
