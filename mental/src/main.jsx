@@ -1,5 +1,5 @@
 import './borde-ios.js'
-import { presentar, prepararPantallas } from './arranque'
+import { prepararPantallas } from './arranque'
 import { configurarGestos, adaptarTeclado, prepararMenu } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
 import { vigilar } from './actualizaciones'
@@ -42,7 +42,6 @@ const titulosPanel = {
 const limpio = { texto: '', canal: '', fecha: '' }
 const comienzo = { vista: 'inicio', y: 0 }
 function App() {
-  useLayoutEffect(presentar, [])
   const c = useCatalogo(),
     p = useAudio(),
     r = useReloj()

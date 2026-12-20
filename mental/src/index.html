@@ -14,40 +14,123 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./verde-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./verde-192.png">
     <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
-    <!-- PANTALLAS_IOS -->
-    <style>
-      html,body { margin:0; background:#fff }
-      #inicio[hidden] { display:none }
-      #inicio {
-        position:fixed; inset:0; z-index:50; display:grid; place-items:center;
-        background:#fff; color-scheme:light; touch-action:manipulation;
-        user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
-      }
-      #inicio>svg { display:block; width:min(70vmin,392px); height:auto }
-      #inicio>a {
-        position:absolute; top:79%; padding:14px; color:#152f47;
-        font:600 16px system-ui,sans-serif; visibility:hidden;
-        animation:ofrecer-reintento 0s 10s forwards
-      }
-      #inicio.listo { opacity:0; transition:opacity 220ms ease-out; pointer-events:none }
-      #inicio.listo>a { display:none }
-      @keyframes ofrecer-reintento { to { visibility:visible } }
-      @media (prefers-reduced-motion:reduce) { #inicio.listo { transition:none } }
-    </style>
+    <style>html,body { margin:0 }</style>
   </head>
   <body>
-    <div id="inicio" role="status" aria-label="Oración mental">
-      <!-- MARCA_INICIAL -->
-      <a href="./">Volver a intentar</a>
-    </div>
-    <script>
-      // En la app instalada, iOS ya ha mostrado su propia imagen de arranque con la vela y el nombre.
-      // Repetirla aquí la hacía saltar unos píxeles, así que se pasa directamente a la app, como en las demás.
-      if (navigator.standalone || matchMedia('(display-mode: standalone)').matches)
-        document.getElementById('inicio').hidden = true
-    </script>
-    <script>performance.mark('oracion-inicio')</script>
-    <div id="color-estado" aria-hidden="true"></div>
+    <style>
+/* Apertura común. El símbolo se desvanece en su sitio antes de aparecer en la cabecera. */
+#apertura[hidden], #apertura [hidden] { display:none !important }
+#apertura {
+  --sello-color:#2f6457; --sello-oro:#c99a3e;
+  position:fixed; inset:0; z-index:100000; display:block; margin:0; padding:0;
+  background:#fff; color:#142941; touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none; text-align:center;
+}
+#apertura[data-aspecto=claro] { background:#fcf7ed; color:#28241e }
+#apertura[data-aspecto=noche] {
+  --sello-color:#93d2c0; --sello-oro:#e6bd6a;
+  background:#111e2a; color:#f3f5fc; color-scheme:dark;
+}
+#apertura .identidad-inicial {
+  height:clamp(85%,var(--alto-inicial,100%),115%); display:grid;
+  place-content:center; justify-items:center; gap:18px;
+}
+#apertura svg {
+  display:block; color:var(--sello-color); width:min(18vmin,90px);
+  height:min(30vmin,150px); max-width:none;
+}
+#apertura .nombre-inicial {
+  font:800 min(8.6vmin,44px)/1.12 var(--fu,Manrope,system-ui,sans-serif);
+  letter-spacing:-.045em; white-space:nowrap; text-transform:none;
+}
+#apertura b { color:var(--sello-color); font:inherit; letter-spacing:inherit }
+#apertura small { display:block; color:var(--sello-color); margin-top:8px; font:650 min(4.8vmin,22px)/1.2 var(--fu,Manrope,system-ui,sans-serif); letter-spacing:-.02em }
+
+#apertura a { color:inherit; font:650 16px/1.3 system-ui,sans-serif; padding:12px; touch-action:manipulation }
+html[data-abriendo] :is(header .marca) { opacity:0 !important; pointer-events:none; animation:none !important }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes apagar-identidad { to { opacity:0 } }
+  #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
+  #apertura.salida { opacity:0; transition:opacity 235ms ease-in-out 50ms; pointer-events:none }
+  html[data-mostrando] :is(header .marca) { transition:opacity 190ms ease-out }
+}
+</style>
+<div id="apertura" hidden role="status" aria-label="Abriendo">
+  <div class="identidad-inicial">
+    <svg viewBox="14 2 36 60" aria-hidden="true" focusable="false"><path d="M32 3.5c-4.6 5.9-5.9 10.5-3.3 14.4 1.4 2 5.2 2 6.6 0 2.6-3.9 1.3-8.5-3.3-14.4Z" fill="var(--sello-oro)" /><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M32 19.5v4" stroke-width="3" /><rect x="22.8" y="25" width="18.4" height="29" rx="4" stroke-width="5.4" /><path d="M16.4 59.3h31.2" stroke-width="5.4" /></g></svg>
+    <div class="nombre-inicial">Oración <b>mental</b></div>
+    <a hidden href="" class="reintento-inicial">Volver a intentar</a>
+  </div>
+</div>
+<script>
+(() => {
+  const html = document.documentElement;
+  const inicio = document.getElementById('apertura');
+  if (!inicio) return;
+  let tema;
+  try { tema = ['blanco', 'noche', 'auto', 'claro'][JSON.parse(localStorage.getItem('oracion-mental:v1:aspecto') || '{}').tema]; } catch {}
+  const sistema = matchMedia('(prefers-color-scheme: dark)');
+  const elegido = String(tema || 'auto').toLowerCase();
+  function pintar() {
+    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
+      ? elegido : sistema.matches ? 'noche' : 'blanco';
+    inicio.dataset.aspecto = fondo;
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = fondo === 'noche' ? '#111e2a' : fondo === 'claro' ? '#fcf7ed' : '#ffffff';
+  }
+  pintar();
+  sistema.addEventListener('change', pintar);
+  html.dataset.abriendo = '';
+  inicio.hidden = false;
+  let reloj, comienzo, preparada = false;
+  const reintento = inicio.querySelector('a');
+  const aviso = setTimeout(() => { reintento.hidden = false; }, 10000);
+  const cambios = new MutationObserver(comprobar);
+  cambios.observe(document.body, { childList: true, subtree: true });
+  function terminar() {
+    clearTimeout(reloj);
+    clearTimeout(aviso);
+    cambios.disconnect();
+    sistema.removeEventListener('change', pintar);
+    document.removeEventListener('visibilitychange', terminar);
+    window.removeEventListener('keydown', terminar, true);
+    inicio.remove();
+    html.dataset.mostrando = '';
+    delete html.dataset.abriendo;
+    setTimeout(() => { delete html.dataset.mostrando; }, 250);
+  }
+  function revelar() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return terminar();
+    inicio.addEventListener('transitionend', (e) => {
+      if (e.target === inicio && e.propertyName === 'opacity') terminar();
+    });
+    inicio.classList.add('salida');
+    reloj = setTimeout(terminar, 390);
+  }
+  // Esperar al primer contenido de la interfaz, nunca a los datos del usuario.
+  function comprobar() {
+    if (preparada || !document.querySelector('#root header')) return;
+    if (comienzo === undefined && !document.hidden) return;
+    preparada = true;
+    cambios.disconnect();
+    clearTimeout(aviso);
+    reintento.hidden = true;
+    if (document.hidden) return terminar();
+    inicio.addEventListener('click', terminar);
+    window.addEventListener('keydown', terminar, true);
+    document.addEventListener('visibilitychange', terminar);
+    reloj = setTimeout(revelar, Math.max(0, 800 - (performance.now() - comienzo)));
+  }
+  requestAnimationFrame(() => {
+    if (!inicio.isConnected) return;
+    comienzo = performance.now();
+    inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');
+    comprobar();
+  });
+  comprobar();
+})();
+</script>
+        <div id="color-estado" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="./main.jsx"></script>
   </body>

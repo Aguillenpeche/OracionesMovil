@@ -57,7 +57,7 @@ writeFileSync(
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Oraciones">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- arranque-ios -->
+
     <style>
       /* Color estable en la app instalada, sin ocupar espacio en la cabecera. */
       .color-estado-dialogo { display: none; }
@@ -80,8 +80,9 @@ writeFileSync(
     </style>
 </head>
 <body class="home">
-<div id="color-estado" aria-hidden="true"></div>
-<div id="app"><!-- inicio --></div>
+<!-- inicio -->
+    <div id="color-estado" aria-hidden="true"></div>
+<div id="app"></div>
 <!-- estilos-lector -->
 ${one('#icons').outerHTML}
 <script type="module" src="./main.tsx"></script>
