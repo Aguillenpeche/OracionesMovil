@@ -12,11 +12,21 @@ export function Favorito({ e, a }) {
   )
 }
 
-export function Fila({ icono, titulo, detalle, abrir, final = 'ir', numero }) {
+export function Cantidad({ numero, conTexto = false }) {
+  const texto = numero === 1 ? 'meditación' : 'meditaciones'
+  return (
+    <span className="cantidad" data-cifras={String(numero).length}>
+      {numero}{!conTexto && <span className="solo-lector"> {texto}</span>}
+    </span>
+  )
+}
+
+export function Fila({ icono, titulo, detalle, abrir, final = 'ir', cantidad }) {
   return (
     <button className="fila" onClick={abrir}>
-      {icono ? <I n={icono}/> : <span className="orden">{numero}</span>}
+      {icono && <I n={icono}/>}
       <span className="datos"><strong>{titulo}</strong>{detalle && <small>{detalle}</small>}</span>
+      {cantidad != null && <Cantidad numero={cantidad}/>}
       <I n={final} size={18}/>
     </button>
   )
@@ -61,8 +71,8 @@ export function Colecciones({ a }) {
       <div className="titulo-lista"><h2>Diarias</h2><button className="enlace" onClick={() => a.panel('calendario')}><I n="calendario" size={18}/>Calendario</button></div>
       {canales.map(c => <Fila icono="ondas" key={c.id} titulo={c.nombre} abrir={() => a.buscar(c.id)} />)}
       <div className="titulo-lista"><h2>Especiales</h2></div>
-      {especiales.map((s, i) => <Fila key={s.id} titulo={s.nombre} numero={String(i+1).padStart(2,'0')}
-        detalle={s.episodios.length + ' meditaciones'} abrir={() => a.verSerie(s.id)} />)}
+      {especiales.map(s => <Fila key={s.id} titulo={s.nombre} cantidad={s.episodios.length}
+        abrir={() => a.verSerie(s.id)} />)}
     </>
   )
 }

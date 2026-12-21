@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { buscar, canales, fechaLarga, hoy, reloj, tituloFuente } from './canales'
-import { Tarjeta } from './Colecciones'
+import { Cantidad, Tarjeta } from './Colecciones'
 import { I, Boton } from './iconos'
 
 function Vacio({ titulo, children, icono }) {
@@ -76,7 +76,7 @@ export function Catalogo({ a, favoritas = false }) {
       )}
       <div className="titular resumen">
         <h2>
-          {resultados.length} {resultados.length === 1 ? 'meditación' : 'meditaciones'}
+          <Cantidad numero={resultados.length} conTexto/> {resultados.length === 1 ? 'meditación' : 'meditaciones'}
         </h2>
         {acotado && (
           <button className="enlace" onClick={() => cambio({ texto: '', canal: '', fecha: '' })}>

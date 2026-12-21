@@ -1,4 +1,4 @@
-import { crearRetroceso, entrar, sinReproductor } from '../src/navegacion.js'
+import { crearRetroceso, entrar, sinReproductor, indicadorLista } from '../src/navegacion.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { configurarGestos } from '../src/movil.js'
@@ -229,4 +229,21 @@ test('Las pantallas interiores conservan su lista y la portada del iPhone ancla 
   assert.match(marco, /overflow:\s*hidden;/)
   assert.match(css, /^main\s*\{[^}]*overflow-y:\s*auto;/m)
   assert.match(css, /#root > header,\s*#root > footer\s*\{\s*flex:\s*none;/)
+})
+
+test('Las listas cortas no muestran indicador', () => {
+  assert.equal(indicadorLista(0, 0, 0), null)
+  assert.equal(indicadorLista(500, 500, 0), null)
+  assert.equal(indicadorLista(500, 740, 100), null)
+})
+test('El indicador respeta la cabecera y el pie, incluso durante el rebote', () => {
+  for (const total of [900, 1200, 25000]) {
+    const primero = indicadorLista(600, total, -10)
+    const mitad = indicadorLista(600, total, (total - 600) / 2)
+    const ultimo = indicadorLista(600, total, total)
+    assert.equal(primero.inicio, 8)
+    assert.equal(ultimo.inicio + ultimo.alto, 592)
+    assert.ok(primero.alto >= 32)
+    assert.ok(Math.abs(mitad.inicio + mitad.alto / 2 - 300) <= .5)
+  }
 })

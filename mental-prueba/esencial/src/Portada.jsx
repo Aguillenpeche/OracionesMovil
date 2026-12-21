@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { canales, dia, fechaLarga, reloj, tituloFuente } from './canales'
 import { especiales, pistas } from './especiales'
-import { Favorito } from './Colecciones'
+import { Cantidad, Favorito } from './Colecciones'
 import { diaEnPortada, pendientes } from './escucha'
 import { I, Boton } from './iconos'
 
@@ -109,7 +109,7 @@ export function Inicio({ a }) {
           {anteriores.map(([f,numero]) =>
             <button className="dia-previo" key={f} onClick={() => a.verDia(f)}>
               <time dateTime={f}>{fechaLarga(f,true,f.slice(0,4) !== c.fecha.slice(0,4))}</time>
-              <span aria-label={numero + (numero === 1 ? ' meditación' : ' meditaciones')}>{numero}<I n="play" size={14}/></span>
+              <Cantidad numero={numero}/>
               <I n="ir" size={17}/>
             </button>
           )}

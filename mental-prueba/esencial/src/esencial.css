@@ -71,7 +71,36 @@ header { background:var(--union),var(--luz),linear-gradient(var(--fondo),var(--f
 .herramientas { gap:5px }
 .aa { font-size:18px; letter-spacing:-.045em; font-weight:700 }
 .sesion { min-height:42px;border-radius:22px; background:var(--tono) }
-main { padding-block: 22px 22px;scrollbar-width:thin }
+main { padding-block:22px }
+/* En el iPhone se desplaza el documento en Hoy y el panel en las demás
+   vistas. Conservar el desplazamiento nativo y los controles de audio. */
+@media not (forced-colors: active) {
+  html, body, main, dialog, textarea { scrollbar-width:none }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  main::-webkit-scrollbar,
+  dialog::-webkit-scrollbar,
+  textarea::-webkit-scrollbar { display:none; width:0; height:0 }
+}
+.indicador-lista {
+  position:absolute;
+  top:0;
+  right:max(5px, env(safe-area-inset-right,0px), calc((100% - var(--ancho)) / 2 + 5px));
+  z-index:2;
+  width:3px;
+  border-radius:3px;
+  pointer-events:none;
+  background:var(--verde);
+  opacity:0;
+}
+.indicador-lista[data-visible] {opacity:.62}
+@media (prefers-reduced-motion:no-preference) {
+  .indicador-lista {transition:opacity 240ms ease-out}
+  .indicador-lista[data-visible] {transition-duration:70ms}
+}
+@media (forced-colors:active) {
+  .indicador-lista {display:none}
+}
 main:is([data-vista=inicio],[data-vista=dia]) { padding-top:clamp(10px,2.2dvh,22px) }
 main[data-vista=player] { padding-top:clamp(20px,5.7dvh,52px) }
 main.detalle { padding-top:22px }
@@ -145,8 +174,9 @@ main.detalle { padding-top:22px }
 }
 .fila { --sangria:36px }
 .fila>svg:last-child {color:var(--suave);margin-left:auto}
-.fila>svg:first-child,.orden { color:var(--verde) }
-.orden { width:22px;font-size:.95rem;font-weight:720;letter-spacing:-.035em }
+.fila>svg:first-child { color:var(--verde) }
+.fila:has(>.cantidad) { --sangria:0px;gap:12px;min-height:64px }
+.fila>.cantidad+svg {margin-left:0}
 .pista .icono { margin-right:-8px }
 .pista .escuchar {
   flex:1; text-align:left; min-width:0; gap:15px; padding:13px 0;
@@ -322,7 +352,27 @@ dialog::backdrop {background:#0b141a49}
   font-weight:650;font-size:1rem;
 }
 .dia-previo+.dia-previo {border-top:1px solid var(--linea)}
-.dia-previo span {margin-left:auto;color:var(--verde);display:flex;gap:3px;align-items:center;font-size:.92rem}
+.cantidad {
+  --diametro:2.15em;
+  display:inline-grid;
+  place-items:center;
+  width:var(--diametro);
+  height:var(--diametro);
+  border-radius:50%;
+  flex:none;
+  color:var(--verde);
+  background:var(--calido);
+  font-size:.9rem;
+  font-weight:740;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.025em;
+  line-height:1;
+}
+.cantidad[data-cifras="3"] { --diametro:2.55em }
+.cantidad[data-cifras="4"] { --diametro:3.1em }
+.dia-previo>.cantidad,.fila>.cantidad { margin-left:auto }
+.resumen h2 { display:flex;align-items:center;gap:9px }
+.solo-lector {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dia-previo>svg {color:var(--suave)}
 .pie-dia {margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .pie-dia button:last-child {margin-left:auto}

@@ -13,6 +13,7 @@ import { Colecciones, Serie } from './Colecciones'
 import { Boton, I } from './iconos'
 import { Catalogo, MisNotas, Editor, Mini } from './vistas'
 import { Inicio } from './Portada'
+import { IndicadorLista } from './IndicadorLista'
 import { Reproductor, Ajustes, EnCurso, MasOpciones } from './Esencial'
 import { Panel, Apariencia, Calendario, Temporizador, useReloj } from './paneles'
 import { Copias, useHistorial } from './Copias'
@@ -389,6 +390,9 @@ function App() {
           </button>
         )}
       </main>
+      {['buscar', 'estrella', 'serie', 'especiales', 'notas', 'curso', 'copias'].includes(vista) && (
+        <IndicadorLista key={vista + ':' + (ruta.id || '')} contenido={contenido} />
+      )}
       {(!detalle || mini) && (
         <footer className={detalle ? "breve" : undefined}>
           {mini && <Mini a={a} />}
