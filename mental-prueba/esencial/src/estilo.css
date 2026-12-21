@@ -128,11 +128,6 @@ html[data-inicio-movil] main {
 html[data-inicio-movil]:has(dialog[open]) {
   overflow: hidden;
 }
-/* Dejar la estrella a la altura de la meditación que modifica. */
-html[data-inicio-movil] .tarjeta .favorita {
-  align-self: center;
-  margin-top: 0;
-}
 :root[data-teclado] #root {
   top: var(--desfase);
   bottom: auto;
@@ -177,19 +172,23 @@ body:has(dialog[open]) main {
 #color-estado {
   display: none;
 }
-@supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
-  @media (display-mode: standalone) {
+@media (display-mode: standalone), (pointer:coarse) {
+  @supports (position: fixed) {
     #color-estado,
     .color-estado-dialogo {
       display: block;
       position: fixed;
       inset: 0 0 auto;
-      height: 12px;
+      height: calc(var(--seguro) + 12px + var(--repintar, 0px));
       z-index: 22;
       pointer-events: none;
-      background-color: var(--fondo);
-      -webkit-background-clip: text;
-      background-clip: text;
+      background-color: var(--cielo);
+    }
+    /* Con un diálogo en la capa superior, conservar la referencia de color
+       sin pintar una raya dentro del panel durante su animación. */
+    .color-estado-dialogo {
+      -webkit-background-clip:text;
+      background-clip:text;
     }
   }
 }
@@ -289,7 +288,7 @@ footer {
 header {
   position: relative;
   border-bottom: 1px solid var(--linea);
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--seguro);
 }
 .barra,
 .sesion,

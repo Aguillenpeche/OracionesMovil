@@ -1,5 +1,5 @@
 // La hoja del sistema puede volver a la misma página sin recargarla.
-// Renovar únicamente la capa vacía, sin mover el documento ni el foco.
+// Renovar únicamente el fondo del borde, sin mover el documento ni el foco.
 function protegerBorde() {
   const borde = document.getElementById('color-estado')
   if (!borde || getComputedStyle(borde).position !== 'fixed') return
@@ -11,9 +11,9 @@ function protegerBorde() {
     requestAnimationFrame(() => {
       // Un diálogo modal está por encima de cualquier z-index del documento.
       const capas = [borde, ...document.querySelectorAll('dialog[open] > .color-estado-dialogo')]
-      for (const capa of capas) capa.style.height = '13px'
+      for (const capa of capas) capa.style.setProperty('--repintar', '1px')
       requestAnimationFrame(() => {
-        for (const capa of capas) capa.style.removeProperty('height')
+        for (const capa of capas) capa.style.removeProperty('--repintar')
         pendiente = false
       })
     })

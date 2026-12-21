@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { seleccion, pendientes, siguienteEn } from '../src/escucha.js'
+import { diaEnPortada, pendientes, siguienteEn } from '../src/escucha.js'
 import { episodios, canales } from '../src/canales.js'
 
 const fichero = ruta => readFileSync(new URL('../' + ruta, import.meta.url), 'utf8')
@@ -12,23 +12,39 @@ const otra = { id: 'otra', canal: 'especial', duracion: 1200, serie: 'navidad' }
 const lista = [a,b,c]
 const biblioteca = [...lista, otra]
 
-test('Inicio en una instalación nueva muestra sugerencias de ambos canales sin inventar historial', () => {
-  const portada = seleccion(lista, biblioteca, { progreso: {} })
-  assert.equal(portada.e, a)
-  assert.deepEqual(portada.incompletos, [])
-  assert.deepEqual(portada.sugeridos, [c,b])
+test('La portada muestra las dos meditaciones de la fecha elegida sin sustituirlas por otros días', () => {
+  const fecha='2026-12-22'
+  const diarias = [{...a,fecha},{...c,fecha}]
+  const catalogo = [...diarias,{...b,fecha:'2026-12-21'}, otra]
+  assert.deepEqual(diaEnPortada(catalogo,fecha), {diarias, anteriores:[['2026-12-21',1]]})
+  assert.deepEqual(diaEnPortada(catalogo,'2026-12-23').diarias,[])
+  assert.deepEqual(diaEnPortada(catalogo,'2026-12-21').anteriores,[])
+})
+test('Los cinco días anteriores se agrupan por fecha incluso si hay varios episodios', () => {
+  const catalogo=Array.from({length:7},(_,i)=>({...a,fecha:'2026-12-'+(21-i)}))
+  catalogo.splice(5,0,{...b,fecha:'2026-12-17'})
+  const {anteriores}=diaEnPortada(catalogo,'2026-12-22')
+  assert.equal(anteriores.length,5)
+  assert.deepEqual(anteriores[4],['2026-12-17',2])
 })
 test('Las escuchas se ordenan desde la más reciente y excluyen la pista activa, las completas y las ausentes', () => {
   const p = { episodio: c, progreso: { a: 12, otra: 47, c: 18, b: 631, ausente: 28 } }
   assert.deepEqual(pendientes(biblioteca,p), [otra,a])
-  assert.deepEqual(seleccion(lista,biblioteca,p).incompletos, [otra,a])
   assert.deepEqual(pendientes(biblioteca,{ progreso: { b:2, a:0 } }), [])
 })
-test('Se puede volver a un audio especial sin duplicarlo en la portada', () => {
-  const portada = seleccion(lista,biblioteca,{ episodio: otra, progreso: { otra: 55, b: 5 } })
-  assert.equal(portada.e, otra)
-  assert.deepEqual(portada.incompletos,[b])
-  assert.deepEqual(seleccion(lista,biblioteca,{ progreso: { a: 303 } }).incompletos,[])
+test('Una meditación especial abierta queda en la barra y el resto se puede reanudar', () => {
+  assert.deepEqual(pendientes(biblioteca,{ episodio: otra, progreso: { otra: 55, b: 5 } }),[b])
+  assert.deepEqual(pendientes(biblioteca,{ progreso: { a: 303 } }),[a])
+  assert.doesNotMatch(fichero('src/Portada.jsx'), /<Sonido|<Reproductor|<Onda/)
+})
+test('El borde, el degradado y el color del navegador comparten el mismo tono inicial', () => {
+  const index = fichero('src/index.html')
+  const m = JSON.parse(fichero('public/manifest.webmanifest'))
+  assert.ok(index.includes('name="theme-color" content="'+m.theme_color+'"'))
+  assert.ok(index.includes('--cielo:'+m.theme_color))
+  assert.doesNotMatch(index,/black-translucent/)
+  assert.match(fichero('src/esencial.css'),/--union: linear-gradient\(to bottom, var\(--cielo\)/)
+  assert.match(fichero('src/estilo.css'),/background-color: var\(--cielo\)/)
 })
 test('Los botones de pista respetan los límites de la lista', () => {
   assert.deepEqual(siguienteEn(lista,b), { anterior: a, siguiente: c })

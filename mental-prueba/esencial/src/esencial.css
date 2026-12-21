@@ -1,6 +1,9 @@
 /* Esencial. El color queda detrás de la cabecera sin filtros sobre el texto. */
 :root {
   --ancho: 666px;
+  --seguro: env(safe-area-inset-top, 0px);
+  --union: linear-gradient(to bottom, var(--cielo) calc(var(--seguro) + 14px),
+    transparent calc(var(--seguro) + 105px));
   --lado: max(clamp(18px, 6vw, 32px), env(safe-area-inset-left), env(safe-area-inset-right));
   --texto: #121417;
   --suave: #5c636e;
@@ -13,8 +16,8 @@
   --onda: #97bfb6;
   --manta: #ffffff;
   --sombra: 0 4px 19px #101b3010;
-  --luz: radial-gradient(ellipse min(85vw,540px) 337px at 88% 110px,#8bf2cfaa 0%,#8bf2cf69 38%,#8bf2cf00 95%),
-    radial-gradient(ellipse min(78vw,520px) 315px at 29% 42px,#bcf4f785,#bcf4f700 94%);
+  --luz: radial-gradient(ellipse min(85vw,540px) 337px at 88% calc(var(--seguro) + 110px),#8bf2cfaa 0%,#8bf2cf69 38%,#8bf2cf00 95%),
+    radial-gradient(ellipse min(78vw,520px) 315px at 29% calc(var(--seguro) + 42px),#bcf4f785,#bcf4f700 94%);
   --margen: max(12px,calc(var(--lado) - 10px));
   --curva: cubic-bezier(.22,.75,.22,1);
 }
@@ -32,8 +35,8 @@
   --sobre:#0e1616;
   --manta:#1b1d21;
   --sombra:0 6px 21px #0002;
-  --luz:radial-gradient(ellipse min(89vw,530px) 356px at 88% 112px,#358e784f,transparent 90%),
-        radial-gradient(ellipse min(82vw,530px) 315px at 32% 50px,#12555138,transparent);
+  --luz:radial-gradient(ellipse min(89vw,530px) 356px at 88% calc(var(--seguro) + 112px),#358e784f,transparent 90%),
+        radial-gradient(ellipse min(82vw,530px) 315px at 32% calc(var(--seguro) + 50px),#12555138,transparent);
 }
 :root[data-modo=claro] {
   --texto:#27251f;
@@ -41,20 +44,24 @@
   --manta:#fffdf6;
   --tono:#f2ecdf;
   --linea:#e5ddcd;
-  --luz:radial-gradient(ellipse min(85vw,500px) 335px at 91% 110px,#a0ecc668,transparent);
+  --luz:radial-gradient(ellipse min(85vw,500px) 335px at 91% calc(var(--seguro) + 110px),#a0ecc668,transparent);
 }
+/* El reloj, la cabecera y el fondo comparten el primer color. El degradado
+   comienza después de la zona reservada por el dispositivo. */
+html,body { background-color:var(--cielo) }
+#root { background-color:var(--fondo) }
 #root::before {
   content:"";
   position:fixed;
   z-index:-1;
   inset:0 0 auto;
-  height:470px;
-  background:var(--luz);
+  height:calc(490px + var(--seguro));
+  background:var(--union),var(--luz);
   pointer-events:none;
 }
 body { letter-spacing:-.018em }
 button,input,textarea { letter-spacing:inherit }
-header { background:var(--luz),var(--fondo);border:0 }
+header { background:var(--union),var(--luz),linear-gradient(var(--fondo),var(--fondo)) var(--cielo);border:0 }
 .barra,.barra.con-audio { height:64px; grid-template-columns:48px minmax(0,1fr) 48px; padding-inline:calc(var(--lado) - 10px) }
 .barra h1 { font-size:clamp(16px,1.08rem,20px);letter-spacing:-.028em;font-weight:720 }
 .portico { padding-left:calc(var(--lado) + 1px) }
@@ -65,7 +72,7 @@ header { background:var(--luz),var(--fondo);border:0 }
 .aa { font-size:18px; letter-spacing:-.045em; font-weight:700 }
 .sesion { min-height:42px;border-radius:22px; background:var(--tono) }
 main { padding-block: 22px 22px;scrollbar-width:thin }
-main[data-vista=inicio] { padding-top:clamp(14px,3.2dvh,28px) }
+main:is([data-vista=inicio],[data-vista=dia]) { padding-top:clamp(10px,2.2dvh,22px) }
 main[data-vista=player] { padding-top:clamp(20px,5.7dvh,52px) }
 main.detalle { padding-top:22px }
 :is(h2,h3,strong) { font-weight:740 }
@@ -79,10 +86,6 @@ main.detalle { padding-top:22px }
   text-wrap:balance;
   margin:12px 0 0 -2px;
   overflow-wrap:anywhere;
-}
-.titulo-audio h1 button {
-  text-align:left;justify-content:start;display:block;font:inherit;letter-spacing:inherit;
-  text-wrap:balance;overflow-wrap:anywhere;line-height:inherit;width:100%
 }
 .titulo-audio .favorita { color:var(--texto);margin-bottom:0 }
 .favorita[aria-pressed=true],.titulo-audio .favorita[aria-pressed=true] { color:var(--verde) }
@@ -157,7 +160,6 @@ main.detalle { padding-top:22px }
 .datos strong { color:var(--texto);font-weight:700;letter-spacing:-.028em; font-size:1.08rem;line-height:1.26 }
 .datos small { font-size:.89rem; color:var(--suave); line-height:1.4; font-weight:550; letter-spacing:-.014em }
 .datos small svg { margin-left:6px;vertical-align:-2px }
-.estado-catalogo { display:flex; justify-content:space-between; border-top:1px solid var(--linea); margin:12px 0 8px;padding-top:10px; }
 .intro-serie { padding-block:4px 25px }
 .intro-serie .primario { padding-inline:26px; width:auto;margin-top:22px }
 .accesos { gap:10px; margin:15px 0 0 }
@@ -245,4 +247,95 @@ dialog::backdrop {background:#0b141a49}
   main[data-vista] {padding-block:12px 35px}
   .titulo-audio :is(h1,h2) {font-size:1.65rem; margin-top:6px}
   .fuente { font-size:.925rem }
+}
+/* El día abre la portada. Las tarjetas conservan el orden del catálogo. */
+.hoy { padding-top:4px; margin-bottom:clamp(18px,2.7dvh,28px) }
+.hoy h1 {
+  margin:4px 0 15px -2px;
+  font-size:clamp(1.82rem,calc(5.35vw + 1.05rem),2.85rem);
+  line-height:1.13;
+  font-weight:770;
+  letter-spacing:-.055em;
+  text-wrap:balance
+}
+.fecha-dia {
+  background:var(--manta);
+  border:1px solid color-mix(in srgb,var(--verde) 16%,transparent);
+  color:var(--verde); border-radius:24px;
+  padding-inline:16px; height:44px;
+  font-size:.91rem; font-weight:710; gap:9px
+}
+.diarias .titulo-lista {margin-bottom:8px}
+.diarias .titulo-lista .icono {color:var(--verde)}
+.meditacion {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:0 6px 0 15px;
+  border-radius:22px;
+  background:var(--manta);
+  box-shadow:0 3px 14px #162c3007;
+  border:1px solid var(--linea)
+}
+.meditacion+.meditacion {margin-top:11px}
+.meditacion .favorita {color:var(--suave)}
+.meditacion .favorita[aria-pressed=true] {color:var(--verde)}
+.meditacion .favorita svg {width:22px}
+.abrir-audio {
+  flex:1;
+  min-height:105px;
+  padding:15px 0;
+  text-align:left;
+  justify-content:flex-start;
+  gap:15px
+}
+.abrir-audio .datos {gap:5px}
+.abrir-audio .datos strong {font-size:1.12rem;letter-spacing:-.032em;line-height:1.22}
+.abrir-audio .canal-dia {color:var(--verde);font-size:.84rem;font-weight:690}
+.abrir-audio .datos small {font-size:.84rem;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.abrir-audio .datos small svg {margin:0}
+.reproducir-dia {
+  position:relative;display:grid;place-items:center;
+  flex:none;width:43px;height:43px;border-radius:50%;
+  color:var(--verde); background:var(--calido);
+}
+.reproducir-dia svg+svg {position:absolute;inset:-4.5px;color:var(--verde)}
+.elegida .reproducir-dia {color:var(--sobre);background:var(--verde)}
+.sin-audio {color:var(--suave);font-size:.88rem;margin:14px 0;line-height:1.5}
+.sin-audio button {color:var(--verde);font-weight:680;min-height:40px;margin:-10px 0}
+.especiales-dia {
+  display:flex;justify-content:flex-start;
+  width:100%; min-height:94px;
+  gap:15px; padding:16px 16px 16px 24px;
+  margin:18px 0 0;
+  border-radius:22px; background:var(--calido);
+  color:var(--verde); text-align:left;
+}
+.especiales-dia .datos {gap:4px}
+.especiales-dia .datos strong {font-size:1.1rem;letter-spacing:-.035em}
+.especiales-dia .datos small {font-size:.88rem;color:var(--verde)}
+.especiales-dia>svg:last-child {margin-left:auto}
+.dias-previos {margin-top:23px}
+.dia-previo {
+  width:100%; min-height:61px; justify-content:space-between;
+  text-align:left;gap:12px;padding:8px 0;letter-spacing:-.023em;
+  font-weight:650;font-size:1rem;
+}
+.dia-previo+.dia-previo {border-top:1px solid var(--linea)}
+.dia-previo span {margin-left:auto;color:var(--verde);display:flex;gap:3px;align-items:center;font-size:.92rem}
+.dia-previo>svg {color:var(--suave)}
+.pie-dia {margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.pie-dia button:last-child {margin-left:auto}
+dialog.aa .a-copias:has(+ .a-copias) {margin-bottom:9px}
+@media (max-width:365px) {
+  .meditacion {padding-left:11px;padding-right:2px;gap:0}
+  .abrir-audio {gap:11px}
+  .especiales-dia {padding:16px 11px 16px 20px;gap:11px}
+  .especiales-dia .datos strong {font-size:1.02rem}
+  .hoy h1 {font-size:1.9rem}
+}
+@media (max-height:500px) {
+  .hoy {display:grid;grid-template-columns:1fr auto;column-gap:12px;margin-bottom:10px}
+  .hoy h1 {font-size:1.58rem;margin-bottom:0}
+  .fecha-dia {grid-column:2;grid-row:1 / span 2;align-self:center}
 }

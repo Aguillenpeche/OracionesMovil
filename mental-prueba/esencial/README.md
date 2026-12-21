@@ -1,14 +1,14 @@
 # Oración mental · Esencial
 
-Esta prueba de diseño se sirve desde [mental-prueba/esencial/](https://aguillenpeche.github.io/OracionesMovil/mental-prueba/esencial/). Parte de Oración mental 0.3.13. La instalación independiente se llama «Oración prueba».
+Esta prueba de diseño se sirve desde [mental-prueba/esencial/](https://aguillenpeche.github.io/OracionesMovil/mental-prueba/esencial/). Parte de Oración mental 0.3.13. La segunda revisión de Esencial recupera la portada por fecha y la barra de navegación de la versión habitual. La instalación independiente se llama «Oración prueba».
 
 ## Uso
 
-- En **Inicio** se puede escuchar el audio del día o reanudar la pista abierta. El título y el botón de lista abren el reproductor completo. La flecha lo minimiza y el aspa lo cierra.
+- En **Hoy** aparecen la fecha y el calendario, las meditaciones del día, el acceso a las cinco colecciones especiales y los días anteriores. Al elegir una pista se abre el reproductor. La flecha lo minimiza y el aspa lo cierra.
 - La onda permite desplazarse por el audio. Su trazado es gráfico. El tramo coloreado y el tiempo corresponden a la posición del reproductor. No se descargan los MP3 completos para calcular amplitudes.
-- La sección **Seguir escuchando** muestra otras meditaciones a medias. Si todavía no hay ninguna, **Para escuchar** ofrece audios de los dos canales.
-- En **Colecciones** están 10 minutos con Jesús, D. José Brage y cinco series especiales. Los audios requieren conexión. Las fuentes y sus enlaces originales se conservan.
-- **Aa** permite ajustar letra y aspecto. **Ajustes** reúne el temporizador, la velocidad, las notas, el calendario y las copias.
+- Al reabrir la aplicación, la barra pequeña permite reanudar el audio. **Seguir escuchando** muestra las otras meditaciones a medias.
+- En **Buscar** están 10 minutos con Jesús, D. José Brage y cinco series especiales. Los audios requieren conexión. Las fuentes y sus enlaces originales se conservan.
+- **Aa** permite ajustar letra y aspecto y abrir **Ajustes**. El área superior comparte el color de inicio del degradado en todos los temas. **Ajustes** reúne el temporizador, la velocidad, las notas, el calendario y las copias.
 
 ## Separación de la prueba
 

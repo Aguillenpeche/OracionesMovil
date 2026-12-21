@@ -4,7 +4,7 @@ import './transiciones.css'
 const reducir = matchMedia('(prefers-reduced-motion: reduce)')
 // Se mueve solo el contenido. Las barras y la región táctil del menú
 // permanecen quietas. No se espera al final del efecto para admitir otro toque.
-const orden = ['inicio', 'especiales', 'estrella', 'ajustes']
+const orden = ['inicio', 'buscar', 'estrella', 'notas']
 export function usePaso(contenido, ruta) {
   const antes = useRef(null)
   useLayoutEffect(() => {

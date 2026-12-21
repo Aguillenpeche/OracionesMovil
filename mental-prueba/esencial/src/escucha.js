@@ -1,5 +1,4 @@
-// El historial guarda segundos reales ordenados por último uso. Las
-// sugerencias no se presentan como reanudaciones si la lista está vacía.
+// Por orden de escucha, sin duplicar la pista ya visible en la barra inferior.
 export function pendientes(biblioteca, p) {
   const indice = new Map(biblioteca.map(e => [e.id, e]))
   return Object.keys(p.progreso).reverse().map(id => indice.get(id)).filter(e =>
@@ -13,11 +12,16 @@ export function siguienteEn(lista, e) {
   return { anterior: lista[i-1], siguiente: lista[i+1] }
 }
 
-export function seleccion(lista, biblioteca, p) {
-  const e = p.episodio || lista[0]
-  const incompletos = pendientes(biblioteca, p).filter(x => x.id !== e?.id)
-  const resto = lista.filter(x => x.id !== e?.id)
-  const otro = resto.find(x => x.canal !== e?.canal)
-  const sugeridos = otro ? [otro, ...resto.filter(x => x.id !== otro.id)] : resto
-  return { e, incompletos, sugeridos }
+// El catálogo llega en orden cronológico inverso. La fecha decide la
+// portada, incluso si hay un audio activo de otro día o una serie especial.
+export function diaEnPortada(lista, fecha) {
+  const diarias = []
+  const dias = new Map()
+  for (const e of lista) {
+    if (!e.fecha || e.fecha > fecha) continue
+    if (e.fecha === fecha) diarias.push(e)
+    else if (dias.size < 5 || dias.has(e.fecha))
+      dias.set(e.fecha, (dias.get(e.fecha) || 0) + 1)
+  }
+  return { diarias, anteriores: [...dias] }
 }

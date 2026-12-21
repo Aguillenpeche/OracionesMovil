@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { I, Boton } from './iconos'
-import { fechaLarga, tituloFuente, reloj } from './canales'
+import { tituloFuente, reloj } from './canales'
 import { Fila, Favorito, Tarjeta } from './Colecciones'
 import { useSalida } from './vistas'
-import { seleccion, siguienteEn, pendientes } from './escucha'
+import { siguienteEn, pendientes } from './escucha'
 import { version } from '../package.json'
 
 // Patrón gráfico de navegación. La parte coloreada refleja la posición
@@ -47,7 +47,7 @@ function Onda({ e, p }) {
     </>
   )
 }
-function Controles({ e, a, completo, ruta }) {
+function Controles({ e, a, ruta }) {
   const { p } = a
   const es = p.episodio?.id === e.id
   const t = es ? p.posicion : p.progreso[e.id] || 0
@@ -55,98 +55,35 @@ function Controles({ e, a, completo, ruta }) {
   return (
     <>
       <div className="controles">
-        {completo
-          ? <Boton n="anterior" label="Meditación anterior" disabled={!ruta.anterior} onClick={() => a.cambiarPista(ruta.anterior)} />
-          : <Boton n="cola" label="Abrir reproductor y cola" onClick={() => a.abrir(e)}/>}
+        <Boton n="anterior" label="Meditación anterior" disabled={!ruta.anterior} onClick={() => a.cambiarPista(ruta.anterior)} />
         <Boton n="menos" size={35} label="Retroceder 15 segundos" onClick={() => p.preparar(e, t - 15)}/>
         <Boton className="principal" n={suena ? 'pausa' : 'play'} size={31} label={suena ? 'Pausar' : 'Reproducir'} onClick={() => p.alternar(e)}/>
         <Boton n="mas" size={35} label="Avanzar 15 segundos" onClick={() => p.preparar(e, t + 15)}/>
-        {completo
-          ? <Boton n="siguiente" label="Meditación siguiente" disabled={!ruta.siguiente} onClick={() => a.cambiarPista(ruta.siguiente)}/>
-          : <button className="icono ritmo" aria-label="Velocidad de reproducción" onClick={() => a.panel('velocidad')}>{ritmo(p)}</button>}
+        <Boton n="siguiente" label="Meditación siguiente" disabled={!ruta.siguiente} onClick={() => a.cambiarPista(ruta.siguiente)}/>
       </div>
       {es && p.estado === 'error' && <p className="aviso" role="alert">No se pudo reproducir el audio. <a href={e.origen} target="_blank" rel="noreferrer">Abrir en {e.serie ? 'SoundCloud' : 'el pódcast'}</a></p>}
     </>
   )
 }
-function Sonido({ e, a, completo=false, ruta }) {
+function Sonido({ e, a, ruta }) {
   return (
-    <section className={'sonido' + (completo ? ' completo' : '')} aria-label="Reproductor">
+    <section className="sonido completo" aria-label="Reproductor">
       <div className="titulo-audio">
         <div>
           <p className="fuente">{tituloFuente(e)}</p>
-          {completo ? <h2>{e.titulo}</h2> :
-            <h1><button aria-label={'Abrir reproductor · ' + e.titulo} onClick={() => a.abrir(e)}>{e.titulo}</button></h1>}
+          <h2>{e.titulo}</h2>
         </div>
         <Favorito e={e} a={a}/>
       </div>
       <Onda e={e} p={a.p}/>
-      <Controles e={e} a={a} completo={completo} ruta={ruta}/>
+      <Controles e={e} a={a} ruta={ruta}/>
     </section>
-  )
-}
-function EstadoCatalogo({ a }) {
-  const c = a.catalogo
-  const [reciente, avisar] = useState(false)
-  const recargar = async () => {
-    await c.actualizar(true)
-    avisar(true)
-    setTimeout(() => avisar(false), 1800)
-  }
-  return (
-    <>
-      <div className="estado-catalogo">
-        <button className="enlace" onClick={() => a.panel('calendario')}><I n="calendario" size={18}/>Calendario</button>
-        <button className={'enlace ' + (c.pendiente ? 'gira' : '')} onClick={recargar} disabled={c.pendiente}>
-          <I n={reciente && !c.fallos.length ? 'listo' : 'renovar'} size={17}/>{reciente && !c.fallos.length ? 'Actualizado' : 'Actualizar'}
-        </button>
-      </div>
-      {!!c.fallos.length && <p role="status" className="aviso">
-        {navigator.onLine ? 'No se pudo actualizar ' + c.fallos.join(' ni ') + '. Puedes usar el catálogo guardado.' : 'Sin conexión. Puedes consultar tus notas y favoritas. La reproducción necesita conexión.'}
-      </p>}
-    </>
-  )
-}
-export function Inicio({ a }) {
-  const { e, incompletos, sugeridos } = useMemo(() => seleccion(a.lista, a.biblioteca, a.p), [a.lista,a.biblioteca,a.p.episodio,a.p.progreso])
-  const seguir = incompletos.length > 0
-  const mostrar = seguir ? incompletos : sugeridos
-  if (!e) return <><p className="intro">No hay meditaciones disponibles para esta fecha.</p><EstadoCatalogo a={a}/></>
-  return (
-    <>
-      <Sonido e={e} a={a}/>
-      <div className="bloque-inicio">
-        <div className="titulo-lista">
-          <h2>{seguir ? 'Seguir escuchando' : 'Para escuchar'}</h2>
-          <button className="enlace" onClick={() => seguir ? a.ir({ vista:'curso' }) : a.buscar()}>Ver todo</button>
-        </div>
-        {mostrar.slice(0,2).map(x => <Tarjeta key={x.id} e={x} a={a} opciones/>)}
-      </div>
-      <EstadoCatalogo a={a}/>
-      {a.p.episodio && <Fila icono="cerrar" titulo="Cerrar audio" abrir={a.cerrarAudio}/>}
-      <Fila icono="notas" titulo="Mis notas" abrir={() => a.ir({vista:'notas'})}/>
-      <Fila icono="reloj" titulo="Temporizador" abrir={() => a.panel('reloj')}/>
-    </>
   )
 }
 export function EnCurso({ a }) {
   const items = pendientes(a.biblioteca,a.p)
   return items.length ? items.map(e => <Tarjeta key={e.id} e={e} a={a} opciones/>) :
     <p className="intro">No tienes otras meditaciones a medias.</p>
-}
-export function Dia({ a }) {
-  const fecha = a.fecha
-  const diarias = a.lista.filter(e => e.fecha === fecha)
-  return (
-    <>
-      <div className="titulo-lista"><h2>{fechaLarga(fecha)}</h2>
-        <button className="enlace" onClick={() => a.verDia(a.catalogo.fecha)}>Hoy</button>
-      </div>
-      {diarias.map(e => <Tarjeta key={e.id} e={e} a={a}/>)}
-      {!diarias.length && <p className="intro">Aún no hay meditaciones para este día.</p>}
-      <EstadoCatalogo a={a}/>
-    </>
-  )
 }
 export function Ajustes({ a }) {
   return (
@@ -156,7 +93,8 @@ export function Ajustes({ a }) {
       <Fila icono="reloj" titulo="Temporizador" abrir={() => a.panel('reloj')}/>
       <Fila icono="ondas" titulo="Velocidad de reproducción" detalle={ritmo(a.p)} abrir={() => a.panel('velocidad')}/>
       <div className="titulo-lista"><h2>Biblioteca</h2></div>
-      <Fila icono="notas" titulo="Mis notas" abrir={() => a.ir({vista:'notas'})}/>
+      <Fila icono="notas" titulo="Mis notas" abrir={() => a.pestana('notas')}/>
+      <Fila icono="ondas" titulo="Seguir escuchando" abrir={() => a.ir({vista:'curso'})}/>
       <Fila icono="calendario" titulo="Meditaciones por fecha" abrir={() => a.panel('calendario')}/>
       <Fila icono="especiales" titulo="Copias de seguridad" abrir={() => a.ir({vista:'copias'})}/>
       <p className="version">Oración mental · Esencial<br/>Prueba {version}</p>
@@ -170,7 +108,7 @@ export function Reproductor({ a,e }) {
   const salida = useSalida(p.audio)
   return (
     <>
-      <Sonido e={e} a={a} completo ruta={ruta}/>
+      <Sonido e={e} a={a} ruta={ruta}/>
       <div className="bloque-inicio">
         <div className="titulo-lista"><h2>A continuación</h2>
           <Boton n="cola" label="Abrir lista de meditaciones" onClick={() => e.serie ? a.verSerie(e.serie) : a.buscar()}/>

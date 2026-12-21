@@ -12,7 +12,8 @@ import { especiales, pistas } from './especiales'
 import { Colecciones, Serie } from './Colecciones'
 import { Boton, I } from './iconos'
 import { Catalogo, MisNotas, Editor, Mini } from './vistas'
-import { Inicio, Reproductor, Ajustes, EnCurso, MasOpciones, Dia } from './Esencial'
+import { Inicio } from './Portada'
+import { Reproductor, Ajustes, EnCurso, MasOpciones } from './Esencial'
 import { Panel, Apariencia, Calendario, Temporizador, useReloj } from './paneles'
 import { Copias, useHistorial } from './Copias'
 import { guardarCopia } from './copias'
@@ -21,15 +22,15 @@ import { Presencia, usePaso } from './transiciones'
 import './esencial.css'
 
 const tabs = [
-  ['inicio', 'Inicio'],
-  ['especiales', 'Colecciones'],
+  ['inicio', 'Hoy'],
+  ['buscar', 'Buscar'],
   ['estrella', 'Favoritas'],
-  ['ajustes', 'Ajustes'],
+  ['notas', 'Mis notas'],
 ]
 const titulos = Object.fromEntries([
   ...tabs,
-  ['buscar', 'Buscar'],
-  ['notas', 'Mis notas'],
+  ['especiales', 'Colecciones'],
+  ['ajustes', 'Ajustes'],
   ['dia', 'Calendario'],
   ['curso', 'Seguir escuchando'],
   ['player', 'Oración mental'],
@@ -101,7 +102,7 @@ function App() {
   const e = p.episodio?.id === ruta.id && p.episodio ? p.episodio : biblioteca.find((x) => x.id === ruta.id)
   const player = vista === 'player'
   const detalle = player || vista === 'nota' || vista === 'copias'
-  const mini = !!p.episodio && vista !== 'inicio' && !player && p.estado !== 'fin'
+  const mini = !!p.episodio && !player && p.estado !== 'fin'
   const cerrar = () => panel('')
   const inicioMovil = iphone && vista === 'inicio'
   const posicion = () => Math.max(0, inicioMovil ? window.scrollY : contenido.current?.scrollTop || 0)
@@ -138,7 +139,10 @@ function App() {
   }
   function verDia(d) {
     cerrar()
-    if (vista === 'dia') poner({ ...ruta, fecha: d, y: 0 })
+    if (d === c.fecha) {
+      if (vista === 'inicio') desplazar(0)
+      else pestana('inicio')
+    } else if (vista === 'dia') poner({ ...ruta, fecha: d, y: 0 })
     else ir({ vista: 'dia', fecha: d })
   }
   function cambiarPista(med, reproducir = p.activo) {
@@ -184,16 +188,8 @@ function App() {
     const tema = matchMedia('(prefers-color-scheme: dark)')
     const adaptar = () => {
       document.documentElement.dataset.modo = ['blanco','noche',tema.matches ? 'noche' : 'blanco','claro'][prefs.tema]
-      document
-        .querySelector('meta[name=theme-color]')
-        .setAttribute(
-          'content',
-          prefs.tema === 1 || (prefs.tema === 2 && tema.matches)
-            ? '#101113'
-            : prefs.tema === 3
-              ? '#fcf7ed'
-              : '#ffffff',
-        )
+      const borde = getComputedStyle(document.documentElement).getPropertyValue('--cielo').trim()
+      if (borde) document.querySelector('meta[name=theme-color]').content = borde
     }
     adaptar()
     tema.addEventListener('change', adaptar)
@@ -342,8 +338,8 @@ function App() {
             </>
           )}
           <div className="herramientas">
+            {vista === 'inicio' && <Boton label="Temporizador de oración" n="tiempo" size={23} onClick={() => panel('reloj')} />}
             {!player && <button className="icono aa" aria-label="Aspecto y tamaño de letra" onClick={() => panel('aa')}>Aa</button>}
-            {vista === 'inicio' && <Boton label="Buscar meditaciones" n="buscar" onClick={() => buscar()} />}
             {player && <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />}
           </div>
         </div>
@@ -377,10 +373,9 @@ function App() {
             No se han podido guardar los cambios en este dispositivo. Comprueba el espacio disponible.
           </p>
         )}
-        {vista === 'inicio' && <Inicio a={a} />}
+        {(vista === 'inicio' || vista === 'dia') && <Inicio a={a} />}
         {vista === 'ajustes' && <Ajustes a={a} />}
         {vista === 'curso' && <EnCurso a={a} />}
-        {vista === 'dia' && <Dia a={a} />}
         {vista === 'especiales' && <Colecciones a={a} />}
         {serie && <Serie a={a} serie={serie} />}
         {['buscar', 'estrella'].includes(vista) && <Catalogo a={a} favoritas={vista === 'estrella'} />}
@@ -426,6 +421,7 @@ function App() {
               <Apariencia
                 prefs={prefs}
                 poner={preferir}
+                ajustes={vista === 'ajustes' ? null : () => ir({ vista: 'ajustes' })}
                 copias={vista === 'copias' ? null : () => ir({ vista: 'copias' })}
               />
             )}

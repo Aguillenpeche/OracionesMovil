@@ -49,7 +49,7 @@ export function Panel({ titulo, cerrar, children, clase = '', retirando = false 
   )
 }
 
-export function Apariencia({ prefs, poner, copias }) {
+export function Apariencia({ prefs, poner, copias, ajustes }) {
   return (
     <>
       {[
@@ -71,6 +71,11 @@ export function Apariencia({ prefs, poner, copias }) {
           </div>
         </fieldset>
       ))}
+      {ajustes && (
+        <button className="sec a-copias" onClick={ajustes}>
+          Ajustes <I n="ir" size={18} />
+        </button>
+      )}
       {copias && (
         <button className="sec a-copias" onClick={copias}>
           Copias de seguridad <I n="ir" size={18} />
