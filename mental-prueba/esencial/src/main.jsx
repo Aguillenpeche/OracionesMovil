@@ -53,10 +53,6 @@ const titulosPanel = {
 }
 const limpio = { texto: '', canal: '', fecha: '' }
 const comienzo = { vista: 'inicio', y: 0 }
-// En el iPhone la portada se desplaza en el documento. No mantener dos
-// sistemas de coordenadas (un panel fijo y una lista que se mueve dentro).
-const iphone = /iPhone|iPod|Macintosh.*Mobile/.test(navigator.userAgent) &&
-  !/iPad/.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 600
 function App() {
   const c = useCatalogo(),
     p = useAudio(),
@@ -109,11 +105,9 @@ function App() {
   const detalle = player || vista === 'nota' || vista === 'copias'
   const mini = !!p.episodio && !player && p.estado !== 'fin'
   const cerrar = () => panel('')
-  const inicioMovil = iphone && vista === 'inicio'
-  const posicion = () => Math.max(0, inicioMovil ? window.scrollY : contenido.current?.scrollTop || 0)
+  const posicion = () => Math.max(0, window.scrollY)
   function desplazar(y) {
-    const destino = inicioMovil ? window : contenido.current
-    destino?.scrollTo(0, y)
+    window.scrollTo(0, y)
   }
   function ir(destino) {
     pila.current = entrar(pila.current, ruta, destino, posicion())
@@ -203,9 +197,32 @@ function App() {
     tema.addEventListener('change', adaptar)
     return () => tema.removeEventListener('change', adaptar)
   }, [prefs])
+  // Reservar el tamaño real de las barras antes de recuperar la lectura.
+  // El temporizador, el minirreproductor y el área segura pueden cambiarlo.
+  useLayoutEffect(() => {
+    const raiz = contenido.current.parentElement
+    const cabecera = raiz.querySelector('header')
+    const pie = raiz.querySelector('footer')
+    function medir() {
+      const superior = Math.ceil(cabecera.getBoundingClientRect().height)
+      const inferior = Math.ceil(pie?.getBoundingClientRect().height || 0)
+      raiz.style.setProperty('--alto-cabecera', superior + 'px')
+      raiz.style.setProperty('--alto-pie', inferior + 'px')
+    }
+    medir()
+    const medidas = new ResizeObserver(medir)
+    medidas.observe(cabecera, { box: 'border-box' })
+    if (pie) medidas.observe(pie, { box: 'border-box' })
+    window.addEventListener('resize', medir)
+    window.visualViewport?.addEventListener('resize', medir)
+    return () => {
+      medidas.disconnect()
+      window.removeEventListener('resize', medir)
+      window.visualViewport?.removeEventListener('resize', medir)
+    }
+  }, [ruta, mini, detalle])
   useLayoutEffect(() => {
     document.title = (vista === 'inicio' ? 'Oración mental' : titulo) + ' · Esencial'
-    document.documentElement.toggleAttribute('data-inicio-movil', inicioMovil)
     desplazar(ruta.y || 0)
   }, [ruta, vista, titulo])
   usePaso(contenido, ruta, (desde, hasta) => {
@@ -401,9 +418,7 @@ function App() {
           </button>
         )}
       </main>
-      {['buscar', 'estrella', 'serie', 'especiales', 'notas', 'curso', 'copias'].includes(vista) && (
-        <IndicadorLista key={vista + ':' + (ruta.id || '')} contenido={contenido} />
-      )}
+      <IndicadorLista ruta={ruta} oculto={!!modal} />
       {(!detalle || mini) && (
         <footer className={detalle ? "breve" : undefined}>
           {mini && <Mini a={a} />}
@@ -496,6 +511,9 @@ function App() {
     </>
   )
 }
+// Las pestañas y el reproductor guardan su posición. Evitar que el
+// historial la sustituya al retirar la entrada auxiliar con history.back().
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 configurarGestos(document)
-adaptarTeclado(true)
+adaptarTeclado()
 createRoot(document.getElementById('root')).render(<App />)

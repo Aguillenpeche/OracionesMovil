@@ -240,22 +240,20 @@ test('Girar a mitad del toque cancela solo ese gesto y permite el teclado', () =
   assert.equal(clic(actualizar), true)
 })
 
-test('Las pantallas interiores conservan su lista y la portada del iPhone ancla cada barra por separado', async () => {
+test('Hoy y las vistas interiores usan la página con las dos barras fijas en todos los dispositivos', async () => {
   const { readFileSync } = await import('node:fs')
-  const css = readFileSync(new URL('../src/estilo.css', import.meta.url), 'utf8')
-  for (const [selector, posicion] of [['header', 'top'], ['footer', 'bottom']]) {
-    const bloque = css.split('html[data-inicio-movil] #root > ' + selector + ' {')[1]?.split('}')[0]
-    assert.ok(bloque?.includes('position: sticky;') && bloque.includes(posicion + ': 0;'))
-  }
-  assert.ok(css.includes('html[data-inicio-movil] #root {\n  position: static;'))
-  assert.match(css, /html\[data-inicio-movil\]\s*\{[^}]*overflow-anchor:\s*none;/)
-  assert.match(css, /html\[data-inicio-movil\] #root > footer\s*\{[^}]*order:\s*1;/)
-  const marco = css.match(/^#root\s*\{([^}]*)\}/m)?.[1] || ''
-  assert.match(marco, /position:\s*fixed;/)
-  assert.match(marco, /inset:\s*0;/)
-  assert.match(marco, /overflow:\s*hidden;/)
-  assert.match(css, /^main\s*\{[^}]*overflow-y:\s*auto;/m)
-  assert.match(css, /#root > header,\s*#root > footer\s*\{\s*flex:\s*none;/)
+  const fuente = nombre => readFileSync(new URL('../src/' + nombre, import.meta.url), 'utf8')
+  const css = fuente('estilo.css')
+  const app = fuente('main.jsx')
+  assert.doesNotMatch(css + app, /data-inicio-movil|inicioMovil|navigator\.userAgent/)
+  assert.match(css, /#root > header,\s*#root > footer\s*\{\s*position:\s*fixed;/)
+  assert.match(css, /#root > header\s*\{\s*top:\s*var\(--em-desfase, 0px\)/)
+  assert.match(css, /#root > footer\s*\{\s*bottom:\s*0;/)
+  assert.match(css, /^main\s*\{[^}]*overflow:\s*visible;/m)
+  assert.match(css, /padding-bottom: var\(--alto-pie/)
+  assert.match(app, /window\.scrollTo\(0, y\)/)
+  assert.match(app, /<IndicadorLista ruta=\{ruta\}/)
+  assert.match(app, /ref=\{prepararMenu\}/)
 })
 
 test('Las listas cortas no muestran indicador', () => {

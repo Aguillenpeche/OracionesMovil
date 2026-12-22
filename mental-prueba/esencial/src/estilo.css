@@ -59,84 +59,55 @@
 * {
   box-sizing: border-box;
 }
-/* En las vistas con desplazamiento interno la cabecera y el pie
-   permanecen fuera de la lista, también al mostrar el audio. */
 html,
 body {
-  height: 100%;
   width: 100%;
   margin: 0;
-  overflow: hidden;
-  overscroll-behavior: none;
+  overflow-x: clip;
   color: var(--texto);
   background: var(--fondo);
 }
-#root {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  height: 100dvh;
+html {
+  overflow-anchor: none;
+}
+html:has(dialog[open]) {
   overflow: hidden;
+}
+#root {
   isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--alto-cabecera, calc(64px + var(--seguro)));
+  padding-bottom: var(--alto-pie, 0px);
 }
 #root > audio {
   display: none;
 }
 #root > header,
 #root > footer {
-  flex: none;
+  position: fixed;
+  left: 0;
+  right: 0;
 }
-/* Portada del iPhone. La lista se desplaza en la página, y cada barra
-   conserva su sitio en el borde correspondiente sin cubrir la otra. */
-html[data-inicio-movil] {
-  /* Al cambiar el margen superior tras un giro, mantener el desplazamiento
-     de la página sin que el navegador lo compense una segunda vez. */
-  overflow-anchor: none;
+#root > header {
+  top: var(--em-desfase, 0px);
 }
-html[data-inicio-movil],
-html[data-inicio-movil] body {
-  overflow: visible;
-  overflow-x: clip;
-}
-html[data-inicio-movil] #root {
-  position: static;
-  min-height: 100%;
-  height: auto;
-  overflow: visible;
-}
-html[data-inicio-movil] #root > header {
-  position: sticky;
-  top: 0;
-}
-html[data-inicio-movil] #root > footer {
-  position: sticky;
+#root > footer {
   bottom: 0;
-  order: 1;
 }
-html[data-inicio-movil] main {
-  flex: 1 0 auto;
-  overflow: visible;
+html[data-em-teclado="pagina"] body {
+  padding-top: var(--em-desfase);
 }
-html[data-inicio-movil]:has(dialog[open]) {
-  overflow: hidden;
-}
-:root[data-teclado] #root {
-  top: var(--em-desfase);
-  bottom: auto;
-  height: var(--em-visible);
-}
-:root[data-teclado] footer {
+:root[data-em-teclado="pagina"] footer {
   display: none;
 }
-:root[data-teclado] .sesion {
+:root[data-em-teclado="pagina"] .sesion {
   display: none;
 }
-:root[data-teclado] main {
+:root[data-em-teclado="pagina"] main {
   padding-block: 10px 24px;
 }
-:root[data-teclado] .editor textarea {
+:root[data-em-teclado="pagina"] .editor textarea {
   height: clamp(100px, calc(var(--em-visible) - 235px), 350px);
   min-height: 84px;
 }
@@ -152,9 +123,6 @@ svg {
 }
 input[type='range'] {
   touch-action: pan-y;
-}
-body:has(dialog[open]) main {
-  overflow-y: hidden;
 }
 :root[data-tema='3'] {
   --fondo: #fcf7ed;
@@ -280,7 +248,6 @@ footer {
   background-color: var(--fondo);
 }
 header {
-  position: relative;
   border-bottom: 1px solid var(--linea);
   padding-top: var(--seguro);
 }
@@ -379,11 +346,7 @@ nav {
 main {
   width: 100%;
   min-height: 0;
-  flex: 1 1 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: none;
-  scroll-padding-block: 12px;
+  overflow: visible;
   overflow-wrap: anywhere;
   padding: 18px var(--lado) 24px;
 }
@@ -986,4 +949,4 @@ dialog .titular h2 {
 }
 
 
-html[data-em-teclado="marco"] #root::before { position:absolute }
+html[data-em-teclado] #root::before { top:var(--em-desfase) }
