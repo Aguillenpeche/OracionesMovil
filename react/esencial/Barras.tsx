@@ -22,14 +22,14 @@ export function Cabecera({title,back,panel,toggle,open}:ComponentProps<typeof Ca
           }
         }}><Icon name="chevron-left"/></a>
         <span className="tit-centro">{title}</span>
-      </> : <a className="marca-libro" href="#index" aria-label="Libro de oraciones, portada">
+      </> : <span className="marca-libro">
         <svg viewBox="10 2 80 88" aria-hidden="true" fill="none" stroke="currentColor"
           strokeLinecap="round" strokeLinejoin="round">
           <path d="M50 44C42 38 30 37 17 39v39c13-2 25-1 33 5 8-6 20-7 33-5V39c-13-2-25-1-33 5Zm0 0v39" strokeWidth="7.5"/>
           <path d="M50 8v22m-8-15h16" stroke="var(--oro-cruz)" strokeWidth="7"/>
         </svg>
         <span>Libro de oraciones</span>
-      </a>}
+      </span>}
       <BotonAa abierto={panel} abrir={toggle}/>
       <button onClick={()=>open('more')} aria-label="Más opciones" aria-haspopup="dialog"><Icon name="ellipsis"/></button>
     </div>
