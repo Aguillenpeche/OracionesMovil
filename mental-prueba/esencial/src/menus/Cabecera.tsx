@@ -7,6 +7,7 @@ type Props = {
   marca?: ReactNode;
   volver?: ReactNode;
   titulo?: ReactNode;
+  antesDeAa?: ReactNode;
   aa?: ComponentProps<typeof BotonAa>;
   accion?: ReactNode;
   enUso?: boolean;
@@ -14,14 +15,15 @@ type Props = {
 };
 
 // Distribución de Sagrada Biblia. La posición de Aa se mantiene al cambiar de vista.
-export function CabeceraComun({ clase, marca, volver, titulo, aa, accion, enUso, children }: Props) {
+export function CabeceraComun({ clase, marca, volver, titulo, antesDeAa, aa, accion, enUso, children }: Props) {
   return (
     <header id="barra" className={'em-cabecera ' + clase} data-en-uso={enUso ? 'si' : undefined}>
       <div className="em-fila">
         {marca ? <span className="em-marca">{marca}</span> : <>{volver}{titulo}</>}
         <div className="em-acciones">
-          {aa ? <BotonAa {...aa} /> : <span aria-hidden="true" />}
-          {accion ?? <span aria-hidden="true" />}
+          {antesDeAa}
+          {aa && <BotonAa {...aa} />}
+          {accion}
         </div>
       </div>
       {children}

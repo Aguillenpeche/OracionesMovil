@@ -28,12 +28,11 @@ export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cer
       volver={<Boton className="back" label={player ? 'Minimizar audio' : 'Volver'}
         n={player ? 'bajar' : 'volver'} size={24} onClick={volver} />}
       titulo={<h1 className="em-titulo">{titulo}</h1>}
-      aa={player ? undefined : { abierto: aa, abrir: toggle }}
-      accion={portada ? (
+      antesDeAa={portada && (
         <Boton label="Temporizador de oración" n="tiempo" size={22} onClick={reloj} aria-haspopup="dialog" />
-      ) : player ? (
-        <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />
-      ) : null}
+      )}
+      aa={player ? undefined : { abierto: aa, abrir: toggle }}
+      accion={player && <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />}
     >
       {children}
     </CabeceraComun>
