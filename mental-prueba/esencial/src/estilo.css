@@ -416,12 +416,24 @@ nav button > *,
 .texto:focus-within {
   border-color: var(--oro);
 }
+/* Mismo buscador redondo que el Libro de oraciones. */
+.buscador .texto {
+  border-radius: 26px;
+  background: var(--fondo);
+  padding: 0 16px;
+}
+.buscador .texto input[type='search'] {
+  height: 50px;
+}
+.buscador .texto:focus-within {
+  border-color: var(--verde);
+}
 .elegir-dia {
   border: none;
-  background: var(--tono);
-  border-radius: 14px;
-  width: 50px;
-  height: 50px;
+  background: var(--fondo);
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
 }
 .filtros {
   display: grid;
