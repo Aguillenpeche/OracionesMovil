@@ -139,13 +139,25 @@ nav.es-tabs,.barra-rezo {
   margin:auto;max-width:552px;background:var(--card);border:1px solid var(--line);border-radius:40px;
   padding:var(--margen);box-shadow:0 4px 21px #1a335910,0 1px 5px #1a335904;
 }
-nav.es-tabs {grid-template-columns:repeat(5,minmax(0,1fr))}
+/* En móvil, Hoy y Buscar ceden el mismo espacio a Intenciones.
+   Las zonas de pulsación mantienen su posición al cambiar de sección. */
+nav.es-tabs {
+  --ajuste:clamp(0px, 48px - 8.5vw, 10px);
+  --extremo:calc(20% - var(--ajuste));
+  --intenciones:calc(20% + 2 * var(--ajuste));
+  grid-template-columns:var(--extremo) 20% 20% var(--intenciones) var(--extremo);
+}
 .es-tabs[hidden],.barra-rezo[hidden] {display:none!important}
 .es-tabs .indicador {
   z-index:-1;inset:var(--margen);width:auto;height:auto;background:transparent;
+  --desfase:calc(0px - var(--ajuste));
+  --seleccion:20%;
 }
+.es-tabs .indicador[data-tab="index"] {--desfase:0px;--seleccion:var(--extremo)}
+.es-tabs .indicador[data-tab="intenciones"] {--seleccion:var(--intenciones)}
+.es-tabs .indicador[data-tab="buscar"] {--desfase:var(--ajuste);--seleccion:var(--extremo)}
 .es-tabs .indicador::before {
-  content:'';display:block;width:20%;height:100%;background:var(--tint);border-radius:32px;
+  content:'';display:block;width:var(--seleccion);height:100%;background:var(--tint);border-radius:32px;
 }
 nav.es-tabs a {
   display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;min-width:0;
@@ -174,6 +186,7 @@ nav.es-tabs a:active {transform:none;opacity:1}
 .orando #barra {display:none!important}
 @media (prefers-reduced-motion:no-preference) {
   .es-tabs .indicador {transition:transform 310ms var(--curva)}
+  .es-tabs .indicador::before {transition:width 310ms var(--curva)}
   .es-tabs a {transition:color 180ms ease}
   .es-tabs svg {transition:stroke-width 190ms ease,transform 220ms var(--curva)}
   nav.es-tabs a:active svg {transform:scale(.86)}
