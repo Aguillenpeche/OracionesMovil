@@ -1,7 +1,7 @@
 {
   "name": "oracion-mental-esencial",
   "private": true,
-  "version": "0.3.14-esencial.13",
+  "version": "0.3.14-esencial.14",
   "type": "module",
   "engines": {
     "node": ">=22.12"

@@ -417,7 +417,8 @@ nav button > *,
   border-color: var(--oro);
 }
 .elegir-dia {
-  border: 1px solid var(--linea);
+  border: none;
+  background: var(--tono);
   border-radius: 14px;
   width: 50px;
   height: 50px;
