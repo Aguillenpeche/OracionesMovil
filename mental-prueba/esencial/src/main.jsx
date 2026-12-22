@@ -20,7 +20,8 @@ import { raizLectura } from './lectura'
 import { Copias, useHistorial } from './Copias'
 import { guardarCopia } from './copias'
 import './estilo.css'
-import { Presencia, usePaso } from './transiciones'
+import { Presencia } from './transiciones'
+import { Indicador, usePaso } from './menus/Transiciones'
 import './esencial.css'
 import { BotonAa } from './menus/Menus'
 import { VersionElegida } from './menus/Version'
@@ -206,7 +207,11 @@ function App() {
     document.documentElement.toggleAttribute('data-inicio-movil', inicioMovil)
     desplazar(ruta.y || 0)
   }, [ruta, vista, titulo])
-  usePaso(contenido, ruta)
+  usePaso(contenido, ruta, (desde, hasta) => {
+    if (desde.vista === hasta.vista && desde.id === hasta.id && desde.fecha === hasta.fecha) return null
+    if (!hasta.nivel && !desde.nivel) return 'tab'
+    return (hasta.nivel || 0) < (desde.nivel || 0) ? 'back' : 'forward'
+  })
   useLayoutEffect(() => {
     const inicio = vista === 'inicio' && !ruta.fecha
     const alVolver = () => retroceso.retroceso(inicio, modal ? salirPanel : volver)
@@ -403,11 +408,7 @@ function App() {
           {mini && <Mini a={a} />}
           {!detalle && (
             <nav ref={prepararMenu} aria-label="Secciones">
-              <span
-                aria-hidden="true"
-                className="indicador"
-                style={{ '--pestana': tabs.findIndex(([v]) => v === seccion) }}
-              />
+              <Indicador desplazamiento={100 * tabs.findIndex(([v]) => v === seccion) + '%'} />
               {tabs.map(([v, t]) => (
                 <button
                   key={v}

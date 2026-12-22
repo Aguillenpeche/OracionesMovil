@@ -177,8 +177,6 @@ nav.es-tabs a:active {transform:none;opacity:1}
 #aviso.emaviso {bottom:calc(91px + var(--pie))}
 .orando #barra {display:none!important}
 @media (prefers-reduced-motion:no-preference) {
-  .es-tabs .indicador {transition:transform 310ms var(--curva)}
-  .es-tabs .indicador::before {transition:width 310ms var(--curva)}
   .es-tabs a {transition:color 180ms ease}
   .es-tabs svg {transition:stroke-width 190ms ease,transform 220ms var(--curva)}
   nav.es-tabs a:active svg {transform:scale(.86)}

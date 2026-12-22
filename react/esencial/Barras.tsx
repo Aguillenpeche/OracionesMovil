@@ -1,3 +1,4 @@
+import { Indicador } from './menus/Transiciones';
 import { BotonAa } from './menus/Menus';
 import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { audio, book, type DialogName } from '../app/modelo';
@@ -56,8 +57,7 @@ export function Navegacion({page,reading,focus,toggle,open,voice}:Props) {
   const suena=voice.playback!=='idle';
   return <>
     <nav className="tabs es-tabs" hidden={reading} aria-label="Secciones">
-      <span className="indicador" aria-hidden="true" data-tab={tab}
-        style={{transform:`translateX(calc(${100*indice/tabs.length}% + var(--desfase)))`}}/>
+      <Indicador tab={tab} desplazamiento={`calc(${100*indice/tabs.length}% + var(--desfase))`}/>
       {tabs.map(({href,d,title})=><a key={href} href={'#'+href} aria-current={href===tab?'page':undefined}>
         <Dibujo d={d}/><span>{title}</span>
       </a>)}
