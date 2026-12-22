@@ -2,7 +2,8 @@
 html.blanco,html.claro,html.noche {
   --ancho:716px;
   --bar-inset:var(--top);
-  --bar-height:calc(var(--top) + 63px);
+  --bar-height:calc(var(--top) + var(--em-alto-fila));
+  --em-alto-fondo:calc(410px + var(--top));
   --pie:max(10px,calc(var(--bottom) - 6px));
   --borde-libro:max(var(--side-safe),clamp(18px,5.75vw,32px));
   --icono-entrada:24px;
@@ -63,8 +64,6 @@ html:not(:has(body.home)):not(:has(#p-rosario)) {
   --luz:linear-gradient(var(--cielo) var(--top),transparent calc(var(--top) + 233px));
 }
 html.orando body::before {background:var(--paper);height:var(--top);z-index:18}
-html:not(.orando) body:has(.cab-libro.con-sombra)::before {opacity:0}
-body::before {transition:opacity .2s ease}
 html.blanco:has(.hoy-libro[data-turno="1"]) {--brisa:#97efe6a1;--azul:#8ec3ff92}
 html.blanco:has(.hoy-libro[data-turno="2"]) {--brisa:#b6c8ff90;--azul:#ffc9a796}
 html.blanco:has(.hoy-libro[data-turno="3"]) {--brisa:#9cb7ee96;--azul:#b397ff91}
@@ -72,7 +71,7 @@ html,body,dialog,.modal-content,nav.mini ol,.panel {scrollbar-width:none}
 ::-webkit-scrollbar {display:none}
 body {isolation:isolate;background:var(--paper);padding-bottom:calc(96px + var(--pie))}
 body::before {
-  content:'';position:fixed;inset:0 0 auto;height:calc(410px + var(--top));
+  content:'';position:fixed;inset:0 0 auto;height:var(--em-alto-fondo);
   z-index:-1;background:var(--luz);pointer-events:none;
 }
 body:not(:has(.tabs[hidden]))::after {
@@ -83,48 +82,23 @@ html body main#contenido,html body.home main#contenido {
   --edge:var(--borde-libro);max-width:var(--ancho);width:100%;padding-inline:var(--edge);
 }
 #p-index.home {width:100%;padding:0;margin:0}
-:is(.hoy-libro,.cab-libro,.barra-rezo) button {
+:is(.hoy-libro,.barra-rezo) button {
   appearance:none;border:none;background:none;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;
 }
-:is(.hoy-libro,.cab-libro,.barra-rezo,.es-tabs,.diario) :is(a,button) {
+:is(.hoy-libro,.barra-rezo,.es-tabs,.diario) :is(a,button) {
   touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
 .cab-libro {
-  position:fixed;inset:0 0 auto;height:var(--bar-height);padding-top:var(--bar-inset);
-  color:var(--ink);z-index:21;
-  background:var(--luz),var(--paper);background-size:100% calc(410px + var(--top));
-  background-repeat:no-repeat;transition:box-shadow .16s;
+  --em-degradado:var(--luz);
+  --em-papel:var(--paper);
+  z-index:21;
 }
-.cab-libro.con-sombra {
-  box-shadow:0 1px var(--line);background:linear-gradient(var(--cielo) var(--top),var(--paper));
-}
-.cab-libro>div {
-  display:flex;align-items:center;margin:auto;max-width:var(--ancho);height:100%;
-  padding:0 calc(var(--borde-libro) - 10px);
-}
-.cab-libro button,.cab-libro .back {
-  width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;
-}
-.cab-libro .back {margin-right:44px;color:var(--ink)}
-.cab-libro .back svg {width:24px;height:24px;stroke-width:2.35}
-.cab-libro .aa {font:800 19px/1 var(--fu);letter-spacing:-.05em}
-.cab-libro button:is(:active,[aria-expanded=true]) {background:var(--tint);color:var(--app)}
-.cab-libro .tit-centro {
-  flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
-  letter-spacing:-.04em;font:780 17px/1.35 var(--fu);
-}
-.marca-libro {
-  display:flex;align-items:center;gap:8px;margin-left:9px;min-height:44px;flex:1;min-width:0;
-  font:800 clamp(17px,5.2vw,25px)/1.12 var(--fu);letter-spacing:-.05em;white-space:nowrap;
-}
-.marca-libro svg {width:33px;height:36px;flex:none;color:var(--app)}
+.cab-libro .em-marca svg {width:33px;height:36px}
 @media(max-width:374px) {
-  .marca-libro {gap:6px}
-  .marca-libro svg {width:32px}
+  .cab-libro .em-marca svg {width:32px}
 }
 @media(max-width:355px) {
-  .marca-libro {font-size:16px;gap:4px}
-  .marca-libro svg {width:27px}
+  .cab-libro .em-marca svg {width:27px}
 }
 #dialogo .indice-link>.ico {align-self:center;flex-shrink:0}
 #dialogo .indice-link {align-items:center}
@@ -188,10 +162,10 @@ nav.es-tabs a:active {transform:none;opacity:1}
   .es-tabs a {transition:color 180ms ease}
   .es-tabs svg {transition:stroke-width 190ms ease,transform 220ms var(--curva)}
   nav.es-tabs a:active svg {transform:scale(.86)}
-  :is(.cab-libro,.hoy-libro,.barra-rezo) :is(a,button) {
+  :is(.hoy-libro,.barra-rezo) :is(a,button) {
     transition:background-color .19s,color .18s,opacity .14s,transform .19s var(--curva);
   }
-  :is(.cab-libro,.hoy-libro,.barra-rezo) :is(a,button):active {transform:scale(.97);opacity:.73}
+  :is(.hoy-libro,.barra-rezo) :is(a,button):active {transform:scale(.97);opacity:.73}
 }
 
 /* Primer plano del día. Los cuatro accesos siempre conservan el mismo sitio. */

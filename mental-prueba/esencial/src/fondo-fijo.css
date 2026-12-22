@@ -1,5 +1,6 @@
 /* Mantener el color de la zona del reloj desde el primer fotograma.
    El degradado se pinta en una capa fija, sin desplazarlo con la lista. */
+:root { --em-alto-fondo: max(100%, calc(490px + var(--seguro))) }
 html, body { background: var(--cielo) }
 body::before {
   content: "";
@@ -7,19 +8,12 @@ body::before {
   inset: var(--em-desfase, 0px) 0 0;
   pointer-events: none;
   z-index: 0;
+  background: var(--em-degradado), linear-gradient(var(--em-papel), var(--em-papel)) var(--cielo);
+  background-repeat: no-repeat;
+  background-size: 100% var(--em-alto-fondo);
 }
 #root {
   position: relative;
   z-index: 1;
   background: transparent;
-}
-body::before,
-#root > header.es-bar {
-  background: var(--em-degradado), linear-gradient(var(--em-papel), var(--em-papel)) var(--cielo);
-  background-size: 100% max(100%, calc(490px + var(--seguro)));
-  background-repeat: no-repeat;
-}
-#root > header.es-bar.sube {
-  box-shadow: 0 1px var(--linea);
-  background: linear-gradient(var(--cielo) var(--seguro), var(--fondo)) var(--cielo);
 }

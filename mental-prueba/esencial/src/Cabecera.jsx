@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react'
-import { BotonAa } from './menus/Menus'
+import { CabeceraComun } from './menus/Cabecera'
 import { Boton } from './iconos'
 import './cabecera.css'
 
@@ -19,40 +18,24 @@ function Vela() {
   )
 }
 
-// Misma estructura, posiciones y umbral de desplazamiento que en el Misal.
 export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cerrarAudio, enUso, children }) {
   const portada = clave === 'inicio'
-  const ref = useRef(null);
-  useEffect(() => {
-    const mostrar = () => ref.current?.classList.toggle('sube', scrollY > 8);
-    mostrar();
-    window.addEventListener('scroll', mostrar, { passive: true });
-    return () => window.removeEventListener('scroll', mostrar);
-  }, [clave]);
   return (
-    <header id="barra" className={'es-bar' + (portada ? ' es-marca' : '')} ref={ref}
-      data-en-uso={enUso ? 'si' : undefined}>
-      <div>
-        {portada ? (
-          <span className="identidad marca">
-            <Vela />
-            <span>Oración mental</span>
-          </span>
-        ) : (
-          <>
-            <Boton className="back" label={player ? 'Minimizar audio' : 'Volver'}
-              n={player ? 'bajar' : 'volver'} size={23} onClick={volver} />
-            <h1 className="es-titulo">{titulo}</h1>
-          </>
-        )}
-        {player ? <span className="hueco" aria-hidden="true" /> : <BotonAa abierto={aa} abrir={toggle} />}
-        {portada ? (
-          <Boton label="Temporizador de oración" n="tiempo" size={23} onClick={reloj} aria-haspopup="dialog" />
-        ) : player ? (
-          <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />
-        ) : <span className="hueco" aria-hidden="true" />}
-      </div>
+    <CabeceraComun
+      clase={portada ? 'es-bar es-marca' : 'es-bar'}
+      enUso={enUso}
+      marca={portada && <><Vela /><span>Oración mental</span></>}
+      volver={<Boton className="back" label={player ? 'Minimizar audio' : 'Volver'}
+        n={player ? 'bajar' : 'volver'} size={24} onClick={volver} />}
+      titulo={<h1 className="em-titulo">{titulo}</h1>}
+      aa={player ? undefined : { abierto: aa, abrir: toggle }}
+      accion={portada ? (
+        <Boton label="Temporizador de oración" n="tiempo" size={22} onClick={reloj} aria-haspopup="dialog" />
+      ) : player ? (
+        <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />
+      ) : null}
+    >
       {children}
-    </header>
+    </CabeceraComun>
   )
 }

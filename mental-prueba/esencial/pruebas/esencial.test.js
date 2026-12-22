@@ -52,11 +52,16 @@ test('El borde del Misal queda fuera del contenido y se adapta al tema', () => {
   assert.ok(fichero('src/fondo-fijo.css').includes('html, body { background: var(--cielo) }'))
   for (const p of ['src/main.jsx','src/index.html']) assert.ok(fichero(p).includes('meta[name=color-scheme]'))
 })
-test('La fila del Misal conserva el orden de Aa y la acción de la derecha', () => {
+test('La cabecera conserva la fila de Biblia y la acción propia sin reaccionar al desplazamiento', () => {
   const barra = fichero('src/Cabecera.jsx')
-  assert.match(barra, /<BotonAa [^]*Temporizador de oración/)
-  assert.match(barra, /scrollY > 8/)
-  assert.match(fichero('src/cabecera.css'), /\.es-bar > div \{[^}]*height: 63px;/)
+  const comun = fichero('src/menus/Cabecera.tsx')
+  const css = fichero('src/menus/cabecera.css')
+  assert.match(barra, /<CabeceraComun[^]*Temporizador de oración/)
+  assert.match(comun, /<BotonAa [^]*\{accion/)
+  assert.doesNotMatch(comun + barra, /scrollY|addEventListener\(['"]scroll/)
+  assert.match(css, /--em-alto-fila: 64px/)
+  assert.match(css, /\.em-acciones \.aa [^}]*720 17px/)
+  assert.match(css, /width: 44px;\s*height: 44px;/)
 })
 test('Los botones de pista respetan los límites de la lista', () => {
   assert.deepEqual(siguienteEn(lista,b), { anterior: a, siguiente: c })
