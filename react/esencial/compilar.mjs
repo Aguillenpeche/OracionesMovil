@@ -1,4 +1,5 @@
 // Desde react, ejecutar node esencial/compilar.mjs. Solo publica dentro de la prueba.
+import { arranqueEsencial } from './menus/Arranque.mjs';
 import { build } from 'vite';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs';
@@ -11,8 +12,24 @@ ejecutar('node_modules/typescript/bin/tsc', '--project', 'esencial/tsconfig.json
 const dir = resolve('pruebas/esencial');
 const nombre = 'Oraciones Esencial';
 const meta = '#eaf5ff';
+// El mismo tema se aplica antes de pintar la página y mientras aparece el libro.
+const inicio = readFileSync('scripts/inicio.html', 'utf8');
+const desde = inicio.indexOf('  let tema;');
+const hasta = inicio.indexOf('  inicio.hidden = false;', desde);
+if (desde < 0 || hasta < 0) throw Error('Revisar el inicio del libro');
+const temaInicial = inicio.slice(desde, hasta)
+  .replace('inicio.dataset.aspecto = fondo;', `html.className = fondo + ' just';
+    html.dataset.fondoInicial = fondo;
+    document.querySelector('meta[name=color-scheme]').content = fondo === 'noche' ? 'dark' : 'light';`)
+  .replace(/if \(meta\) meta.content = [^;]+;/, "if (meta) meta.content = getComputedStyle(html).getPropertyValue('--cielo').trim();")
+  .replace("  sistema.addEventListener('change', pintar);", '');
+const apertura = (inicio.slice(0, desde) +
+  '  inicio.dataset.aspecto = html.dataset.fondoInicial;\n  delete html.dataset.fondoInicial;\n' +
+  inicio.slice(hasta)).replace("    sistema.removeEventListener('change', pintar);", '');
 await build({
-  plugins: [{
+  plugins: [arranqueEsencial({
+    blanco: ['#eaf5ff', '#fff'], claro: ['#f7f3eb', '#faf6ef'], noche: ['#111e33', '#0e151f'],
+  }), {
     name: 'oraciones-esencial',
     enforce: 'pre',
     resolveId(source, importer) {
@@ -22,13 +39,14 @@ await build({
     load(id) {
       if (id !== resolve('package.json')) return;
       const pkg = JSON.parse(readFileSync(id, 'utf8'));
-      pkg.version += '-esencial.5';
+      pkg.version += '-esencial.6';
       return JSON.stringify(pkg);
     },
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
         return html.replace('./main.tsx', '../esencial/main.tsx')
+          .replace('<!-- inicio -->', () => apertura)
           .replace('<head>', '<head>\n<meta name="robots" content="noindex,nofollow">')
           .replace('name="apple-mobile-web-app-title" content="Oraciones"', 'name="apple-mobile-web-app-title" content="' + nombre + '"')
           .replace('name="theme-color" content="#ffffff"', 'name="theme-color" content="' + meta + '"')
@@ -36,6 +54,11 @@ await build({
           .replace('<title>Libro de oraciones</title>', '<title>' + nombre + '</title>');
       },
     },
+  }, {
+    name: 'tema-inicial-oraciones', enforce: 'post',
+    transformIndexHtml: { order: 'post', handler(html) {
+      return html.replace('</head>', '<script>(()=>{const html=document.documentElement;\n' + temaInicial + '})();</script>\n</head>');
+    } },
   }],
   build: { outDir: dir, emptyOutDir: true, copyPublicDir: false },
 });

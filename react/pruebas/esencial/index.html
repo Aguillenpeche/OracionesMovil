@@ -35,10 +35,36 @@
         }
       }
     </style>
-  <script type="module" crossorigin src="./assets/index-BgU-OicA.js"></script>
+  <script type="module" crossorigin src="./assets/index-CDDn2IL_.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/react-jSNbeStK.js">
   <link rel="modulepreload" crossorigin href="./assets/oraciones-xK6qniqV.js">
   <link rel="preload" as="style" crossorigin href="./assets/index-DBGWRlFj.css">
+<style data-arranque-esencial>
+html.blanco { --cielo:#eaf5ff; --papel-inicial:#fff; background-color:var(--cielo) }
+html.claro { --cielo:#f7f3eb; --papel-inicial:#faf6ef; background-color:var(--cielo) }
+html.noche { --cielo:#111e33; --papel-inicial:#0e151f; background-color:var(--cielo) }
+html:is(.blanco,.claro,.noche) :is(#apertura,#marca-inicial) {
+  background:linear-gradient(to bottom, var(--cielo) calc(env(safe-area-inset-top,0px) + 14px),
+    var(--papel-inicial) calc(env(safe-area-inset-top,0px) + 100px));
+}
+</style>
+<script>(()=>{const html=document.documentElement;
+  let tema;
+  try { tema = JSON.parse(localStorage.getItem('oraciones-react-1:' + new URL('./', location.href).pathname + ':ajustes') || '{}').theme; } catch {}
+  const sistema = matchMedia('(prefers-color-scheme: dark)');
+  const elegido = String(tema || 'auto').toLowerCase();
+  function pintar() {
+    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
+      ? elegido : sistema.matches ? 'noche' : 'blanco';
+    html.className = fondo + ' just';
+    html.dataset.fondoInicial = fondo;
+    document.querySelector('meta[name=color-scheme]').content = fondo === 'noche' ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = getComputedStyle(html).getPropertyValue('--cielo').trim();
+  }
+  pintar();
+
+})();</script>
 </head>
 <body class="home">
 <style>
@@ -89,19 +115,8 @@
   const html = document.documentElement;
   const inicio = document.getElementById('apertura');
   if (!inicio) return;
-  let tema;
-  try { tema = JSON.parse(localStorage.getItem('oraciones-react-1:' + new URL('./', location.href).pathname + ':ajustes') || '{}').theme; } catch {}
-  const sistema = matchMedia('(prefers-color-scheme: dark)');
-  const elegido = String(tema || 'auto').toLowerCase();
-  function pintar() {
-    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
-      ? elegido : sistema.matches ? 'noche' : 'blanco';
-    inicio.dataset.aspecto = fondo;
-    const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.content = fondo === 'noche' ? '#0e151f' : fondo === 'claro' ? '#faf6ef' : '#ffffff';
-  }
-  pintar();
-  sistema.addEventListener('change', pintar);
+  inicio.dataset.aspecto = html.dataset.fondoInicial;
+  delete html.dataset.fondoInicial;
   inicio.hidden = false;
   let reloj, comienzo, preparada = false;
   const reintento = inicio.querySelector('a');
@@ -112,7 +127,7 @@
     clearTimeout(reloj);
     clearTimeout(aviso);
     cambios.disconnect();
-    sistema.removeEventListener('change', pintar);
+
     document.removeEventListener('visibilitychange', terminar);
     window.removeEventListener('keydown', terminar, true);
     inicio.remove();
