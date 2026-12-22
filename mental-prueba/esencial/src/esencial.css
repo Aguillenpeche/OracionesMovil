@@ -65,8 +65,7 @@ header { background:var(--union),var(--luz),linear-gradient(var(--fondo),var(--f
 .barra,.barra.con-audio { height:64px; grid-template-columns:48px minmax(0,1fr) 48px; padding-inline:calc(var(--lado) - 10px) }
 .barra h1 { font-size:clamp(16px,1.08rem,20px);letter-spacing:-.028em;font-weight:720 }
 .portico { padding-left:calc(var(--lado) + 1px) }
-.marca { gap:12px; font-size:clamp(16px,1.145rem,21px); letter-spacing:-.031em; font-weight:760; white-space:nowrap }
-.marca .vela { height:29px; width:19px }
+.marca { white-space:nowrap }
 .marca em { color:inherit }
 .herramientas { gap:5px }
 .aa { font-size:18px; letter-spacing:-.045em; font-weight:700 }
@@ -253,8 +252,8 @@ dialog::backdrop {background:#0b141a49}
 }
 @media(max-width:365px) {
   .titulo-audio :is(h1,h2) {font-size:calc(5.3vw + 1.02rem)}
-  .marca {font-size:16px;gap:8px}
-  .marca .vela {width:16px}
+  .marca {gap:5px}
+  .marca .vela {width:18px;height:29px}
   .herramientas {gap:0}
   .pista .escuchar { gap:10px }
   .pista { --sangria:52px }
