@@ -40,5 +40,3 @@ export function entrar(pila, actual, destino, y) {
 export function sinReproductor(pila) {
   return pila.filter((v) => v.vista !== 'player')
 }
-
-export { indicadorLista } from './medidaLista.js'

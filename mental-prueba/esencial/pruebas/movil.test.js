@@ -1,4 +1,4 @@
-import { crearRetroceso, entrar, sinReproductor, indicadorLista } from '../src/navegacion.js'
+import { crearRetroceso, entrar, sinReproductor } from '../src/navegacion.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { configurarGestos } from '../src/movil.js'
@@ -252,23 +252,21 @@ test('Hoy y las vistas interiores usan la página con las dos barras fijas en to
   assert.match(css, /^main\s*\{[^}]*overflow:\s*visible;/m)
   assert.match(css, /padding-bottom: var\(--alto-pie/)
   assert.match(app, /window\.scrollTo\(0, y\)/)
-  assert.match(app, /<IndicadorLista ruta=\{ruta\}/)
+  assert.doesNotMatch(app, /IndicadorLista/)
   assert.match(app, /ref=\{prepararMenu\}/)
 })
 
-test('Las listas cortas no muestran indicador', () => {
-  assert.equal(indicadorLista(0, 0, 0), null)
-  assert.equal(indicadorLista(500, 500, 0), null)
-  assert.equal(indicadorLista(500, 740, 100), null)
+test('La página se desplaza sin barra lateral propia ni del navegador', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../src/lista.css', import.meta.url), 'utf8')
+  assert.match(css, /scrollbar-width:\s*none/)
+  assert.match(css, /::-webkit-scrollbar\s*\{\s*display:\s*none/)
+  assert.doesNotMatch(css, /overflow:\s*hidden|indicador-lista/)
 })
-test('El indicador respeta la cabecera y el pie, incluso durante el rebote', () => {
-  for (const total of [900, 1200, 25000]) {
-    const primero = indicadorLista(600, total, -10)
-    const mitad = indicadorLista(600, total, (total - 600) / 2)
-    const ultimo = indicadorLista(600, total, total)
-    assert.equal(primero.inicio, 8)
-    assert.equal(ultimo.inicio + ultimo.alto, 592)
-    assert.ok(primero.alto >= 32)
-    assert.ok(Math.abs(mitad.inicio + mitad.alto / 2 - 300) <= .5)
-  }
+test('El degradado queda fijo detrás de la página y coincide con la cabecera', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../src/fondo-fijo.css', import.meta.url), 'utf8')
+  assert.match(css, /body::before\s*\{[^}]*position:\s*fixed/)
+  assert.match(css, /body::before,\s*#root > header,[^}]*var\(--em-degradado\)/)
+  assert.match(css, /mask-image:\s*linear-gradient/)
 })

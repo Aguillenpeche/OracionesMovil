@@ -14,7 +14,7 @@ import { Colecciones, Serie } from './Colecciones'
 import { Boton, I } from './iconos'
 import { Catalogo, MisNotas, Editor, Mini } from './vistas'
 import { Inicio } from './Portada'
-import { IndicadorLista } from './IndicadorLista'
+import './lista.css'
 import { Reproductor, Ajustes, EnCurso, MasOpciones } from './Esencial'
 import { Panel, Apariencia, OpcionesAudio, Calendario, Temporizador, useReloj } from './paneles'
 import { raizLectura } from './lectura'
@@ -24,6 +24,7 @@ import './estilo.css'
 import { Presencia } from './transiciones'
 import { Indicador, usePaso } from './menus/Transiciones'
 import './esencial.css'
+import './fondo-fijo.css'
 import { BotonAa } from './menus/Menus'
 import { VersionElegida } from './menus/Version'
 
@@ -418,7 +419,6 @@ function App() {
           </button>
         )}
       </main>
-      <IndicadorLista ruta={ruta} oculto={!!modal} />
       {(!detalle || mini) && (
         <footer className={detalle ? "breve" : undefined}>
           {mini && <Mini a={a} />}

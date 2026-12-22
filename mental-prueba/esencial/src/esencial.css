@@ -46,22 +46,13 @@
   --linea:#e5ddcd;
   --luz:radial-gradient(ellipse min(85vw,500px) 335px at 91% calc(var(--seguro) + 110px),#a0ecc668,transparent);
 }
-/* El reloj, la cabecera y el fondo comparten el primer color. El degradado
-   comienza después de la zona reservada por el dispositivo. */
-html,body { background-color:var(--cielo) }
-#root { background-color:var(--fondo) }
-#root::before {
-  content:"";
-  position:fixed;
-  z-index:-1;
-  inset:0 0 auto;
-  height:calc(490px + var(--seguro));
-  background:var(--union),var(--luz);
-  pointer-events:none;
+:root {
+  --em-papel: var(--fondo);
+  --em-degradado: var(--union),var(--luz);
 }
 body { letter-spacing:-.018em }
 button,input,textarea { letter-spacing:inherit }
-header { background:var(--union),var(--luz),linear-gradient(var(--fondo),var(--fondo)) var(--cielo);border:0 }
+header { border:0 }
 .barra,.barra.con-audio { height:64px; grid-template-columns:48px minmax(0,1fr) 48px; padding-inline:calc(var(--lado) - 10px) }
 .barra h1 { font-size:clamp(16px,1.08rem,20px);letter-spacing:-.028em;font-weight:720 }
 .portico { padding-left:calc(var(--lado) + 1px) }
@@ -71,14 +62,6 @@ header { background:var(--union),var(--luz),linear-gradient(var(--fondo),var(--f
 .aa { font-size:18px; letter-spacing:-.045em; font-weight:700 }
 .sesion { min-height:42px;border-radius:22px; background:var(--tono) }
 main { padding-block:22px }
-@media not (forced-colors: active) {
-  html, body, main, dialog, textarea { scrollbar-width:none }
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar,
-  main::-webkit-scrollbar,
-  dialog::-webkit-scrollbar,
-  textarea::-webkit-scrollbar { display:none; width:0; height:0 }
-}
 main:is([data-vista=inicio],[data-vista=dia]) { padding-top:clamp(10px,2.2dvh,22px) }
 main[data-vista=player] { padding-top:clamp(20px,5.7dvh,52px) }
 main.detalle { padding-top:22px }

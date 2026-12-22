@@ -1,4 +1,4 @@
-import { IndicadorLista } from './IndicadorLista';
+import './lista.css';
 import { adaptarTeclado } from './Teclado';
 import '../app/borde-ios.js';
 import '../../lector.css';
@@ -484,7 +484,6 @@ function App() {
           </section>
         </Stars.Provider>
       </main>
-      <IndicadorLista ruta={key} />
       </Contexto.Provider>
       <Navegacion
         page={key}

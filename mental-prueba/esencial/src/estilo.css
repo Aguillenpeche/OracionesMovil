@@ -141,7 +141,8 @@ input[type='range'] {
       display: block;
       position: fixed;
       inset: 0 0 auto;
-      height: calc(var(--seguro) + 12px + var(--repintar, 0px));
+      /* El color del reloj no debe cubrir el símbolo de la cabecera. */
+      height: calc(var(--seguro) + 1px + var(--repintar, 0px));
       z-index: 22;
       pointer-events: none;
       background-color: var(--cielo);
@@ -947,6 +948,3 @@ dialog .titular h2 {
 .marca .vela path:first-child {
   fill: #c99a3e;
 }
-
-
-html[data-em-teclado] #root::before { top:var(--em-desfase) }

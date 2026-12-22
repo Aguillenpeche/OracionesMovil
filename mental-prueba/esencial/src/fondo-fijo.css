@@ -1,0 +1,40 @@
+/* El fondo permanece en la ventana aunque la lista tenga muchas pantallas.
+   El documento termina en el color del papel, también durante el rebote. */
+html:root {
+  background-color: var(--em-papel);
+  background-image: linear-gradient(var(--cielo) calc(var(--seguro) + 14px), var(--em-papel) calc(var(--seguro) + 105px));
+  background-size: 100% calc(var(--seguro) + 105px);
+  background-repeat: no-repeat;
+}
+body { background-color: var(--em-papel) }
+body::before {
+  content: "";
+  position: fixed;
+  inset: var(--em-desfase, 0px) 0 0;
+  pointer-events: none;
+  z-index: 0;
+}
+#root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+/* Usar el mismo origen, tamaño y color en la cabecera y en el resto del
+   fondo. Solo se atenúa el borde por el que salen las tarjetas al subir. */
+body::before,
+#root > header,
+#root > header::after {
+  background: var(--em-degradado), var(--em-papel);
+  background-size: 100% calc(490px + var(--seguro));
+  background-repeat: no-repeat;
+}
+#root > header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 100% 0 auto;
+  height: 12px;
+  background-position: 0 calc(0px - var(--alto-cabecera, var(--bar, 64px)));
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
