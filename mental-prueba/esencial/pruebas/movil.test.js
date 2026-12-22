@@ -267,6 +267,6 @@ test('El degradado queda fijo detrás de la página y coincide con la cabecera',
   const { readFileSync } = await import('node:fs')
   const css = readFileSync(new URL('../src/fondo-fijo.css', import.meta.url), 'utf8')
   assert.match(css, /body::before\s*\{[^}]*position:\s*fixed/)
-  assert.match(css, /body::before,\s*#root > header,[^}]*var\(--em-degradado\)/)
-  assert.match(css, /mask-image:\s*linear-gradient/)
+  assert.match(css, /body::before,\s*#root > header.es-bar[^}]*var\(--em-degradado\)/)
+  assert.ok(css.includes('#root > header.es-bar.sube'))
 })

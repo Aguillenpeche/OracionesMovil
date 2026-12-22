@@ -13,22 +13,13 @@ body::before {
   z-index: 1;
   background: transparent;
 }
-/* Usar el mismo origen, tamaño y color en la cabecera y en el resto del
-   fondo. Solo se atenúa el borde por el que salen las tarjetas al subir. */
 body::before,
-#root > header,
-#root > header::after {
+#root > header.es-bar {
   background: var(--em-degradado), linear-gradient(var(--em-papel), var(--em-papel)) var(--cielo);
   background-size: 100% max(100%, calc(490px + var(--seguro)));
   background-repeat: no-repeat;
 }
-#root > header::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: 100% 0 auto;
-  height: 12px;
-  background-position: 0 calc(0px - var(--alto-cabecera, var(--bar, 64px)));
-  -webkit-mask-image: linear-gradient(#000, transparent);
-  mask-image: linear-gradient(#000, transparent);
+#root > header.es-bar.sube {
+  box-shadow: 0 1px var(--linea);
+  background: linear-gradient(var(--cielo) var(--seguro), var(--fondo)) var(--cielo);
 }

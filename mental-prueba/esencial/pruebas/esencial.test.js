@@ -44,15 +44,19 @@ test('El borde, el degradado y el color del navegador comparten el mismo tono in
   assert.ok(index.includes('--cielo:'+m.theme_color))
   assert.doesNotMatch(index,/black-translucent/)
   assert.match(fichero('src/esencial.css'),/--union: linear-gradient\(to bottom, var\(--cielo\)/)
-  assert.match(fichero('src/estilo.css'),/background-color: var\(--cielo\)/)
+  assert.ok(fichero('src/estilo.css').includes('background-color: var(--cielo, #fff)'))
 })
-test('La zona de estado conserva la base de color y los 12 px de la cabecera', () => {
-  const marco = fichero('src/estilo.css')
-  const fondo = fichero('src/fondo-fijo.css')
-  assert.match(marco, /#color-estado,\s*\.color-estado-dialogo\s*\{[^}]*height: calc\(var\(--seguro\) \+ 12px \+ var\(--repintar, 0px\)\);[^}]*background-color: var\(--cielo\)/)
-  assert.match(fondo, /html, body \{ background: var\(--cielo\) \}/)
-  assert.match(fondo, /#root > header::after \{\s*background: [^;]*var\(--cielo\);/)
-  assert.doesNotMatch(fondo, /html:root\s*\{[^}]*background-image/)
+test('El borde del Misal queda fuera del contenido y se adapta al tema', () => {
+  const css = fichero('src/estilo.css')
+  assert.match(css, /@media \(display-mode: standalone\)[^]*#color-estado \{[^}]*height: 12px;[^}]*background-clip: text;/)
+  assert.ok(fichero('src/fondo-fijo.css').includes('html, body { background: var(--cielo) }'))
+  for (const p of ['src/main.jsx','src/index.html']) assert.ok(fichero(p).includes('meta[name=color-scheme]'))
+})
+test('La fila del Misal conserva el orden de Aa y la acción de la derecha', () => {
+  const barra = fichero('src/Cabecera.jsx')
+  assert.match(barra, /<BotonAa [^]*Temporizador de oración/)
+  assert.match(barra, /scrollY > 8/)
+  assert.match(fichero('src/cabecera.css'), /\.es-bar > div \{[^}]*height: 63px;/)
 })
 test('Los botones de pista respetan los límites de la lista', () => {
   assert.deepEqual(siguienteEn(lista,b), { anterior: a, siguiente: c })

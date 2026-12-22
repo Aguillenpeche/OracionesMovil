@@ -77,7 +77,7 @@ html:has(dialog[open]) {
   isolation: isolate;
   min-height: 100vh;
   min-height: 100dvh;
-  padding-top: var(--alto-cabecera, calc(64px + var(--seguro)));
+  padding-top: var(--alto-cabecera, calc(63px + var(--seguro)));
   padding-bottom: var(--alto-pie, 0px);
 }
 #root > audio {
@@ -130,35 +130,20 @@ input[type='range'] {
   --linea: #ddd4c4;
   --calido: #f6e8cd;
 }
-.color-estado-dialogo,
-#color-estado {
-  display: none;
-}
-@media (display-mode: standalone), (pointer:coarse) {
-  @supports (position: fixed) {
-    #color-estado,
-    .color-estado-dialogo {
+.color-estado-dialogo { display: none; }
+@supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
+  @media (display-mode: standalone) {
+    .color-estado-dialogo,
+    #color-estado {
       display: block;
       position: fixed;
       inset: 0 0 auto;
-      height: calc(var(--seguro) + 12px + var(--repintar, 0px));
+      height: 12px;
       z-index: 22;
       pointer-events: none;
-      background-color: var(--cielo);
-    }
-    /* En horizontal y en pantallas bajas, la vela puede comenzar a
-       6,5 px del borde. Mantener el marco sin pintar encima de ella. */
-    @media (max-height: 700px) {
-      #color-estado {
-        padding-bottom: 7px;
-        background-clip: content-box;
-      }
-    }
-    /* Con un diálogo en la capa superior, conservar la referencia de color
-       sin pintar una raya dentro del panel durante su animación. */
-    .color-estado-dialogo {
-      -webkit-background-clip:text;
-      background-clip:text;
+      background-color: var(--cielo, #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
     }
   }
 }
@@ -250,16 +235,10 @@ svg {
 .sec:enabled:active {
   background-color: var(--tono);
 }
-header,
 footer {
   z-index: 5;
   background-color: var(--fondo);
 }
-header {
-  border-bottom: 1px solid var(--linea);
-  padding-top: var(--seguro);
-}
-.barra,
 .sesion,
 main,
 .mini,
@@ -267,34 +246,6 @@ nav {
   max-width: var(--ancho);
   margin-inline: auto;
 }
-.barra {
-  height: 60px;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
-  align-items: center;
-  padding: 0 calc(var(--lado) - 5px);
-}
-.barra.con-audio {
-  grid-template-columns: 89px minmax(0, 1fr) 89px;
-}
-.barra.con-audio .herramientas {
-  gap: 0;
-}
-.barra h1 {
-  font-size: clamp(17px, 1.22rem, 22px);
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.portico {
-  display: flex;
-  justify-content: space-between;
-  padding-left: var(--lado);
-  padding-right: calc(var(--lado) - 5px); /* Aa en el mismo sitio que en las demás pantallas */
-}
-.marca,
-.herramientas,
 .titular,
 .pareja,
 .ficha,
@@ -306,26 +257,6 @@ nav {
   align-items: center;
   justify-content: space-between;
 }
-.marca {
-  gap: 8px;
-  font-size: clamp(18px, 5.55vw, 22px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
-}
-.marca .vela {
-  width: 20px;
-  height: 32px;
-  flex: none;
-}
-.marca em {
-  font-style: normal;
-  color: var(--oro);
-}
-.herramientas {
-  justify-content: flex-end;
-  gap: 1px;
-}
 .redondo {
   position: relative;
 }
@@ -335,10 +266,6 @@ nav {
   inset: 3px;
   border: 1px solid var(--linea);
   border-radius: 50%;
-}
-.aa {
-  font-size: 16px;
-  letter-spacing: -0.03em;
 }
 .sesion {
   width: 100%;
@@ -441,12 +368,12 @@ main.detalle:not(.conmini) {
 }
 nav button,
 .mini button,
-.barra button {
+.es-bar button {
   touch-action: manipulation;
 }
 nav button > *,
 .mini button > *,
-.barra button > * {
+.es-bar button > * {
   pointer-events: none;
 }
 .buscador,
@@ -796,9 +723,6 @@ legend {
   :root {
     --lado: 24px;
   }
-  .barra {
-    height: 68px;
-  }
   dialog {
     margin: auto;
     border-radius: 23px;
@@ -851,9 +775,6 @@ dialog .titular h2 {
   margin-left: 4px;
 }
 @media (max-height: 460px) {
-  .barra {
-    height: 48px;
-  }
   nav {
     height: 49px;
   }
@@ -947,11 +868,4 @@ dialog .titular h2 {
   .grupo.fondos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-}
-
-.marca .vela {
-  color: var(--app);
-}
-.marca .vela path:first-child {
-  fill: #c99a3e;
 }
