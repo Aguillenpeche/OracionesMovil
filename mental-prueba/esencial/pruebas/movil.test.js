@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { configurarGestos } from '../src/movil.js'
 import { consultar } from '../src/actualizaciones.js'
 import { reemplazar, validarCopia } from '../src/copias.js'
+import { aplicarLectura, tamanoLectura, raizLectura } from '../src/lectura.js'
 import { cifrar, descifrar } from '../src/archivo.js'
 import { rotar } from '../src/historial.js'
 import inicial from '../src/inicial.json' with { type: 'json' }
@@ -56,6 +57,32 @@ test('La confirmación de la versión tiene un límite aunque no conteste el nav
   }
   assert.deepEqual(await consultar(servicio, datos), { ok: true })
 })
+test('Cambiar el fondo conserva la medida exacta de las copias antiguas', () => {
+  for (const letra of [0,1,2]) {
+    const antes = { letra, tema:2 }
+    const actualizado = aplicarLectura(antes, tamanoLectura(antes), 1, true)
+    const { aspecto } = validarCopia({ ...ejemplo(), aspecto:actualizado })
+    assert.equal(raizLectura(aspecto), [16,18,20][letra])
+    assert.equal(tamanoLectura(aspecto), [20,23,25][letra])
+    assert.equal(aspecto.tema, 1)
+  }
+})
+
+test('Los 14 tamaños de Aa, la alineación y el interlineado se pueden restaurar', () => {
+  let anterior = { letra:0, tema:2, linea:1.85 }
+  for (let n=18; n<=31; n++) {
+    const prefs = aplicarLectura(anterior, n, 3, false)
+    const { aspecto } = validarCopia({ ...ejemplo(), aspecto:prefs })
+    assert.deepEqual(aspecto, prefs)
+    assert.equal(tamanoLectura(aspecto), n)
+    if(n>18) assert.ok(raizLectura(aspecto)>raizLectura(anterior))
+    anterior = aspecto
+  }
+  for (const cambio of [{tamano:17},{tamano:32},{tamano:20.1},{linea:9},{justificado:0}]) {
+    assert.throws(() => validarCopia({ ...ejemplo(), aspecto:{...anterior,...cambio} }))
+  }
+})
+
 function ejemplo() {
   const e = structuredClone(inicial[0])
   return {

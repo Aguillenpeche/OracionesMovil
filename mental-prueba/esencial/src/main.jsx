@@ -15,12 +15,15 @@ import { Catalogo, MisNotas, Editor, Mini } from './vistas'
 import { Inicio } from './Portada'
 import { IndicadorLista } from './IndicadorLista'
 import { Reproductor, Ajustes, EnCurso, MasOpciones } from './Esencial'
-import { Panel, Apariencia, Calendario, Temporizador, useReloj } from './paneles'
+import { Panel, Apariencia, OpcionesAudio, Calendario, Temporizador, useReloj } from './paneles'
+import { raizLectura } from './lectura'
 import { Copias, useHistorial } from './Copias'
 import { guardarCopia } from './copias'
 import './estilo.css'
 import { Presencia, usePaso } from './transiciones'
 import './esencial.css'
+import { BotonAa } from './menus/Menus'
+import { VersionElegida } from './menus/Version'
 
 const tabs = [
   ['inicio', 'Hoy'],
@@ -41,7 +44,6 @@ const titulos = Object.fromEntries([
 const titulosPanel = {
   opciones: 'Meditación',
   reloj: 'Tiempo de oración',
-  aa: 'Aspecto',
   calendario: 'Calendario',
   velocidad: 'Velocidad',
   borrar: 'Eliminar nota',
@@ -184,7 +186,10 @@ function App() {
     fallar(!anotar(nuevas))
   }
   useLayoutEffect(() => {
-    document.documentElement.dataset.letra = prefs.letra
+    const estilo = document.documentElement.style
+    estilo.fontSize = raizLectura(prefs) + 'px'
+    estilo.setProperty('--interlineado-notas', String(prefs.linea ?? 1.62))
+    estilo.setProperty('--alinear-notas', prefs.justificado === false ? 'left' : 'justify')
     document.documentElement.dataset.tema = prefs.tema
     const tema = matchMedia('(prefers-color-scheme: dark)')
     const adaptar = () => {
@@ -340,7 +345,7 @@ function App() {
           )}
           <div className="herramientas">
             {vista === 'inicio' && <Boton label="Temporizador de oración" n="tiempo" size={23} onClick={() => panel('reloj')} />}
-            {!player && <button className="icono aa" aria-label="Aspecto y tamaño de letra" onClick={() => panel('aa')}>Aa</button>}
+            {!player && <BotonAa clase="icono" abierto={modal==='aa'} abrir={() => panel('aa')}/>}
             {player && <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />}
           </div>
         </div>
@@ -417,18 +422,16 @@ function App() {
           )}
         </footer>
       )}
+      {modal==='aa' && <Apariencia prefs={prefs} poner={preferir} cerrar={salirPanel} mas={() => panel('audioLectura')}/>}
+      {modal==='audioLectura' && <OpcionesAudio prefs={prefs} poner={preferir} cerrar={salirPanel}
+        velocidad={() => panel('velocidad')}
+        ajustes={vista==='ajustes' ? null : () => ir({vista:'ajustes'})}
+        copias={vista==='copias' ? null : () => ir({vista:'copias'})}/>}
+      {modal==='version' && <VersionElegida cerrar={salirPanel} ocupada={p.activo || r.marcha}/>}
       <Presencia>
-        {modal && (
+        {modal && modal!=='aa' && modal!=='audioLectura' && modal!=='version' && (
           <Panel key={modal} titulo={titulosPanel[modal]} cerrar={salirPanel} clase={modal}>
             {modal === 'opciones' && opcion && <MasOpciones a={a} e={opcion} cerrar={cerrar} />}
-            {modal === 'aa' && (
-              <Apariencia
-                prefs={prefs}
-                poner={preferir}
-                ajustes={vista === 'ajustes' ? null : () => ir({ vista: 'ajustes' })}
-                copias={vista === 'copias' ? null : () => ir({ vista: 'copias' })}
-              />
-            )}
             {modal === 'calendario' && (
               <Calendario
                 lista={vista === 'estrella' ? lista.filter((x) => favs[x.id]) : lista}

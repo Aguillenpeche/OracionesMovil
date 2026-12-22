@@ -57,12 +57,26 @@ export function episodio(id, e) {
 export function validarCopia(d) {
   const { letra, tema } = d.aspecto
   verificar([0, 1, 2].includes(letra) && [0, 1, 2, 3].includes(tema))
+  const aspecto = { letra, tema }
+  const { tamano, justificado, linea } = d.aspecto
+  if (tamano !== undefined) {
+    verificar(Number.isInteger(tamano) && tamano >= 18 && tamano <= 31)
+    aspecto.tamano = tamano
+  }
+  if (justificado !== undefined) {
+    verificar(typeof justificado === 'boolean')
+    aspecto.justificado = justificado
+  }
+  if (linea !== undefined) {
+    verificar([1.45, 1.62, 1.85].includes(linea))
+    aspecto.linea = linea
+  }
   const favoritas = mapa(d.favoritas, episodio)
   const notas = mapa(d.notas, (id, n) => {
     verificar(typeof n.texto === 'string' && Number.isSafeInteger(n.cuando) && n.cuando > 0)
     return { e: episodio(id, n.e), texto: n.texto, cuando: n.cuando }
   })
-  return { notas, favoritas, aspecto: { letra, tema } }
+  return { notas, favoritas, aspecto }
 }
 
 // Se escribe primero una copia de seguridad. Si no queda espacio para el

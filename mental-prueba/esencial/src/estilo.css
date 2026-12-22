@@ -28,12 +28,6 @@
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
-:root[data-letra='1'] {
-  font-size: 18px;
-}
-:root[data-letra='2'] {
-  font-size: 20px;
-}
 :root[data-tema='1'] {
   --fondo: #111e2a;
   --texto: #f3f5fc;

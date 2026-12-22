@@ -3,7 +3,8 @@ import { Boton, I } from './iconos'
 import { hoy, fechaLocal, fechaLarga, dia, reloj } from './canales'
 import { iniciar, pausa, restante } from './tiempo'
 import { useDatos } from './almacen'
-import { version } from '../package.json'
+import { PanelAa, Enlace, Hoja, Interlineado } from './menus/Menus'
+import { aplicarLectura, tamanoLectura } from './lectura'
 
 export function Panel({ titulo, cerrar, children, clase = '', retirando = false }) {
   const ref = useRef(null)
@@ -49,41 +50,20 @@ export function Panel({ titulo, cerrar, children, clase = '', retirando = false 
   )
 }
 
-export function Apariencia({ prefs, poner, copias, ajustes }) {
-  return (
-    <>
-      {[
-        ['letra', 'Tamaño de letra', ['Normal', 'Grande', 'Muy grande']],
-        // Se guarda el número de siempre (0 Blanco, 1 Noche, 2 Auto, 3 Claro); se muestra en el orden de las otras apps.
-        ['tema', 'Aspecto', [[2, 'Auto'], [0, 'Blanco'], [3, 'Claro'], [1, 'Noche']]],
-      ].map(([k, titulo, opciones]) => (
-        <fieldset key={k}>
-          <legend>{titulo}</legend>
-          <div className={k === 'tema' ? 'grupo fondos' : 'grupo'}>
-            {opciones.map((op, i) => {
-              const [v, nombre] = Array.isArray(op) ? op : [i, op]
-              return (
-                <button key={v} aria-pressed={v === prefs[k]} onClick={() => poner({ ...prefs, [k]: v })}>
-                  {nombre}
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
-      ))}
-      {ajustes && (
-        <button className="sec a-copias" onClick={ajustes}>
-          Ajustes <I n="ir" size={18} />
-        </button>
-      )}
-      {copias && (
-        <button className="sec a-copias" onClick={copias}>
-          Copias de seguridad <I n="ir" size={18} />
-        </button>
-      )}
-      <p className="version">Oración mental · {version}</p>
-    </>
-  )
+const fondos = ['blanco','noche','auto','claro']
+export function Apariencia({ prefs, poner, mas, cerrar }) {
+  return <PanelAa tamano={tamanoLectura(prefs)} justificado={prefs.justificado ?? true}
+    fondo={fondos[prefs.tema]} cerrar={cerrar} mas={mas} tituloVoz="Interlineado y audio"
+    aplicar={({tamano, fondo, justificado}) => poner(aplicarLectura(prefs,tamano,fondos.indexOf(fondo),justificado))}/>
+}
+
+export function OpcionesAudio({ prefs, poner, velocidad, copias, ajustes, cerrar }) {
+  return <Hoja titulo="Interlineado y audio" cerrar={cerrar}>
+    <Interlineado valor={prefs.linea ?? 1.62} cambiar={linea => poner({...prefs,linea})}/>
+    <Enlace texto="Velocidad de reproducción" abrir={velocidad}/>
+    {ajustes && <Enlace texto="Ajustes" abrir={ajustes}/>}
+    {copias && <Enlace texto="Copias de seguridad" abrir={copias}/>}
+  </Hoja>
 }
 
 export function Calendario({ lista, fecha, elegir }) {

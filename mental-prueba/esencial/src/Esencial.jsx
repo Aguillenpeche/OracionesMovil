@@ -1,3 +1,4 @@
+import { AjustesLectura, Grupo, Fila as Opcion } from './menus/Menus'
 import { useMemo, useState } from 'react'
 import { I, Boton } from './iconos'
 import { tituloFuente, reloj } from './canales'
@@ -86,22 +87,21 @@ export function EnCurso({ a }) {
     <p className="intro">No tienes otras meditaciones a medias.</p>
 }
 export function Ajustes({ a }) {
-  return (
-    <>
-      <div className="titulo-lista"><h2>Personalización</h2></div>
-      <Fila icono="ajustes" titulo="Aspecto y tamaño de letra" abrir={() => a.panel('aa')}/>
-      <Fila icono="reloj" titulo="Temporizador" abrir={() => a.panel('reloj')}/>
-      <Fila icono="ondas" titulo="Velocidad de reproducción" detalle={ritmo(a.p)} abrir={() => a.panel('velocidad')}/>
-      <div className="titulo-lista"><h2>Biblioteca</h2></div>
-      <Fila icono="notas" titulo="Mis notas" abrir={() => a.pestana('notas')}/>
-      <Fila icono="ondas" titulo="Seguir escuchando" abrir={() => a.ir({vista:'curso'})}/>
-      <Fila icono="calendario" titulo="Meditaciones por fecha" abrir={() => a.panel('calendario')}/>
-      <Fila icono="especiales" titulo="Copias de seguridad" abrir={() => a.ir({vista:'copias'})}/>
-      <p className="version">Oración mental · Esencial<br/>Prueba {version}</p>
-      <p className="pista centro">Las notas, las favoritas y la escucha de esta prueba se guardan por separado en este dispositivo.</p>
-    </>
-  )
+  return <AjustesLectura letra={() => a.panel('aa')} copias={() => a.ir({vista:'copias'})}
+    voz={() => a.panel('audioLectura')} tituloVoz="Interlineado y audio"
+    actualizar={() => a.panel('version')} version={version}>
+    <Grupo titulo="Audio">
+      <Opcion icono="reloj" texto="Temporizador" abrir={() => a.panel('reloj')}/>
+      <Opcion icono="ondas" texto="Velocidad de reproducción" detalle={ritmo(a.p)} abrir={() => a.panel('velocidad')}/>
+    </Grupo>
+    <Grupo titulo="Biblioteca">
+      <Opcion icono="nota" texto="Mis notas" abrir={() => a.pestana('notas')}/>
+      <Opcion icono="auriculares" texto="Seguir escuchando" abrir={() => a.ir({vista:'curso'})}/>
+      <Opcion icono="calendario" texto="Meditaciones por fecha" abrir={() => a.panel('calendario')}/>
+    </Grupo>
+  </AjustesLectura>
 }
+
 export function Reproductor({ a,e }) {
   const { p } = a
   const ruta = useMemo(() => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista,e),[e,a.lista,a.biblioteca])

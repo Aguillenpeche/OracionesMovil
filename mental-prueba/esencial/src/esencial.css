@@ -228,6 +228,13 @@ nav button[aria-current] svg { stroke-width:2.1 }
 .resultado { margin-top:0 }
 .resultado h3 { color:var(--verde);margin-top:25px }
 .apunte {background:var(--manta)}
+.editor textarea, .apunte > span:nth-child(3) {
+  text-align:var(--alinear-notas,justify);
+  text-align-last:auto;
+  line-height:var(--interlineado-notas,1.62);
+  -webkit-hyphens:auto;
+  hyphens:auto;
+}
 .autor {font-weight:650;color:var(--verde);font-size:.93rem}
 .editor h2 { margin-block:10px;font-size:1.58rem }
 dialog .fila { min-height:53px }

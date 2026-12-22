@@ -5,7 +5,7 @@ import '../app/react.css';
 import '../app/copias.css';
 import '../app/vida.css';
 import '../app/color-app.css';
-import { Contexto, type Vida } from '../app/vida';
+import { Contexto, momentos, type Vida } from '../app/vida';
 import { Plan, Personalizar } from '../app/ui/hoy';
 import { Coleccion, EditarPropia, TextoPropio } from '../app/ui/coleccion';
 import { Rosario, Misterio } from '../app/ui/misterios';
@@ -30,7 +30,13 @@ import {
 } from '../app/datos';
 import { now } from '../../utilidades.js';
 import { useNavigation } from '../app/navegacion';
-import { Ajustes } from '../app/ui/barras';
+import { PanelLibro, AjustesLectura, Grupo, Fila } from './menus/Menus';
+import { PanelVoz } from './menus/Voz';
+import { apple } from '../app/modelo';
+import { SCREEN_READER } from '../app/voz.js';
+import { VersionElegida } from './menus/Version';
+import { version } from '../package.json';
+import { titles } from '../app/modelo';
 import { Cabecera, Navegacion, EnlaceMenu } from './Barras';
 import { Portada } from './Portada';
 import { Capitulo, Stars, Buscar } from '../app/ui/paginas';
@@ -38,12 +44,13 @@ import { Intenciones } from '../app/ui/intenciones';
 
 import { Dialogo } from '../app/ui/dialogos';
 import { Button, LinkRow } from '../app/ui/elementos';
-import { useVoice, Reproductor, VozAvanzada } from '../app/ui/voz';
+import { useVoice, Reproductor } from '../app/ui/voz';
 import { Instalar, useInstall } from '../app/ui/instalar';
 
 import './estilo.css';
 
 configurarGestos(window);
+titles.ajustes = 'Ajustes';
 
 function useKeepAwake(active: boolean) {
   useEffect(() => {
@@ -93,6 +100,7 @@ if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados
 function App() {
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [panel, setPanel] = useState(false);
+  const [versionAbierta, verVersion] = useState(false);
   const [focus, setFocus] = useState(false);
   const [message, setMessage] = useState('');
   const [prefs, setPrefs] = useState<Prefs>(() => ({ ...defaults, ...guardados, theme }));
@@ -161,6 +169,7 @@ function App() {
   function open(name: DialogName | null) {
     voice.player.stopPreview();
     setPanel(false);
+    verVersion(false);
     if (name === 'more') setActive(nav.entry()?.href || '');
     if (name === 'copy') setSource(previous(data.day, valid));
     setDialog(name);
@@ -225,10 +234,8 @@ function App() {
     anchor.current = null;
   }, [prefs, focus, puedeOrar, fondo]);
   useEffect(() => {
-    const click = (e: PointerEvent) => {
-      if (e.target instanceof Element && !e.target.closest('#ajustes,.aa')) setPanel(false);
-    };
     const handle = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog.em-hoja[open]')) return;
       if (focus && ['Escape','Enter','Tab',' '].includes(e.key)) {
         if(e.key!=='Tab')e.preventDefault();
         concentrar(false);return;
@@ -248,11 +255,9 @@ function App() {
       e.preventDefault();e.stopPropagation();concentrar(false);
     };
     if(focus) document.addEventListener('click', volver, true);
-    document.addEventListener('pointerdown', click);
     document.addEventListener('keydown', handle);
     return () => {
       document.removeEventListener('click', volver, true);
-      document.removeEventListener('pointerdown', click);
       document.removeEventListener('keydown', handle);
     };
   }, [dialog, panel, voice.player, key, focus]);
@@ -311,6 +316,7 @@ function App() {
             Copiar favoritas e intenciones
           </Button>
         )}
+        {key !== 'ajustes' && <EnlaceMenu to="ajustes">Ajustes</EnlaceMenu>}
         {key !== 'plan' && <EnlaceMenu to="plan">Mi plan de vida</EnlaceMenu>}
         {key !== 'buscar' && <EnlaceMenu to="buscar">Buscar una oración</EnlaceMenu>}
         {key !== 'favoritas' && <EnlaceMenu to="favoritas">Favoritas</EnlaceMenu>}
@@ -380,8 +386,6 @@ function App() {
             {title}
           </LinkRow>
         ));
-      case 'advanced':
-        return <VozAvanzada prefs={prefs} change={change} voice={voice} close={close} />;
       case 'screen':
         return (
           <>
@@ -420,9 +424,11 @@ function App() {
         panel={panel}
         toggle={() => setPanel(!panel)}
       />
-      <Presencia>
-        {panel && <Ajustes prefs={prefs} change={change} advanced={() => open('advanced')} />}
-      </Presencia>
+      {panel && <PanelLibro prefs={prefs} change={change} cerrar={close} mas={() => open('advanced')}/>}
+      {versionAbierta && <VersionElegida cerrar={close} ocupada={voice.playback!=='idle'}/>}
+      {dialog==='advanced' && <PanelVoz prefs={prefs} cambiar={change} cerrar={close}
+        pantalla={apple ? {id:SCREEN_READER, equipo:apple} : undefined}
+        prueba={voice.preview} probar={voice.player.testVoice}/>}
       <Contexto.Provider value={{data,guardar,ir:nav.go,aviso:notify}}>
       <main id="contenido" tabIndex={-1}>
         <Stars.Provider value={{ items: data.favorites, toggle: toggleFavorite }}>
@@ -438,6 +444,19 @@ function App() {
                 resume={nav.resume}
                 install={app.installed ? undefined : () => open('install')}
               />
+            ) : key === 'ajustes' ? (
+              <AjustesLectura letra={() => setPanel(true)} voz={() => open('advanced')}
+                copias={() => open('copias')} instalar={() => open('install')}
+                actualizar={() => verVersion(true)} version={version}>
+                <Grupo titulo="Oración">
+                  <Fila icono="calendario" texto="Mi plan de vida" abrir={() => nav.go('plan')}/>
+                  {copy && <Fila icono="copia" texto="Copiar favoritas e intenciones" abrir={copy}/>}
+                </Grupo>
+                <Grupo titulo="Accesos de la portada">
+                  {momentos.map((texto,i) => <Fila key={texto} icono="ajustes" texto={texto}
+                    abrir={() => nav.go('personalizar/'+i)}/>)}
+                </Grupo>
+              </AjustesLectura>
             ) : key === 'rosario' ? (
               <Rosario/>
             ) : key === 'plan' ? <Plan/>
@@ -478,7 +497,7 @@ function App() {
         {message}
       </div>
       <Presencia>
-        {dialog && (
+        {dialog && dialog !== 'advanced' && (
           <Dialogo name={dialog} close={close}>
             {content()}
           </Dialogo>

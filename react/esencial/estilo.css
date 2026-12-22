@@ -118,14 +118,6 @@ html body main#contenido,html body.home main#contenido {
   font:800 clamp(16px,4.75vw,20px)/1.2 var(--fu);letter-spacing:-.048em;
 }
 .marca-libro svg {width:23px;height:26px;flex:none;color:var(--app)}
-#ajustes {
-  top:calc(var(--top) + 58px);right:max(12px,(100vw - var(--ancho))/2 + 12px);
-  max-height:calc(100dvh - var(--top) - 76px);overflow-y:auto;overscroll-behavior:contain;
-}
-#ajustes :is(.row,button) {align-items:center}
-#ajustes .row button {padding-inline:3px}
-#ajustes button {text-align:center}
-#ajustes .avanzado {text-align:left}
 #dialogo .indice-link>.ico {align-self:center;flex-shrink:0}
 #dialogo .indice-link {align-items:center}
 #dialogo .indice-link>span {min-width:0}

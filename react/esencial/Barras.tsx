@@ -1,3 +1,4 @@
+import { BotonAa } from './menus/Menus';
 import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { audio, book, type DialogName } from '../app/modelo';
 import { Icon, Dibujo } from '../app/ui/elementos';
@@ -15,7 +16,11 @@ export function Cabecera({title,back,panel,toggle,open}:ComponentProps<typeof Ca
   return <header id="barra" className={'cab-libro'+(!back?' es-inicio':'')} ref={ref}>
     <div>
       {back ? <>
-        <a className="back" href={'#'+back[0]} aria-label="Volver"><Icon name="chevron-left"/></a>
+        <a className="back" href={'#'+back[0]} aria-label="Volver" onClick={e=>{
+          if(history.state?.from && (title==='Ajustes' || history.state.from==='ajustes')){
+            e.preventDefault(); history.back();
+          }
+        }}><Icon name="chevron-left"/></a>
         <span className="tit-centro">{title}</span>
       </> : <a className="marca-libro" href="#index" aria-label="Libro de oraciones, portada">
         <svg viewBox="10 2 80 88" aria-hidden="true" fill="none" stroke="currentColor"
@@ -25,7 +30,7 @@ export function Cabecera({title,back,panel,toggle,open}:ComponentProps<typeof Ca
         </svg>
         <span>Libro de oraciones</span>
       </a>}
-      <button className="aa" onClick={toggle} aria-label="Tamaño de letra y fondo" aria-expanded={panel} aria-controls="ajustes">Aa</button>
+      <BotonAa abierto={panel} abrir={toggle}/>
       <button onClick={()=>open('more')} aria-label="Más opciones" aria-haspopup="dialog"><Icon name="ellipsis"/></button>
     </div>
   </header>
@@ -45,7 +50,7 @@ const tabs=book.tabs.map(t=>t.href==='index'
 export function Navegacion({page,reading,focus,toggle,open,voice}:Props) {
   const tab=page==='guia' || page==='c10' ? 'rosario'
     : page==='editar'||page==='propia' ? 'favoritas'
-    : reading||page==='plan'||page==='personalizar' ? 'index' : page;
+    : reading||page==='plan'||page==='personalizar'||page==='ajustes' ? 'index' : page;
   const indice=tabs.findIndex(t=>t.href===tab);
   const propia=page==='propia';
   const suena=voice.playback!=='idle';
@@ -74,7 +79,7 @@ export function Navegacion({page,reading,focus,toggle,open,voice}:Props) {
 export function EnlaceMenu({to,children}:{to:string;children:React.ReactNode}) {
   const d=book.tabs.find(t=>t.href===to)?.d;
   return <a className="indice-link" href={'#'+to}>
-    {d?<Dibujo ico d={d}/>:<Icon name={to==='plan'?'calendar-check':to==='guia'?'list':'bookmark'}/>}
+    {d?<Dibujo ico d={d}/>:<Icon name={to==='ajustes'?'settings-2':to==='plan'?'calendar-check':to==='guia'?'list':'bookmark'}/>}
     <span>{children}</span><Icon name="chevron-right"/>
   </a>;
 }
