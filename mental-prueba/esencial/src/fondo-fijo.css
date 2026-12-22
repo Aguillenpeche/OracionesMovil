@@ -1,12 +1,6 @@
-/* El fondo permanece en la ventana aunque la lista tenga muchas pantallas.
-   El documento termina en el color del papel, también durante el rebote. */
-html:root {
-  background-color: var(--em-papel);
-  background-image: linear-gradient(var(--cielo) calc(var(--seguro) + 14px), var(--em-papel) calc(var(--seguro) + 105px));
-  background-size: 100% calc(var(--seguro) + 105px);
-  background-repeat: no-repeat;
-}
-body { background-color: var(--em-papel) }
+/* Mantener el color de la zona del reloj desde el primer fotograma.
+   El degradado se pinta en una capa fija, sin desplazarlo con la lista. */
+html, body { background: var(--cielo) }
 body::before {
   content: "";
   position: fixed;
@@ -24,8 +18,8 @@ body::before {
 body::before,
 #root > header,
 #root > header::after {
-  background: var(--em-degradado), var(--em-papel);
-  background-size: 100% calc(490px + var(--seguro));
+  background: var(--em-degradado), linear-gradient(var(--em-papel), var(--em-papel)) var(--cielo);
+  background-size: 100% max(100%, calc(490px + var(--seguro)));
   background-repeat: no-repeat;
 }
 #root > header::after {

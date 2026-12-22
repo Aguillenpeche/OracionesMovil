@@ -141,11 +141,18 @@ input[type='range'] {
       display: block;
       position: fixed;
       inset: 0 0 auto;
-      /* El color del reloj no debe cubrir el símbolo de la cabecera. */
-      height: calc(var(--seguro) + 1px + var(--repintar, 0px));
+      height: calc(var(--seguro) + 12px + var(--repintar, 0px));
       z-index: 22;
       pointer-events: none;
       background-color: var(--cielo);
+    }
+    /* En horizontal y en pantallas bajas, la vela puede comenzar a
+       6,5 px del borde. Mantener el marco sin pintar encima de ella. */
+    @media (max-height: 700px) {
+      #color-estado {
+        padding-bottom: 7px;
+        background-clip: content-box;
+      }
     }
     /* Con un diálogo en la capa superior, conservar la referencia de color
        sin pintar una raya dentro del panel durante su animación. */

@@ -46,6 +46,14 @@ test('El borde, el degradado y el color del navegador comparten el mismo tono in
   assert.match(fichero('src/esencial.css'),/--union: linear-gradient\(to bottom, var\(--cielo\)/)
   assert.match(fichero('src/estilo.css'),/background-color: var\(--cielo\)/)
 })
+test('La zona de estado conserva la base de color y los 12 px de la cabecera', () => {
+  const marco = fichero('src/estilo.css')
+  const fondo = fichero('src/fondo-fijo.css')
+  assert.match(marco, /#color-estado,\s*\.color-estado-dialogo\s*\{[^}]*height: calc\(var\(--seguro\) \+ 12px \+ var\(--repintar, 0px\)\);[^}]*background-color: var\(--cielo\)/)
+  assert.match(fondo, /html, body \{ background: var\(--cielo\) \}/)
+  assert.match(fondo, /#root > header::after \{\s*background: [^;]*var\(--cielo\);/)
+  assert.doesNotMatch(fondo, /html:root\s*\{[^}]*background-image/)
+})
 test('Los botones de pista respetan los límites de la lista', () => {
   assert.deepEqual(siguienteEn(lista,b), { anterior: a, siguiente: c })
   assert.equal(siguienteEn(lista,a).anterior, undefined)
