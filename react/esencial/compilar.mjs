@@ -39,7 +39,7 @@ await build({
     load(id) {
       if (id !== resolve('package.json')) return;
       const pkg = JSON.parse(readFileSync(id, 'utf8'));
-      pkg.version += '-esencial.6';
+      pkg.version += '-esencial.7';
       return JSON.stringify(pkg);
     },
     transformIndexHtml: {

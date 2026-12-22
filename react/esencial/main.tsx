@@ -1,3 +1,4 @@
+import { adaptarTeclado } from './Teclado';
 import '../app/borde-ios.js';
 import '../../lector.css';
 import '../../movil.css';
@@ -506,4 +507,5 @@ function App() {
     </div>
   );
 }
+adaptarTeclado();
 createRoot(document.getElementById('app')!).render(<App />);

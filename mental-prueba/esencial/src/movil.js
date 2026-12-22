@@ -75,43 +75,6 @@ function protegerBotones(doc) {
   }, true)
 }
 
-// Las barras pertenecen al marco de la app. Solo el teclado puede reducirlo.
-// La barra de direcciones, el giro y las áreas seguras los gestiona CSS.
-export function adaptarTeclado() {
-  const vv = window.visualViewport
-  if (!vv) return
-  const root = document.documentElement
-  let cuadro
-  function ajustar() {
-    cuadro = 0
-    const campo = document.activeElement
-    const abierto = campoEditable(campo) && Math.abs(window.innerWidth - vv.width) < 2 &&
-      window.innerHeight - vv.height > 100 && vv.scale === 1
-    if (abierto) {
-      root.dataset.teclado = 'si'
-      root.style.setProperty('--alto-visible', Math.round(vv.height) + 'px')
-      root.style.setProperty('--desfase', Math.round(vv.offsetTop) + 'px')
-      const lista = campo.closest('main')
-      if (lista) {
-        const marco = lista.getBoundingClientRect(),
-          r = campo.getBoundingClientRect()
-        if (r.top < marco.top || r.bottom > marco.bottom) campo.scrollIntoView({ block: 'nearest' })
-      }
-    } else if (root.dataset.teclado) {
-      delete root.dataset.teclado
-      root.style.removeProperty('--alto-visible')
-      root.style.removeProperty('--desfase')
-    }
-  }
-  function pedir() {
-    if (!cuadro) cuadro = requestAnimationFrame(ajustar)
-  }
-  for (const tipo of ['resize', 'scroll']) vv.addEventListener(tipo, pedir, { passive: true })
-  for (const tipo of ['focusin', 'focusout', 'visibilitychange']) document.addEventListener(tipo, pedir)
-  for (const tipo of ['pageshow', 'resize', 'orientationchange'])
-    window.addEventListener(tipo, pedir, { passive: true })
-}
-
 // Un toque válido en una pestaña se resuelve al levantar el dedo, aunque
 // el navegador omita el clic sintetizado mientras cambia el reproductor.
 // Solo se sustituye ese clic. El teclado y el ratón usan el botón nativo.

@@ -123,9 +123,9 @@ html[data-inicio-movil]:has(dialog[open]) {
   overflow: hidden;
 }
 :root[data-teclado] #root {
-  top: var(--desfase);
+  top: var(--em-desfase);
   bottom: auto;
-  height: var(--alto-visible);
+  height: var(--em-visible);
 }
 :root[data-teclado] footer {
   display: none;
@@ -137,7 +137,7 @@ html[data-inicio-movil]:has(dialog[open]) {
   padding-block: 10px 24px;
 }
 :root[data-teclado] .editor textarea {
-  height: clamp(100px, calc(var(--alto-visible) - 235px), 350px);
+  height: clamp(100px, calc(var(--em-visible) - 235px), 350px);
   min-height: 84px;
 }
 :where(html, body, body *) {
@@ -985,3 +985,5 @@ dialog .titular h2 {
   fill: #c99a3e;
 }
 
+
+html[data-em-teclado="marco"] #root::before { position:absolute }

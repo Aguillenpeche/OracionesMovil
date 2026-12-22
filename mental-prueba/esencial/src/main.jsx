@@ -1,6 +1,7 @@
+import { adaptarTeclado } from './Teclado';
 import './borde-ios.js'
 import { prepararPantallas } from './arranque'
-import { configurarGestos, adaptarTeclado, prepararMenu } from './movil'
+import { configurarGestos, prepararMenu } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
 import { vigilar } from './actualizaciones'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
@@ -496,5 +497,5 @@ function App() {
   )
 }
 configurarGestos(document)
-adaptarTeclado()
+adaptarTeclado(true)
 createRoot(document.getElementById('root')).render(<App />)
