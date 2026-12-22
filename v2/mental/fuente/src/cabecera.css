@@ -1,0 +1,4 @@
+/* El símbolo conserva las proporciones de la vela de la portada. */
+.es-bar .vela { width:20px; height:32px }
+.es-bar .vela path:first-child { fill:#c99a3e }
+@media (max-width:365px) { .es-bar .vela { width:18px; height:29px } }

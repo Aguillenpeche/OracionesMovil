@@ -1,0 +1,138 @@
+/* El indicador ocupa la misma columna que la pestaña incluso tras un giro. */
+nav .indicador {
+  position: absolute;
+  pointer-events: none;
+  top: -1px;
+  left: var(--inicio-nav);
+  height: 3px;
+  width: calc((100% - var(--inicio-nav) - var(--fin-nav)) / 4);
+}
+nav .indicador::before {
+  content: '';
+  display: block;
+  width: min(46px, 70%);
+  margin: auto;
+  height: 100%;
+  border-radius: 0 0 3px 3px;
+  background: var(--oro);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --curva: cubic-bezier(0.22, 0.75, 0.22, 1);
+  }
+  .barra h1,
+  .marca {
+    animation: titulo 190ms ease-out;
+  }
+  .mini,
+  .sesion,
+  .aviso-estado,
+  .resultado-copia {
+    animation: control 220ms var(--curva);
+  }
+  .copias form,
+  .dias {
+    animation: titulo 190ms ease-out;
+  }
+  button,
+  a {
+    transition:
+      background-color 170ms ease,
+      color 180ms ease,
+      border-color 160ms ease,
+      opacity 130ms ease,
+      transform 180ms var(--curva);
+  }
+  button:enabled:active {
+    transition: none;
+    transform: scale(0.977);
+  }
+  nav button:enabled:active {
+    transform: none;
+  }
+  nav svg,
+  .favorita svg {
+    transition:
+      stroke-width 190ms ease,
+      fill 180ms ease,
+      transform 220ms var(--curva);
+  }
+  nav button:active svg,
+  .favorita:active svg {
+    transform: scale(0.86);
+  }
+  .favorita[aria-pressed='true']:focus svg {
+    animation: marcar 270ms var(--curva);
+  }
+  .gira svg {
+    animation: girar 0.95s infinite linear;
+  }
+  dialog[open] {
+    animation: presentar 270ms var(--curva);
+  }
+  dialog[open]::backdrop {
+    animation: fondo 190ms ease-out;
+  }
+  dialog.actualizar[open] {
+    animation: aviso 200ms var(--curva);
+  }
+  dialog.retirando:not([open]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 31;
+    box-shadow: 0 0 0 100vmax #07192d65;
+    animation: retirar 150ms ease-in both;
+  }
+  @media (min-width: 600px) {
+    dialog {
+      --recorrido: 14px;
+      --retirada: 10px;
+    }
+  }
+  @keyframes presentar {
+    from {
+      opacity: 0;
+      transform: translateY(var(--recorrido, min(7vh, 46px)));
+    }
+  }
+  @keyframes retirar {
+    to {
+      opacity: 0;
+      transform: translateY(var(--retirada, 24px));
+    }
+  }
+  @keyframes aviso {
+    from {
+      opacity: 0;
+      transform: translateY(7px) scale(0.978);
+    }
+  }
+  @keyframes fondo {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes titulo {
+    from {
+      opacity: 0.35;
+    }
+  }
+  @keyframes control {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes marcar {
+    50% {
+      transform: scale(1.13);
+    }
+  }
+  @keyframes girar {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

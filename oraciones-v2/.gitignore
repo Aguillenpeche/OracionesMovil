@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.epub
+app/generado/
+app/index.html
+app/public/

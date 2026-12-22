@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es" class="blanco just">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Libro de Oraciones</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eaf5ff">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./azul-180.png">
+<link rel="icon" href="./azul-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oraciones">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <style>
+      /* Color estable en la app instalada, sin ocupar espacio en la cabecera. */
+      .color-estado-dialogo { display: none; }
+      @supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
+        @media (display-mode: standalone) {
+          .color-estado-dialogo,
+          #color-estado {
+            display: block;
+            position: fixed;
+            inset: 0 0 auto;
+            height: 12px;
+            z-index: 22;
+            pointer-events: none;
+            background-color: var(--cielo, #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+          }
+        }
+      }
+    </style>
+  <script type="module" crossorigin src="./assets/index-Qr8eLUWW.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/react-jSNbeStK.js">
+  <link rel="modulepreload" crossorigin href="./assets/oraciones-xK6qniqV.js">
+  <link rel="preload" as="style" crossorigin href="./assets/index-CPXbITNs.css">
+<style data-arranque-esencial>
+html.blanco { --cielo:#eaf5ff; --papel-inicial:#fff; background-color:var(--cielo) }
+html.claro { --cielo:#f7f3eb; --papel-inicial:#faf6ef; background-color:var(--cielo) }
+html.noche { --cielo:#111e33; --papel-inicial:#0e151f; background-color:var(--cielo) }
+html:is(.blanco,.claro,.noche) :is(#apertura,#marca-inicial) {
+  background:linear-gradient(to bottom, var(--cielo) calc(env(safe-area-inset-top,0px) + 14px),
+    var(--papel-inicial) calc(env(safe-area-inset-top,0px) + 100px));
+}
+</style>
+<script>(()=>{const html=document.documentElement;
+  let tema;
+  try { tema = JSON.parse(localStorage.getItem('oraciones-react-1:' + new URL('./', location.href).pathname + ':ajustes') || '{}').theme; } catch {}
+  const sistema = matchMedia('(prefers-color-scheme: dark)');
+  const elegido = String(tema || 'auto').toLowerCase();
+  function pintar() {
+    const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
+      ? elegido : sistema.matches ? 'noche' : 'blanco';
+    html.className = fondo + ' just';
+    html.dataset.fondoInicial = fondo;
+    document.querySelector('meta[name=color-scheme]').content = fondo === 'noche' ? 'dark' : 'light';
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = getComputedStyle(html).getPropertyValue('--cielo').trim();
+  }
+  pintar();
+
+})();</script>
+</head>
+<body class="home">
+<style>
+/* Primero desaparece el símbolo central. Después se revela toda la interfaz a la vez. */
+#apertura[hidden], #apertura [hidden] { display:none !important }
+#apertura {
+  --sello-color:#2a5a95; --sello-oro:#c99a3e;
+  position:fixed; inset:0; z-index:100000; display:block; margin:0; padding:0;
+  background:#fff; color:#13243a; touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none; text-align:center;
+}
+#apertura[data-aspecto=claro] { background:#faf6ef; color:#28241e }
+#apertura[data-aspecto=noche] {
+  --sello-color:#9cc0ec; --sello-oro:#e6bd6a;
+  background:#0e151f; color:#ece5d9; color-scheme:dark;
+}
+#apertura .identidad-inicial {
+  height:clamp(85%,var(--alto-inicial,100%),115%); display:grid;
+  place-content:center; justify-items:center; gap:18px;
+}
+#apertura svg {
+  display:block; color:var(--sello-color); width:min(29vmin,145px);
+  height:min(28vmin,140px); max-width:none;
+}
+#apertura .nombre-inicial {
+  font:800 min(8.35vmin,44px)/1.12 var(--fu,Manrope,system-ui,sans-serif);
+  letter-spacing:-.05em; white-space:nowrap; text-transform:none;
+}
+#apertura b { color:var(--sello-color); font:inherit; letter-spacing:inherit }
+#apertura small { display:block; color:var(--sello-color); margin-top:8px; font:650 min(4.8vmin,22px)/1.2 var(--fu,Manrope,system-ui,sans-serif); letter-spacing:-.02em }
+
+#apertura a { color:inherit; font:650 16px/1.3 system-ui,sans-serif; padding:12px; touch-action:manipulation }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes apagar-identidad { to { opacity:0 } }
+  #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
+  #apertura.salida { opacity:0; transition:opacity 135ms ease-in-out 150ms; pointer-events:none }
+}
+</style>
+<div id="apertura" hidden role="status" aria-label="Abriendo">
+  <div class="identidad-inicial">
+    <svg viewBox="10 2 80 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ><path d="M50 44C42 38 30 37 17 39v39c13-2 25-1 33 5 8-6 20-7 33-5V39c-13-2-25-1-33 5Zm0 0v39" stroke-width="7.5" /><path d="M50 8v22m-8-15h16" stroke="var(--sello-oro)" stroke-width="7" /></svg>
+    <div class="nombre-inicial">Libro de <b>oraciones</b></div>
+    <a hidden href="" class="reintento-inicial">Volver a intentar</a>
+  </div>
+</div>
+<script>
+(() => {
+  const html = document.documentElement;
+  const inicio = document.getElementById('apertura');
+  if (!inicio) return;
+  inicio.dataset.aspecto = html.dataset.fondoInicial;
+  delete html.dataset.fondoInicial;
+  inicio.hidden = false;
+  let reloj, comienzo, preparada = false;
+  const reintento = inicio.querySelector('a');
+  const aviso = setTimeout(() => { reintento.hidden = false; }, 10000);
+  const cambios = new MutationObserver(comprobar);
+  cambios.observe(document.body, { childList: true, subtree: true });
+  function terminar() {
+    clearTimeout(reloj);
+    clearTimeout(aviso);
+    cambios.disconnect();
+
+    document.removeEventListener('visibilitychange', terminar);
+    window.removeEventListener('keydown', terminar, true);
+    inicio.remove();
+  }
+  function revelar() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return terminar();
+    inicio.addEventListener('transitionend', (e) => {
+      if (e.target === inicio && e.propertyName === 'opacity') terminar();
+    });
+    inicio.classList.add('salida');
+    reloj = setTimeout(terminar, 390);
+  }
+  // Esperar al primer contenido de la interfaz, nunca a los datos del usuario.
+  function comprobar() {
+    if (preparada || !document.querySelector('#app #barra')) return;
+    if (comienzo === undefined && !document.hidden) return;
+    preparada = true;
+    cambios.disconnect();
+    clearTimeout(aviso);
+    reintento.hidden = true;
+    if (document.hidden) return terminar();
+    inicio.addEventListener('click', terminar);
+    window.addEventListener('keydown', terminar, true);
+    document.addEventListener('visibilitychange', terminar);
+    reloj = setTimeout(revelar, Math.max(0, 800 - (performance.now() - comienzo)));
+  }
+  requestAnimationFrame(() => {
+    if (!inicio.isConnected) return;
+    comienzo = performance.now();
+    inicio.style.setProperty('--alto-inicial', inicio.clientHeight + 'px');
+    comprobar();
+  });
+  comprobar();
+})();
+</script>
+
+    <div id="color-estado" aria-hidden="true"></div>
+<div id="app"></div>
+<link rel="stylesheet" crossorigin href="./assets/index-CPXbITNs.css">
+<svg id="icons" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-book-open" viewBox="0 0 24 24">
+  <path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+</symbol><symbol id="i-bookmark" viewBox="0 0 24 24">
+  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+</symbol><symbol id="i-bookmark-check" viewBox="0 0 24 24">
+  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
+  <path d="m9 10 2 2 4-4" />
+</symbol><symbol id="i-book-marked" viewBox="0 0 24 24">
+  <path d="M10 2v8l3-3 3 3V2" />
+  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+</symbol><symbol id="i-calendar-days" viewBox="0 0 24 24">
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</symbol><symbol id="i-chevron-left" viewBox="0 0 24 24">
+  <path d="m15 18-6-6 6-6" />
+</symbol><symbol id="i-chevron-right" viewBox="0 0 24 24">
+  <path d="m9 18 6-6-6-6" />
+</symbol><symbol id="i-chevron-down" viewBox="0 0 24 24">
+  <path d="m6 9 6 6 6-6" />
+</symbol><symbol id="i-search" viewBox="0 0 24 24">
+  <circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" />
+</symbol><symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="i-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol><symbol id="i-clock-3" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16.5 12" />
+</symbol><symbol id="i-list" viewBox="0 0 24 24">
+  <path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" />
+</symbol><symbol id="i-circle-help" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+  <path d="M12 17h.01" />
+</symbol><symbol id="i-settings-2" viewBox="0 0 24 24">
+  <path d="M20 7h-9" />
+  <path d="M14 17H5" />
+  <circle cx="17" cy="17" r="3" />
+  <circle cx="7" cy="7" r="3" />
+</symbol><symbol id="i-volume-2" viewBox="0 0 24 24">
+  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+  <path d="M16 9a5 5 0 0 1 0 6" />
+  <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+</symbol><symbol id="i-pause" viewBox="0 0 24 24">
+  <rect x="14" y="4" width="4" height="16" rx="1" />
+  <rect x="6" y="4" width="4" height="16" rx="1" />
+</symbol><symbol id="i-play" viewBox="0 0 24 24">
+  <polygon points="6 3 20 12 6 21 6 3" />
+</symbol><symbol id="i-square" viewBox="0 0 24 24">
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</symbol><symbol id="i-skip-forward" viewBox="0 0 24 24">
+  <polygon points="5 4 15 12 5 20 5 4" />
+  <line x1="19" x2="19" y1="5" y2="19" />
+</symbol><symbol id="i-skip-back" viewBox="0 0 24 24">
+  <polygon points="19 20 9 12 19 4 19 20" />
+  <line x1="5" x2="5" y1="19" y2="5" />
+</symbol><symbol id="i-download" viewBox="0 0 24 24">
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="7 10 12 15 17 10" />
+  <line x1="12" x2="12" y1="15" y2="3" />
+</symbol><symbol id="i-type" viewBox="0 0 24 24">
+  <polyline points="4 7 4 4 20 4 20 7" />
+  <line x1="9" x2="15" y1="20" y2="20" />
+  <line x1="12" x2="12" y1="4" y2="20" />
+</symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />
+</symbol><symbol id="i-calendar-check" viewBox="0 0 24 24">
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="m9 16 2 2 4-4" />
+</symbol><symbol id="i-ellipsis" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" />
+</symbol><symbol id="i-trash-2" viewBox="0 0 24 24">
+  <path d="M3 6h18" />
+  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+  <line x1="10" x2="10" y1="11" y2="17" />
+  <line x1="14" x2="14" y1="11" y2="17" />
+</symbol><symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2v20M5 8h14" stroke-width="2.1" /></symbol></defs></svg>
+</body></html>
