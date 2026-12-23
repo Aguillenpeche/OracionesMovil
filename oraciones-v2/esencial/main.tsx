@@ -33,6 +33,7 @@ import {
 import { now } from '../../utilidades.js';
 import { useNavigation } from '../app/navegacion';
 import { PanelLibro, AjustesLectura, Grupo, Fila } from './menus/Menus';
+import { useAjusteMenus } from './menus/Desenfoque';
 import { PanelVoz } from './menus/Voz';
 import { apple } from '../app/modelo';
 import { SCREEN_READER } from '../app/voz.js';
@@ -100,6 +101,7 @@ const theme = guardados.theme === undefined ? defaults.theme : fondoGuardado(gua
 if (guardados.theme && guardados.theme !== theme) keep('ajustes', { ...guardados, theme });
 
 function App() {
+  const ajusteMenus = useAjusteMenus();
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [panel, setPanel] = useState(false);
   const [versionAbierta, verVersion] = useState(false);
@@ -450,6 +452,7 @@ function App() {
               <AjustesLectura letra={() => setPanel(true)} voz={() => open('advanced')}
                 copias={() => open('copias')} instalar={() => open('install')}
                 actualizar={() => verVersion(true)} version={version}>
+                {ajusteMenus}
                 <Grupo titulo="Oración">
                   <Fila icono="calendario" texto="Mi plan de vida" abrir={() => nav.go('plan')}/>
                   {copy && <Fila icono="copia" texto="Copiar favoritas e intenciones" abrir={copy}/>}

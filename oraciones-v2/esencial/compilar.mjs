@@ -36,12 +36,6 @@ await build({
       if (source === './transiciones' && importer === resolve('app/navegacion.ts'))
         return resolve('esencial/transiciones.ts');
     },
-    load(id) {
-      if (id !== resolve('package.json')) return;
-      const pkg = JSON.parse(readFileSync(id, 'utf8'));
-      pkg.version = '2.0.0';
-      return JSON.stringify(pkg);
-    },
     transformIndexHtml: {
       order: 'pre',
       handler(html) {

@@ -1,4 +1,5 @@
 import { Presencia } from '../transiciones';
+import { createPortal } from 'react-dom';
 import { useRef, useState, type FormEvent } from 'react';
 import { newId, type Personal, type Intention } from '../datos';
 import { Icon } from './elementos';
@@ -180,7 +181,8 @@ export function Intenciones({
           Copiar favoritas e intenciones
         </button>
       )}
-      <Presencia>
+      {/* El aviso queda fuera de la zona de lectura que se desenfoca. */}
+      {createPortal(<Presencia>
         {removing && (
           <Dialogo name="delete" close={() => setRemoving(undefined)}>
             <p className="lead">¿Quitar a {removing.n} de tus intenciones?</p>
@@ -194,7 +196,7 @@ export function Intenciones({
             </div>
           </Dialogo>
         )}
-      </Presencia>
+      </Presencia>, document.getElementById('app')!)}
     </div>
   );
 }

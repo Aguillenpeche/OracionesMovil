@@ -50,6 +50,7 @@ function aviso(nombre, instalar) {
         @keyframes mostrar-aviso-app {from {opacity:0;transform:translateY(8px) scale(.98)}}
       }
     </style>
+    <span class="color-estado-dialogo" aria-hidden="true"></span>
     <strong id="actualizar-titulo" tabindex="-1" autofocus>Actualización disponible</strong>
     <p id="actualizar-texto" role="status"></p>
     <button type="button">Actualizar ahora</button>
