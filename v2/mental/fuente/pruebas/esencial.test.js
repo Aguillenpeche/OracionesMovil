@@ -72,13 +72,24 @@ test('El temporizador va antes de Aa solo en portada y no deja un hueco al cambi
 })
 test('El desenfoque queda detrás del menú y respeta el borde de estado y el movimiento reducido', () => {
   const css = fichero('src/menus/desenfoque.css')
-  assert.match(css, /#root:has\(dialog\[open\]\) > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: blur\(8px\)/)
+  assert.match(css, /#root:has\(dialog\[open\]\) > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: var\(--em-filtro-pagina, blur\(8px\)\)/)
   assert.match(css, /dialog\[open\]::backdrop\s*\{\s*background: transparent/)
   assert.match(css, /dialog\.retirando:not\(\[open\]\)\s*\{\s*box-shadow: none/)
   assert.match(css, /prefers-reduced-motion: no-preference[^}]*transition: filter/)
   assert.match(css, /linear-gradient\(to bottom, var\(--cielo\) calc\(var\(--seguro\)/)
   for (const f of ['src/menus/Menus.tsx', 'src/paneles.jsx'])
     assert.match(fichero(f), /className="color-estado-dialogo" aria-hidden="true"/)
+})
+test('En iOS el fondo del diálogo se desenfoca una sola vez sin filtrar los botones', () => {
+  const css = fichero('src/menus/desenfoque.css')
+  const ios = css.split('@supports (-webkit-touch-callout: none)')[1]
+  assert.ok(ios)
+  assert.match(ios, /#root\s*\{\s*--em-filtro-pagina: none;/)
+  assert.match(ios, /#root > main button\s*\{[^}]*appearance: none;/)
+  assert.match(ios, /#root::before\s*\{[^}]*bottom: 0;[^}]*height: auto;[^}]*-webkit-backdrop-filter: blur\(8px\);\s*backdrop-filter: blur\(8px\);/)
+  assert.match(css, /#root::before\s*\{[^}]*pointer-events: none;[^}]*visibility: hidden;/)
+  assert.match(css, /#root:has\(dialog\[open\]\)::before\s*\{\s*visibility: visible;\s*opacity: 1;/)
+  assert.match(ios, /prefers-reduced-motion: no-preference[^}]*transition: opacity/)
 })
 test('Los botones de pista respetan los límites de la lista', () => {
   assert.deepEqual(siguienteEn(lista,b), { anterior: a, siguiente: c })

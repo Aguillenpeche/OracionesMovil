@@ -1,23 +1,50 @@
-/* Desenfocar las superficies detrás del diálogo nativo. Aplicar el filtro
-   al contenedor raíz desplazaría sus barras fijas al hacer scroll. */
+/* No filtrar #root. Las barras fijas se desplazarían con la página. */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-em-desenfoque] #root > :is(header, main, footer, .aviso-estado) {
     transition: filter 160ms ease-out;
   }
 }
 :root[data-em-desenfoque] #root:has(dialog[open]) > :is(header, main, footer, .aviso-estado) {
-  filter: blur(8px);
+  filter: var(--em-filtro-pagina, blur(8px));
 }
 /* El color se funde con el borde de la cabecera en los cuatro temas.
    La hora y la batería pertenecen a la barra del sistema. */
-:root[data-em-desenfoque] #root:has(dialog[open])::before {
+:root[data-em-desenfoque] #root::before {
   content: '';
   position: fixed;
   inset: var(--em-desfase, 0px) 0 auto;
   height: calc(var(--seguro) + 17px);
   z-index: 21;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--cielo) calc(var(--seguro) + 3px), transparent);
+  background: linear-gradient(to bottom, var(--cielo) calc(var(--seguro) + 3px), transparent calc(var(--seguro) + 17px));
+  visibility: hidden;
+  opacity: 0;
+}
+:root[data-em-desenfoque] #root:has(dialog[open])::before {
+  visibility: visible;
+  opacity: 1;
+}
+/* En iOS, filtrar los controles ya pintados en una sola capa. La misma
+   superficie cubre la cabecera y el pie, siempre debajo del diálogo. */
+@supports (-webkit-touch-callout: none) and ((-webkit-backdrop-filter: blur(8px)) or (backdrop-filter: blur(8px))) {
+  :root[data-em-desenfoque] #root {
+    --em-filtro-pagina: none;
+  }
+  :root[data-em-desenfoque] #root > main button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  :root[data-em-desenfoque] #root::before {
+    bottom: 0;
+    height: auto;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-em-desenfoque] #root::before {
+      transition: opacity 160ms ease-out, visibility 160ms;
+    }
+  }
 }
 :root[data-em-desenfoque] dialog[open]::backdrop {
   background: transparent;

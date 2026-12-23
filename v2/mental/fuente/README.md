@@ -1,4 +1,4 @@
-# Oración mental 2.0.2
+# Oración mental 2.0.3
 
 [Abrir Oración mental](https://aguillenpeche.github.io/OracionesMovil/v2/mental/)
 
@@ -10,7 +10,9 @@ En **Hoy → Ajustes → Menús emergentes**, el interruptor **Desenfocar el fon
 
 La app conserva el color de la cabecera en el borde superior. El sistema controla la franja de la hora y la batería. Al revisar una publicación en el iPhone, abrir Aa, el temporizador y el calendario desde el icono instalado. Comprobar el color al cerrar, al cambiar de tema y al volver desde otra app.
 
-La rama `respaldo/oracion-mental-2.0.1-antes-del-desenfoque` conserva la versión previa a este cambio.
+En iOS el desenfoque se aplica a una única capa fija detrás del diálogo. Para comprobar los bordes, abrir **Aa** desde **Hoy** y revisar el botón **Calendario**. Después, abrir el calendario desde **Buscar** y revisar los cuatro filtros y el icono del calendario. Repetir al cambiar de pestaña y al cerrar el menú.
+
+La rama `respaldo/oracion-mental-2.0.2-antes-del-contorno` conserva la versión anterior a esta corrección. La rama `respaldo/oracion-mental-2.0.1-antes-del-desenfoque` conserva la versión previa al desenfoque.
 
 ## Respuesta de los botones
 
