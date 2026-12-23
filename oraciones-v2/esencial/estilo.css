@@ -63,16 +63,29 @@ html.noche {
 html:not(:has(body.home)):not(:has(#p-rosario)) {
   --luz:linear-gradient(var(--cielo) var(--top),transparent calc(var(--top) + 233px));
 }
-html.orando body::before {background:var(--paper);height:var(--top);z-index:18}
+html.orando body::before {background:linear-gradient(var(--paper),var(--paper)) var(--cielo)}
+html.orando body::after {
+  content:'';position:fixed;inset:var(--em-desfase, 0px) 0 auto;height:var(--top);
+  background:var(--paper);z-index:18;pointer-events:none;
+}
 html.blanco:has(.hoy-libro[data-turno="1"]) {--brisa:#97efe6a1;--azul:#8ec3ff92}
 html.blanco:has(.hoy-libro[data-turno="2"]) {--brisa:#b6c8ff90;--azul:#ffc9a796}
 html.blanco:has(.hoy-libro[data-turno="3"]) {--brisa:#9cb7ee96;--azul:#b397ff91}
 html,body,dialog,.modal-content,nav.mini ol,.panel {scrollbar-width:none}
 ::-webkit-scrollbar {display:none}
-body {isolation:isolate;background:var(--paper);padding-bottom:calc(96px + var(--pie))}
+/* El color superior permanece al retirar el diálogo. El papel cubre toda la pantalla. */
+html,body {background:var(--cielo)}
+body {isolation:isolate;padding-bottom:calc(96px + var(--pie))}
 body::before {
-  content:'';position:fixed;inset:0 0 auto;height:var(--em-alto-fondo);
-  z-index:-1;background:var(--luz);pointer-events:none;
+  content:'';position:fixed;inset:var(--em-desfase, 0px) 0 0;
+  z-index:-1;pointer-events:none;
+  background:var(--luz),linear-gradient(var(--paper),var(--paper)) var(--cielo);
+  background-repeat:no-repeat;
+}
+/* En Hoy y Rosario, mantener los cuatro degradados alineados con la cabecera. */
+body:is(.home,:has(#p-rosario))::before {
+  --medida:100% var(--em-alto-fondo);
+  background-size:var(--medida),var(--medida),var(--medida),var(--medida),100% 100%;
 }
 body:not(:has(.tabs[hidden]))::after {
   content:'';position:fixed;bottom:0;left:0;right:0;height:calc(85px + var(--pie));
