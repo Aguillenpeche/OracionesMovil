@@ -1,8 +1,16 @@
-# Oración mental 2.0.1
+# Oración mental 2.0.2
 
 [Abrir Oración mental](https://aguillenpeche.github.io/OracionesMovil/v2/mental/)
 
 Requiere Node 24. Desde esta carpeta, ejecutar `npm ci` y `npm test && npm run build`. Publicar el contenido de dist en v2/mental/ sin borrar las fuentes ni los recursos de versiones anteriores. El manifiesto y el servicio sin conexión se limitan a ese directorio.
+
+## Menús emergentes
+
+En **Hoy → Ajustes → Menús emergentes**, el interruptor **Desenfocar el fondo** permite volver al oscurecimiento anterior. La elección se guarda en el dispositivo y es independiente de **Respuesta rápida**. El efecto se omite si se detecta la preferencia del sistema para reducir la transparencia. Con movimiento reducido se omite la transición.
+
+La app conserva el color de la cabecera en el borde superior. El sistema controla la franja de la hora y la batería. Al revisar una publicación en el iPhone, abrir Aa, el temporizador y el calendario desde el icono instalado. Comprobar el color al cerrar, al cambiar de tema y al volver desde otra app.
+
+La rama `respaldo/oracion-mental-2.0.1-antes-del-desenfoque` conserva la versión previa a este cambio.
 
 ## Respuesta de los botones
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { abrir, cifrar, descifrar } from './archivo'
 import { historial, resumen, guardarCopia, validarCopia, reemplazar } from './copias'
 import { prefijo } from './almacen'
@@ -275,7 +276,8 @@ export function Copias({ datos, aplicar }) {
             El historial está en el dispositivo. Para conservar una copia fuera de él, usa «Descargar
             copia».
           </p>
-          <Presencia>
+          {/* Al cerrar, el calendario sigue anclado a la pantalla mientras se aclara la lista. */}
+          {createPortal(<Presencia>
             {modo === 'calendario' && (
               <Panel titulo="Fechas de las copias" cerrar={() => ir()}>
                 <Calendario
@@ -288,7 +290,7 @@ export function Copias({ datos, aplicar }) {
                 />
               </Panel>
             )}
-          </Presencia>
+          </Presencia>, document.getElementById('root'))}
         </>
       )}
       {mensaje && (

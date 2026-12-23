@@ -1,0 +1,31 @@
+/* Desenfocar las superficies detrás del diálogo nativo. Aplicar el filtro
+   al contenedor raíz desplazaría sus barras fijas al hacer scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-em-desenfoque] #root > :is(header, main, footer, .aviso-estado) {
+    transition: filter 160ms ease-out;
+  }
+}
+:root[data-em-desenfoque] #root:has(dialog[open]) > :is(header, main, footer, .aviso-estado) {
+  filter: blur(8px);
+}
+/* El color se funde con el borde de la cabecera en los cuatro temas.
+   La hora y la batería pertenecen a la barra del sistema. */
+:root[data-em-desenfoque] #root:has(dialog[open])::before {
+  content: '';
+  position: fixed;
+  inset: var(--em-desfase, 0px) 0 auto;
+  height: calc(var(--seguro) + 17px);
+  z-index: 21;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--cielo) calc(var(--seguro) + 3px), transparent);
+}
+:root[data-em-desenfoque] dialog[open]::backdrop {
+  background: transparent;
+  animation: none;
+}
+:root[data-em-desenfoque] dialog.retirando:not([open]) {
+  box-shadow: none;
+}
+:root:not([data-em-desenfoque]) .em-hoja > .color-estado-dialogo {
+  display: none;
+}

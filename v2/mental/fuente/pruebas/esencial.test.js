@@ -70,6 +70,16 @@ test('El temporizador va antes de Aa solo en portada y no deja un hueco al cambi
   assert.match(comun, /\{antesDeAa\}\s*\{aa && <BotonAa [^]*\{accion\}/)
   assert.doesNotMatch(comun, /<span aria-hidden="true"/)
 })
+test('El desenfoque queda detrás del menú y respeta el borde de estado y el movimiento reducido', () => {
+  const css = fichero('src/menus/desenfoque.css')
+  assert.match(css, /#root:has\(dialog\[open\]\) > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: blur\(8px\)/)
+  assert.match(css, /dialog\[open\]::backdrop\s*\{\s*background: transparent/)
+  assert.match(css, /dialog\.retirando:not\(\[open\]\)\s*\{\s*box-shadow: none/)
+  assert.match(css, /prefers-reduced-motion: no-preference[^}]*transition: filter/)
+  assert.match(css, /linear-gradient\(to bottom, var\(--cielo\) calc\(var\(--seguro\)/)
+  for (const f of ['src/menus/Menus.tsx', 'src/paneles.jsx'])
+    assert.match(fichero(f), /className="color-estado-dialogo" aria-hidden="true"/)
+})
 test('Los botones de pista respetan los límites de la lista', () => {
   assert.deepEqual(siguienteEn(lista,b), { anterior: a, siguiente: c })
   assert.equal(siguienteEn(lista,a).anterior, undefined)

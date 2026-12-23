@@ -29,6 +29,10 @@ import { Cabecera } from './Cabecera'
 import { VersionElegida } from './menus/Version'
 import { activarPulsacion } from './menus/Pulsacion'
 import './menus/pulsacion.css'
+import './menus/desenfoque.css'
+
+const admiteDesenfoque = CSS.supports('selector(:has(dialog[open]))') && CSS.supports('filter', 'blur(8px)')
+const reducirTransparencia = matchMedia('(prefers-reduced-transparency: reduce)')
 
 const tabs = [
   ['inicio', 'Hoy'],
@@ -62,6 +66,18 @@ function App() {
     r = useReloj()
   const [prefs, preferir, adoptarPrefs] = useDatos('aspecto', { letra: 0, tema: 2 })
   const [respuesta, cambiarRespuesta] = useDatos('respuestaRapida', true)
+  const [desenfoque, cambiarDesenfoque] = useDatos('desenfoqueMenus', true)
+  const [reducir, cambiarReducir] = useState(reducirTransparencia.matches)
+  useLayoutEffect(() => {
+    const actualizar = () => cambiarReducir(reducirTransparencia.matches)
+    reducirTransparencia.addEventListener('change', actualizar)
+    return () => reducirTransparencia.removeEventListener('change', actualizar)
+  }, [])
+  useLayoutEffect(() => {
+    const raiz = document.documentElement
+    raiz.toggleAttribute('data-em-desenfoque', admiteDesenfoque && desenfoque && !reducir)
+    return () => raiz.removeAttribute('data-em-desenfoque')
+  }, [desenfoque, reducir])
   useLayoutEffect(() => {
     if (respuesta) return activarPulsacion(document, '.favorita, .principal, .reloj .pareja .primario')
   }, [respuesta])
@@ -377,7 +393,9 @@ function App() {
           </p>
         )}
         {(vista === 'inicio' || vista === 'dia') && <Inicio a={a} />}
-        {vista === 'ajustes' && <Ajustes a={a} respuesta={respuesta} cambiarRespuesta={cambiarRespuesta} />}
+        {vista === 'ajustes' && <Ajustes a={a} respuesta={respuesta} cambiarRespuesta={cambiarRespuesta}
+          desenfoque={desenfoque} cambiarDesenfoque={admiteDesenfoque ? cambiarDesenfoque : null}
+          reducir={reducir} />}
         {vista === 'curso' && <EnCurso a={a} />}
         {vista === 'especiales' && <Colecciones a={a} />}
         {serie && <Serie a={a} serie={serie} />}

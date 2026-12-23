@@ -86,7 +86,7 @@ export function EnCurso({ a }) {
   return items.length ? items.map(e => <Tarjeta key={e.id} e={e} a={a} opciones/>) :
     <p className="intro">No tienes otras meditaciones a medias.</p>
 }
-export function Ajustes({ a, respuesta, cambiarRespuesta }) {
+export function Ajustes({ a, respuesta, cambiarRespuesta, desenfoque, cambiarDesenfoque, reducir }) {
   return <AjustesLectura letra={() => a.panel('aa')} copias={() => a.ir({vista:'copias'})}
     voz={() => a.panel('audioLectura')} tituloVoz="Interlineado y audio"
     actualizar={() => a.panel('version')} version={version}>
@@ -94,6 +94,11 @@ export function Ajustes({ a, respuesta, cambiarRespuesta }) {
       <Interruptor texto="Respuesta rápida" activo={respuesta} cambiar={cambiarRespuesta}
         detalle="Desactívala para recuperar la respuesta anterior."/>
     </Grupo>
+    {cambiarDesenfoque && <Grupo titulo="Menús emergentes">
+      <Interruptor texto="Desenfocar el fondo" activo={desenfoque} cambiar={cambiarDesenfoque}
+        detalle={reducir ? 'El dispositivo tiene activada la opción de reducir transparencia.'
+          : 'Si lo desactivas, el fondo se oscurecerá como antes.'}/>
+    </Grupo>}
     <Grupo titulo="Audio">
       <Opcion icono="reloj" texto="Temporizador" abrir={() => a.panel('reloj')}/>
       <Opcion icono="ondas" texto="Velocidad de reproducción" detalle={ritmo(a.p)} abrir={() => a.panel('velocidad')}/>
