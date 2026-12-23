@@ -32,6 +32,9 @@ function protegerBotones(doc) {
   let inicio, terminado
   const boton = (nodo) => nodo?.closest?.('button')
   const dentro = (b, t) => {
+    // El área táctil transparente se mantiene aunque el botón se encoja.
+    if (doc.documentElement.hasAttribute?.('data-em-respuesta'))
+      return b.contains(doc.elementFromPoint(t.clientX, t.clientY))
     const r = b.getBoundingClientRect()
     return t.clientX >= r.left && t.clientX < r.right && t.clientY >= r.top && t.clientY < r.bottom
   }
@@ -41,7 +44,12 @@ function protegerBotones(doc) {
     const b = boton(e.target)
     if (!b || e.touches.length !== 1) return
     const t = e.touches[0]
-    inicio = { b, id: t.identifier, valido: dentro(b, t), ancho: doc.documentElement.clientWidth }
+    inicio = { b, id: t.identifier, x: t.clientX, y: t.clientY, valido: dentro(b, t), ancho: doc.documentElement.clientWidth }
+  }, { capture: true, passive: true })
+  doc.addEventListener('touchmove', (e) => {
+    if (!inicio?.valido || !doc.documentElement.hasAttribute?.('data-em-respuesta')) return
+    const t = e.touches[0]
+    if (!t || Math.hypot(t.clientX - inicio.x, t.clientY - inicio.y) > 12) inicio.valido = false
   }, { capture: true, passive: true })
   doc.addEventListener('touchcancel', borrar, true)
   doc.addEventListener('touchend', (e) => {

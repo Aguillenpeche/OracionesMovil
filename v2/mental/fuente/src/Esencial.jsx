@@ -1,4 +1,4 @@
-import { AjustesLectura, Grupo, Fila as Opcion } from './menus/Menus'
+import { AjustesLectura, Grupo, Interruptor, Fila as Opcion } from './menus/Menus'
 import { useMemo, useState } from 'react'
 import { I, Boton } from './iconos'
 import { tituloFuente, reloj } from './canales'
@@ -86,10 +86,14 @@ export function EnCurso({ a }) {
   return items.length ? items.map(e => <Tarjeta key={e.id} e={e} a={a} opciones/>) :
     <p className="intro">No tienes otras meditaciones a medias.</p>
 }
-export function Ajustes({ a }) {
+export function Ajustes({ a, respuesta, cambiarRespuesta }) {
   return <AjustesLectura letra={() => a.panel('aa')} copias={() => a.ir({vista:'copias'})}
     voz={() => a.panel('audioLectura')} tituloVoz="Interlineado y audio"
     actualizar={() => a.panel('version')} version={version}>
+    <Grupo titulo="Botones">
+      <Interruptor texto="Respuesta rápida" activo={respuesta} cambiar={cambiarRespuesta}
+        detalle="Desactívala para recuperar la respuesta anterior."/>
+    </Grupo>
     <Grupo titulo="Audio">
       <Opcion icono="reloj" texto="Temporizador" abrir={() => a.panel('reloj')}/>
       <Opcion icono="ondas" texto="Velocidad de reproducción" detalle={ritmo(a.p)} abrir={() => a.panel('velocidad')}/>

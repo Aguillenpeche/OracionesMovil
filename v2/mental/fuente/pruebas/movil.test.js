@@ -195,6 +195,8 @@ function simularToques() {
   })
   const actualizar = boton(249)
   const favorita = boton(308)
+  doc.elementFromPoint = () => actualizar
+  actualizar.contains = n => n === actualizar
   const emitir = (tipo, destino, props) => {
     const e = Object.assign(new Event(tipo, { cancelable: true }), props)
     doc.closest = () => destino
@@ -204,10 +206,22 @@ function simularToques() {
   return {
     doc, actualizar, favorita,
     pulsar: (b) => emitir('touchstart', b, { touches: [toque] }),
+    deslizar: (b) => emitir('touchmove', b, { touches: [{ ...toque, clientY: 310 }] }),
     soltar: (b) => emitir('touchend', b, { touches: [], changedTouches: [toque] }),
     clic: (b, detail = 1) => emitir('click', b, { detail }),
   }
 }
+test('Arrastrar y volver al punto de inicio no pulsa el botón ni bloquea el siguiente toque', () => {
+  const { doc, actualizar, pulsar, deslizar, soltar, clic } = simularToques()
+  doc.documentElement.hasAttribute = k => k === 'data-em-respuesta'
+  pulsar(actualizar)
+  assert.ok(deslizar(actualizar))
+  assert.ok(!soltar(actualizar))
+  assert.ok(!clic(actualizar))
+  pulsar(actualizar)
+  assert.ok(soltar(actualizar))
+  assert.ok(clic(actualizar))
+})
 test('Si la lista se mueve bajo el dedo, Actualizar no marca la estrella', () => {
   const { actualizar, favorita, pulsar, soltar, clic } = simularToques()
   pulsar(actualizar)

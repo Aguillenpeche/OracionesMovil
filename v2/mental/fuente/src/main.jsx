@@ -27,6 +27,8 @@ import './esencial.css'
 import './fondo-fijo.css'
 import { Cabecera } from './Cabecera'
 import { VersionElegida } from './menus/Version'
+import { activarPulsacion } from './menus/Pulsacion'
+import './menus/pulsacion.css'
 
 const tabs = [
   ['inicio', 'Hoy'],
@@ -59,6 +61,10 @@ function App() {
     p = useAudio(),
     r = useReloj()
   const [prefs, preferir, adoptarPrefs] = useDatos('aspecto', { letra: 0, tema: 2 })
+  const [respuesta, cambiarRespuesta] = useDatos('respuestaRapida', true)
+  useLayoutEffect(() => {
+    if (respuesta) return activarPulsacion(document, '.favorita, .principal, .reloj .pareja .primario')
+  }, [respuesta])
   const [notas, anotar, adoptarNotas] = useDatos('notas', {})
   const [favs, marcar, adoptarFavs] = useDatos('favoritas', {})
   const datosPersonales = useMemo(
@@ -371,7 +377,7 @@ function App() {
           </p>
         )}
         {(vista === 'inicio' || vista === 'dia') && <Inicio a={a} />}
-        {vista === 'ajustes' && <Ajustes a={a} />}
+        {vista === 'ajustes' && <Ajustes a={a} respuesta={respuesta} cambiarRespuesta={cambiarRespuesta} />}
         {vista === 'curso' && <EnCurso a={a} />}
         {vista === 'especiales' && <Colecciones a={a} />}
         {serie && <Serie a={a} serie={serie} />}

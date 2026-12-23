@@ -1,0 +1,33 @@
+/* El área de contacto es independiente del dibujo. Respetar los controles
+   de cierre que ya llevan posición absoluta en sus respectivas hojas. */
+:where([data-em-respuesta] button) { position: relative }
+[data-em-respuesta] button:enabled::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, 50% - 22px);
+}
+[data-em-respuesta] .dias button { height: 44px }
+@media (max-width: 364px) {
+  [data-em-respuesta] .dias { margin-inline: calc((100% - 100vw) / 2 + 5px); column-gap: 0 }
+  [data-em-respuesta] .minutos { grid-template-columns: repeat(3, 1fr) }
+}
+
+/* La entrada es directa. Solo se anima el regreso a la posición inicial.
+   No se acumula la antigua escala de los iconos con la del botón. */
+:root[data-em-respuesta] button:enabled:is(:active, [data-em-pulsado]) {
+  transition: none;
+  opacity: .76;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-em-respuesta] button:enabled {
+    transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 120ms ease-out;
+  }
+  :root[data-em-respuesta] button:enabled:is(:active, [data-em-pulsado]) {
+    transform: scale(.97);
+  }
+  :root[data-em-respuesta] button:enabled:is(:active, [data-em-pulsado])::after {
+    /* Compensar el 3 % de reducción a ambos lados, también en las filas. */
+    inset: min(-1.55%, 50% - 22.7px);
+  }
+  :root[data-em-respuesta] :is(nav button, .favorita):active svg { transform: none }
+}
