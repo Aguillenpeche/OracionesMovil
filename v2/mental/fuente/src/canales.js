@@ -14,10 +14,23 @@ export const canales = [
     web: 'https://www.ivoox.com/podcast-meditaciones-diarias_sq_f1874295_1.html',
     host: 'www.ivoox.com',
   },
+  {
+    id: 'palabra',
+    nombre: 'Palabra de Vida',
+    predicador: 'D. Jesús Higueras',
+    coleccion: 1510293697,
+    web: 'https://smcana.es/palabra-de-vida/',
+    host: 'www.ivoox.com',
+  },
 ]
 const especiales = { id: 'especial', nombre: 'Opus Dei', host: 'feeds.soundcloud.com' }
+const ordenCanales = new Map(canales.map((canal, posicion) => [canal.id, posicion]))
 export const autor = (id) => (id === especiales.id ? especiales : canales.find((c) => c.id === id))
-export const tituloFuente = (e) => e.coleccion || autor(e.canal).nombre
+export function tituloFuente(e) {
+  if (e.coleccion) return e.coleccion
+  const canal = autor(e.canal)
+  return canal.predicador ? canal.nombre + ' · ' + canal.predicador : canal.nombre
+}
 export const urlCatalogo = (canal) =>
   'https://itunes.apple.com/lookup?id=' +
   canal.coleccion +
@@ -143,15 +156,18 @@ export function combinar(...listas) {
   const unicos = new Map()
   for (const lista of listas) for (const e of lista) if (!unicos.has(e.id)) unicos.set(e.id, e)
   return [...unicos.values()].sort(
-    (a, b) => b.fecha.localeCompare(a.fecha) || (a.canal === b.canal ? 0 : a.canal === 'diez' ? -1 : 1),
+    (a, b) => b.fecha.localeCompare(a.fecha) ||
+      (ordenCanales.get(a.canal) ?? canales.length) - (ordenCanales.get(b.canal) ?? canales.length),
   )
 }
 export function buscar(lista, { texto = '', canal = '', fecha = '' }) {
   const palabras = clave(texto).split(/\s+/)
   return lista.filter((e) => {
     if ((canal && e.canal !== canal) || (fecha && e.fecha !== fecha)) return false
+    const fuente = autor(e.canal)
     const contenido = clave(
-      [e.titulo, autor(e.canal).nombre, ...e.temas, e.fecha && fechaLarga(e.fecha, true, true), e.fecha].join(' '),
+      [e.titulo, fuente.nombre, fuente.predicador, ...e.temas,
+        e.fecha && fechaLarga(e.fecha, true, true), e.fecha].join(' '),
     )
     return palabras.every((p) => contenido.includes(p))
   })

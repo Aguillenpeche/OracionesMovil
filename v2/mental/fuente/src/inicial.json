@@ -1,5 +1,120 @@
 [
   {
+    "id": "diez-1000809304078",
+    "canal": "diez",
+    "fecha": "2026-12-25",
+    "titulo": "La Navidad de mis pesadillas",
+    "duracion": 998,
+    "audio": "https://api.spreaker.com/download/episode/77238078/25_12_2026_la_navidad_mis_pesadillas_10_mf_185871803_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000809304078",
+    "temas": [
+      "Navidad"
+    ]
+  },
+  {
+    "id": "brage-1000809373316",
+    "canal": "brage",
+    "fecha": "2026-12-25",
+    "titulo": "Navidad ante el Belén",
+    "duracion": 1962,
+    "audio": "https://www.ivoox.com/2481-navidad-ante-bele-n-editada_mf_185886649_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000809373316",
+    "temas": [
+      "Familia",
+      "Alegría",
+      "Navidad"
+    ]
+  },
+  {
+    "id": "palabra-1000809340900",
+    "canal": "palabra",
+    "fecha": "2026-12-25",
+    "titulo": "Viernes 25 de diciembre - Lucas 2, 1-14. Hoy nos ha nacido un Salvador",
+    "duracion": 203,
+    "audio": "https://www.ivoox.com/viernes-25-diciembre-lucas-2-1-14_mf_185866510_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000809340900",
+    "temas": []
+  },
+  {
+    "id": "diez-1000809140779",
+    "canal": "diez",
+    "fecha": "2026-12-24",
+    "titulo": "Saber mirar, saber aceptar",
+    "duracion": 622,
+    "audio": "https://api.spreaker.com/download/episode/77221700/24_12_2026_saber_mirar_saber_aceptar_10_minutos_mf_185833121_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000809140779",
+    "temas": []
+  },
+  {
+    "id": "brage-1000809298133",
+    "canal": "brage",
+    "fecha": "2026-12-24",
+    "titulo": "Esta noche es Nochebuena y mañana Navidad",
+    "duracion": 1846,
+    "audio": "https://www.ivoox.com/2480-bis-esta-noche-es-nochebuena-man-ana-navidad_mf_185871546_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000809298133",
+    "temas": [
+      "Oración",
+      "Eucaristía",
+      "Navidad"
+    ]
+  },
+  {
+    "id": "palabra-1000809187142",
+    "canal": "palabra",
+    "fecha": "2026-12-24",
+    "titulo": "Jueves 24 de diciembre - Lucas 1, 67-79. Nos visitará el Sol que nace de lo alto",
+    "duracion": 200,
+    "audio": "https://www.ivoox.com/jueves-24-diciembre-lucas-1-67-79_mf_185148078_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000809187142",
+    "temas": []
+  },
+  {
+    "id": "diez-1000808946529",
+    "canal": "diez",
+    "fecha": "2026-12-23",
+    "titulo": "No soy mi pasado",
+    "duracion": 603,
+    "audio": "https://api.spreaker.com/download/episode/77200679/23_12_2026_no_soy_mi_pasado_10_minutos_mf_185769820_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000808946529",
+    "temas": [
+      "Perdón"
+    ]
+  },
+  {
+    "id": "brage-1000809146856",
+    "canal": "brage",
+    "fecha": "2026-12-23",
+    "titulo": "Bendito sea el Señor, Dios de Israel",
+    "duracion": 1052,
+    "audio": "https://www.ivoox.com/2480-bendito-sea-sen-or-dios-israel_mf_185797066_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000809146856",
+    "temas": [
+      "Oración",
+      "Eucaristía"
+    ]
+  },
+  {
+    "id": "brage-1000808958849",
+    "canal": "brage",
+    "fecha": "2026-12-23",
+    "titulo": "Juan es su nombre",
+    "duracion": 1308,
+    "audio": "https://www.ivoox.com/2479-juan-es-su-nombre_mf_185754344_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000808958849",
+    "temas": []
+  },
+  {
+    "id": "palabra-1000808994612",
+    "canal": "palabra",
+    "fecha": "2026-12-23",
+    "titulo": "Miércoles 23 de diciembre - Lucas 1, 57-66. Nacimiento de Juan Bautista",
+    "duracion": 200,
+    "audio": "https://www.ivoox.com/miercoles-23-diciembre-lucas-1-57-66_mf_185148010_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808994612",
+    "temas": []
+  },
+  {
     "id": "diez-1000808751188",
     "canal": "diez",
     "fecha": "2026-12-22",
@@ -11,6 +126,29 @@
       "Alegría",
       "Virgen María"
     ]
+  },
+  {
+    "id": "brage-1000808762754",
+    "canal": "brage",
+    "fecha": "2026-12-22",
+    "titulo": "Silencio, canta la Virgen, Madre de Dios",
+    "duracion": 1075,
+    "audio": "https://www.ivoox.com/2478-silencio-canta-virgen-madre-dios_mf_185681238_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000808762754",
+    "temas": [
+      "Alegría",
+      "Virgen María"
+    ]
+  },
+  {
+    "id": "palabra-1000808795675",
+    "canal": "palabra",
+    "fecha": "2026-12-22",
+    "titulo": "Martes 22 de diciembre - Lucas 1, 46-56. Ha mirado la humillación de su esclava",
+    "duracion": 201,
+    "audio": "https://www.ivoox.com/martes-22-diciembre-lucas-1-46-56_mf_185147973_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808795675",
+    "temas": []
   },
   {
     "id": "diez-1000808570667",
@@ -38,6 +176,16 @@
     ]
   },
   {
+    "id": "palabra-1000808612830",
+    "canal": "palabra",
+    "fecha": "2026-12-21",
+    "titulo": "Lunes 21 de diciembre - Lucas 1, 39-45. ¿Quién soy yo para que me visite la madre de mi Señor?",
+    "duracion": 203,
+    "audio": "https://www.ivoox.com/lunes-21-diciembre-lucas-1-39-45_mf_185147832_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808612830",
+    "temas": []
+  },
+  {
     "id": "diez-1000808444299",
     "canal": "diez",
     "fecha": "2026-12-20",
@@ -50,6 +198,16 @@
       "Virgen María",
       "Navidad"
     ]
+  },
+  {
+    "id": "palabra-1000808474769",
+    "canal": "palabra",
+    "fecha": "2026-12-20",
+    "titulo": "Domingo 20 de diciembre - Lucas 1, 26-38. Concebirás en tu vientre y darás a luz un hijo",
+    "duracion": 203,
+    "audio": "https://www.ivoox.com/domingo-20-diciembre-lucas-1-26-38_mf_185147780_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808474769",
+    "temas": []
   },
   {
     "id": "diez-1000808322502",
@@ -89,6 +247,16 @@
     ]
   },
   {
+    "id": "palabra-1000808351790",
+    "canal": "palabra",
+    "fecha": "2026-12-19",
+    "titulo": "Sábado 19 de diciembre - Lucas 1, 5-25. Gabriel anuncia el nacimiento de Juan Bautista",
+    "duracion": 197,
+    "audio": "https://www.ivoox.com/sabado-19-diciembre-lucas-1-5-25_mf_185147727_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808351790",
+    "temas": []
+  },
+  {
     "id": "diez-1000808138100",
     "canal": "diez",
     "fecha": "2026-12-18",
@@ -118,6 +286,18 @@
     ]
   },
   {
+    "id": "palabra-1000808161227",
+    "canal": "palabra",
+    "fecha": "2026-12-18",
+    "titulo": "Viernes 18 de diciembre - Mateo 1, 18-24. José, su esposo, era justo",
+    "duracion": 201,
+    "audio": "https://www.ivoox.com/viernes-18-diciembre-mateo-1-18-24_mf_185147591_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808161227",
+    "temas": [
+      "Familia"
+    ]
+  },
+  {
     "id": "diez-1000807918956",
     "canal": "diez",
     "fecha": "2026-12-17",
@@ -140,6 +320,16 @@
     ]
   },
   {
+    "id": "palabra-1000807969319",
+    "canal": "palabra",
+    "fecha": "2026-12-17",
+    "titulo": "Jueves 17 de diciembre - Mateo 1, 1-17. Genealogía de Jesucristo, hijo de David",
+    "duracion": 200,
+    "audio": "https://www.ivoox.com/jueves-17-diciembre-mateo-1-1-17_mf_185147441_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807969319",
+    "temas": []
+  },
+  {
     "id": "diez-1000807735184",
     "canal": "diez",
     "fecha": "2026-12-16",
@@ -160,6 +350,16 @@
     "temas": [
       "Adviento"
     ]
+  },
+  {
+    "id": "palabra-1000807775790",
+    "canal": "palabra",
+    "fecha": "2026-12-16",
+    "titulo": "Miércoles 16 de diciembre - Lucas 7, 19-23. ¿Tenemos que esperar a otro?",
+    "duracion": 204,
+    "audio": "https://www.ivoox.com/miercoles-16-diciembre-lucas-7-19-23_mf_184841235_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807775790",
+    "temas": []
   },
   {
     "id": "diez-1000807735103",
@@ -186,6 +386,16 @@
     ]
   },
   {
+    "id": "palabra-1000807574145",
+    "canal": "palabra",
+    "fecha": "2026-12-15",
+    "titulo": "Martes 15 de diciembre - Mateo 21, 28-32. Vino Juan, y los pecadores le creyeron",
+    "duracion": 197,
+    "audio": "https://www.ivoox.com/martes-15-diciembre-mateo-21-28-32_mf_184841177_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807574145",
+    "temas": []
+  },
+  {
     "id": "diez-1000807328656",
     "canal": "diez",
     "fecha": "2026-12-14",
@@ -206,6 +416,16 @@
     "temas": [
       "Sufrimiento"
     ]
+  },
+  {
+    "id": "palabra-1000807366046",
+    "canal": "palabra",
+    "fecha": "2026-12-14",
+    "titulo": "Lunes 14 de diciembre - Mateo 21, 23-27. ¿Con qué autoridad haces esto?",
+    "duracion": 204,
+    "audio": "https://www.ivoox.com/lunes-14-diciembre-mateo-21-23-27_mf_184841110_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807366046",
+    "temas": []
   },
   {
     "id": "diez-1000807286113",
@@ -234,6 +454,16 @@
     ]
   },
   {
+    "id": "palabra-1000807221524",
+    "canal": "palabra",
+    "fecha": "2026-12-13",
+    "titulo": "Domingo 13 de diciembre - Juan 1, 6-8. 19-28. En medio de vosotros hay uno que no conocéis",
+    "duracion": 202,
+    "audio": "https://www.ivoox.com/domingo-13-diciembre-juan-1-6-8_mf_184841037_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807221524",
+    "temas": []
+  },
+  {
     "id": "diez-1000807285816",
     "canal": "diez",
     "fecha": "2026-12-12",
@@ -246,98 +476,13 @@
     ]
   },
   {
-    "id": "brage-1000807103331",
-    "canal": "brage",
+    "id": "palabra-1000807088419",
+    "canal": "palabra",
     "fecha": "2026-12-12",
-    "titulo": "Amanezca en nuestros corazones el resplandor de tu gloria",
-    "duracion": 1087,
-    "audio": "https://www.ivoox.com/2468-amanezca-nuestros-corazones-resplandor-de_mf_185242592_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807103331",
-    "temas": [
-      "Oración",
-      "Eucaristía",
-      "Adviento"
-    ]
-  },
-  {
-    "id": "diez-1000806927110",
-    "canal": "diez",
-    "fecha": "2026-12-11",
-    "titulo": "La banda sonora de una vida",
-    "duracion": 698,
-    "audio": "https://api.spreaker.com/download/episode/76982774/11_12_2026_la_banda_sonora_vida_mf_185198692_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806927110",
+    "titulo": "Sábado 12 de diciembre - Mateo 17, 10-13. Elías ya ha venido y no lo reconocieron",
+    "duracion": 201,
+    "audio": "https://www.ivoox.com/sabado-12-diciembre-mateo-17-10-13_mf_184840979_feed_1.mp3",
+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807088419",
     "temas": []
-  },
-  {
-    "id": "brage-1000806913766",
-    "canal": "brage",
-    "fecha": "2026-12-11",
-    "titulo": "Saber oír y bailar a Dios",
-    "duracion": 1149,
-    "audio": "https://www.ivoox.com/2467-saber-oi-r-bailar-a-dios-editada_mf_185195876_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806913766",
-    "temas": [
-      "Oración",
-      "Eucaristía",
-      "Adviento"
-    ]
-  },
-  {
-    "id": "diez-1000806743157",
-    "canal": "diez",
-    "fecha": "2026-12-10",
-    "titulo": "La grandeza de lo pequeño",
-    "duracion": 613,
-    "audio": "https://api.spreaker.com/download/episode/76961630/10_12_2026_la_grandeza_lo_pequeno_10_mf_185149405_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806743157",
-    "temas": []
-  },
-  {
-    "id": "brage-1000806664886",
-    "canal": "brage",
-    "fecha": "2026-12-10",
-    "titulo": "No temas, gusanillo de Jacob",
-    "duracion": 1333,
-    "audio": "https://www.ivoox.com/2466-no-temas-gusanillo-jacob_mf_185091745_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806664886",
-    "temas": [
-      "Oración",
-      "Adviento"
-    ]
-  },
-  {
-    "id": "diez-1000806474736",
-    "canal": "diez",
-    "fecha": "2026-12-09",
-    "titulo": "Descanso en Ti",
-    "duracion": 650,
-    "audio": "https://api.spreaker.com/download/episode/76936757/09_12_2026_descanso_ti_10_minutos_con_mf_185057710_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806474736",
-    "temas": []
-  },
-  {
-    "id": "brage-1000806471079",
-    "canal": "brage",
-    "fecha": "2026-12-09",
-    "titulo": "Codo a codo con Jesús",
-    "duracion": 1234,
-    "audio": "https://www.ivoox.com/2465-codo-a-codo-jesu-s-editada_mf_185004481_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806471079",
-    "temas": [
-      "Adviento"
-    ]
-  },
-  {
-    "id": "brage-1000806276901",
-    "canal": "brage",
-    "fecha": "2026-12-08",
-    "titulo": "Virgen que el sol más pura",
-    "duracion": 1760,
-    "audio": "https://www.ivoox.com/2464-virgen-sol-ma-s-pura_mf_184946706_feed_1.mp3",
-    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806276901",
-    "temas": [
-      "Virgen María"
-    ]
   }
 ]

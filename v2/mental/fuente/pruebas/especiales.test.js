@@ -37,12 +37,12 @@ test('Cinco listas completas en orden y 95 pistas sin duplicados', () => {
 test('Las especiales muestran el título de la colección y las diarias mantienen su canal', () => {
   for (const serie of especiales)
     for (const e of serie.episodios) assert.equal(tituloFuente(e), serie.nombre)
-  for (const e of inicial) assert.equal(tituloFuente(e), autor(e.canal).nombre)
+  for (const e of inicial.filter(e => e.canal !== 'palabra')) assert.equal(tituloFuente(e), autor(e.canal).nombre)
 })
 
-test('Las especiales se buscan por serie, autor o título sin alterar los dos canales diarios', () => {
+test('Las especiales se buscan por serie, autor o título junto a los canales diarios', () => {
   assert.equal(autor('especial').nombre, 'Opus Dei')
-  assert.deepEqual(canales.map(c => c.id), ['diez', 'brage'])
+  assert.deepEqual(canales.map(c => c.id), ['diez', 'brage', 'palabra'])
   assert.deepEqual(buscar([...inicial, ...pistas], { canal: 'especial' }), pistas)
   assert.equal(buscar(pistas, { texto: 'OPUS DEI adviento' }).length, 26)
   assert.deepEqual(buscar(pistas, { texto: 'solemnidad jose' }), [pistas[7]])

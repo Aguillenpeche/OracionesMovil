@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { canales, episodios, combinar, buscar, reloj } from '../src/canales.js'
+import { canales, episodios, combinar, buscar, reloj, tituloFuente } from '../src/canales.js'
 import { iniciar, restante, pausa } from '../src/tiempo.js'
 import inicial from '../src/inicial.json' with { type: 'json' }
 
-const [diez, brage] = canales
+const [diez, brage, palabra] = canales
 function crear(c = brage, otros = {}) {
   return {
     kind: 'podcast-episode',
@@ -56,9 +56,10 @@ test('Se ocultan los episodios reservados y se rechazan otros canales, enlaces y
 test('Unir actualizaciones no duplica el catálogo, conserva días previos y ordena los canales', () => {
   const [a] = lista(brage, crear())
   const [b] = lista(diez, crear(diez))
+  const [c] = lista(palabra, crear(palabra))
   const viejo = { ...b, titulo: 'Título anterior' }
   const extra = { ...b, id: 'otra', fecha: '2026-12-15' }
-  assert.deepEqual(combinar([a, b], [viejo, extra]), [b, a, extra])
+  assert.deepEqual(combinar([c, a, b], [viejo, extra]), [b, a, c, extra])
 })
 test('La búsqueda admite acentos, temas, autor, fecha y palabras en distinto orden', () => {
   const [m] = lista(brage, crear(brage, { shortDescription: 'Contemplar la Navidad' }))
@@ -67,7 +68,19 @@ test('La búsqueda admite acentos, temas, autor, fecha y palabras en distinto or
   assert.deepEqual(buscar([m], { canal: 'diez' }), [])
   assert.deepEqual(buscar([m], { fecha: '2026-12-11' }), [])
 })
-test('La instalación incluye ambos canales sin audios descargados ni datos de usuarios', () => {
+test('Palabra de Vida conserva la fecha y puede buscarse por canal y predicador', () => {
+  const [m] = lista(palabra, crear(palabra, {
+    trackName: 'Viernes 25 de diciembre - Lucas 2, 1-14. Hoy nos ha nacido un Salvador.',
+    releaseDate: '2026-12-25T04:00:00Z',
+    trackTimeMillis: 203000,
+  }))
+  assert.equal(m.fecha, '2026-12-25')
+  assert.equal(m.duracion, 203)
+  assert.equal(tituloFuente(m), 'Palabra de Vida · D. Jesús Higueras')
+  assert.deepEqual(buscar([m], { texto: 'higueras salvador', canal: 'palabra' }), [m])
+  assert.deepEqual(buscar([m], { canal: 'brage' }), [])
+})
+test('La instalación incluye los tres canales diarios sin audios ni datos personales', () => {
   for (const c of canales) {
     const grupo = inicial.filter((e) => e.canal === c.id)
     assert.ok(grupo.length >= 7)

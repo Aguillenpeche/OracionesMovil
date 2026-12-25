@@ -65,7 +65,7 @@ export function useCatalogo() {
           try {
             const nuevos = await leerCanal(c)
             // Cada canal puede responder de forma independiente.
-            disponibles.current = combinar(nuevos, disponibles.current).slice(0, 600)
+            disponibles.current = combinar(nuevos, disponibles.current).slice(0, 300 * canales.length)
             poner(disponibles.current)
           } catch {
             faltan.push(c.nombre)
