@@ -2,8 +2,8 @@
 // de pódcast se piden siempre al proveedor.
 const base = self.registration.scope
 const prefijo = 'oracion-mental-pruebas:' + base + ':'
-const nombre = prefijo + '632e0cce35b01d6f'
-const archivos = ["index.html","manifest.webmanifest","manrope.woff2","recursos/index-Dfg90Qjp.js","simbolo.svg","verde-180.png","verde-192.png","verde-512.png","verde-maskable-512.png"].map((ruta) => new URL(ruta, base).href)
+const nombre = prefijo + 'a8c035594eaf492e'
+const archivos = ["index.html","manifest.webmanifest","manrope.woff2","recursos/index-CSpVtYvf.js","simbolo.svg","verde-180.png","verde-192.png","verde-512.png","verde-maskable-512.png"].map((ruta) => new URL(ruta, base).href)
 const portadas = new Set([].map((ruta) => new URL(ruta, base).href))
 const versiones = gestionarVersiones(prefijo, nombre, archivos)
 async function instalar() {
