@@ -1,0 +1,147 @@
+/* El menú y los filtros comparten el vidrio, su canto y el tinte de selección. */
+:is(nav.cristal, .filtros) {
+  --vidrio: #ffffff8c;
+  --canto: linear-gradient(165deg, #fff 4%, #ffffff40 32%, #ffffff1f 62%, #ffffffd9 96%);
+  --filo: #0b2a2a1f;
+  --gota: linear-gradient(180deg, #e9f8f6e6, #c5e8e5d9);
+  --brillo: #fff;
+}
+:root[data-modo=claro] :is(nav.cristal, .filtros) { --vidrio: #fffaf08c; }
+:root[data-modo=noche] :is(nav.cristal, .filtros) {
+  --vidrio: #222b2880;
+  --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
+  --filo: #0006;
+  --gota: linear-gradient(180deg, #22574c99, #173b32cc);
+  --brillo: #ffffff59;
+}
+nav.cristal {
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  touch-action: none;
+  transform-origin: 50% 100%;
+}
+#root > footer:has(.cristal) {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 55%, transparent));
+}
+nav.cristal::before,
+nav.cristal::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 44px;
+  pointer-events: none;
+}
+nav.cristal::before {
+  z-index: -2;
+  background: var(--manta);
+  box-shadow: 0 0 0 .5px var(--filo), 0 10px 30px #15291d24, 0 2px 7px #15291d14,
+    inset 0 1px 2px var(--brillo), inset 0 -7px 13px -9px var(--brillo);
+}
+nav.cristal::after,
+.filtros button > span::after {
+  z-index: 2;
+  padding: 1.4px;
+  background: var(--canto);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
+    background: var(--vidrio-seleccion, linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio));
+    -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
+    backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
+  }
+  :root[data-modo=noche] #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
+    background: var(--vidrio-seleccion, linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio));
+    -webkit-backdrop-filter: blur(13px) saturate(180%);
+    backdrop-filter: blur(13px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :root[data-modo] #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
+      background: var(--vidrio-opaco, var(--manta));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+.cristal .gota {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 40px;
+  pointer-events: none;
+  background: var(--gota);
+  box-shadow: inset 0 1px 1.5px var(--brillo), inset 0 -1px 1.5px #ffffff4d, 0 0 0 .5px #0b6b7024;
+}
+.cristal .gota::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--alza, 0);
+  background: radial-gradient(120% 90% at 30% 0, #ffffffb3, transparent 58%),
+    radial-gradient(90% 60% at 76% 104%, #ffffff80, transparent 62%);
+  box-shadow: inset 0 0 0 1.2px #ffffffb3, inset 0 -5px 11px -5px #fff, 0 9px 21px #08343638;
+}
+:root[data-modo=noche] .cristal .gota::after {
+  background: radial-gradient(120% 90% at 30% 0, #ffffff3d, transparent 58%);
+  box-shadow: inset 0 0 0 1.2px #ffffff4d, 0 9px 21px #0008;
+}
+nav.cristal button {
+  position: relative;
+  border-radius: 40px;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cristal.tocada button { color: var(--suave); }
+.cristal.tocada button.bajo { color: var(--verde); }
+@media (prefers-reduced-motion: no-preference) {
+  nav.cristal { transition: transform .42s cubic-bezier(.25, 1.25, .4, 1); }
+  nav.cristal.tocada { transform: scale(1.018); }
+  .cristal button > * { transition: transform .22s cubic-bezier(.2, .9, .3, 1.3); }
+  .cristal.tocada button.bajo > * { transform: scale(1.13); }
+}
+@media (max-height: 470px) {
+  .cristal .gota { top: 3px; bottom: 3px; }
+}
+
+.filtros button {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--texto);
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.filtros button[aria-pressed='true'] {
+  --vidrio-seleccion: var(--gota);
+  --vidrio-opaco: var(--tono);
+  --filo: var(--verde);
+  color: var(--verde);
+  background: none;
+}
+.filtros button::before,
+.filtros button > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  pointer-events: none;
+}
+.filtros button::before {
+  z-index: -1;
+  background: var(--vidrio-opaco, var(--manta));
+  box-shadow: 0 0 0 .5px var(--filo), 0 2px 7px #15291d18, inset 0 1px 2px var(--brillo);
+}
+.filtros button > span::after { padding: 1px; }
+.filtros button:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: 2px;
+}

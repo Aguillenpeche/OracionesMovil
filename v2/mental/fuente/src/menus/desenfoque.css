@@ -4,7 +4,7 @@
     transition: filter 160ms ease-out;
   }
 }
-:root[data-em-desenfoque] #root:has(dialog[open]) > :is(header, main, footer, .aviso-estado) {
+:root[data-em-desenfoque] #root:has(dialog[open]:not(.panel-reproductor)) > :is(header, main, footer, .aviso-estado) {
   filter: var(--em-filtro-pagina, blur(8px));
 }
 /* El color se funde con el borde de la cabecera en los cuatro temas.
@@ -20,7 +20,7 @@
   visibility: hidden;
   opacity: 0;
 }
-:root[data-em-desenfoque] #root:has(dialog[open])::before {
+:root[data-em-desenfoque] #root:has(dialog[open]:not(.panel-reproductor))::before {
   visibility: visible;
   opacity: 1;
 }
