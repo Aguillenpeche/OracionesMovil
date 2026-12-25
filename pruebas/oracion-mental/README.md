@@ -1,6 +1,8 @@
 # Oración mental · Reproductor y menú de pruebas
 
-La versión **2.0.4-reproductor.4** adopta el aro con tiempo restante de la maqueta de Vida interior. El título del audio se alinea a la izquierda, con letra de mayor tamaño y el corazón al lado. Los saltos de 15 segundos van a los lados del aro. Debajo de Pausar y Terminar están los cuatro accesos. A continuación muestra la siguiente meditación con su botón de escucha. El aro se puede arrastrar para ir a cualquier punto del audio. La app vuelve a entregar su icono al sistema al iniciar o reanudar la escucha. En Hoy, Ajustes está al lado de Calendario.
+La versión **2.0.4-reproductor.5** centra las etiquetas de los accesos del reproductor y los textos de sus paneles. Temporizador, Velocidad y Opciones se abren con el fondo de la app visible.
+
+El reproductor muestra el tiempo restante en el aro. El título del audio se alinea a la izquierda, con el corazón al lado, y los saltos de 15 segundos van a los lados del aro. A continuación muestra la siguiente meditación con su botón de escucha. El aro se puede arrastrar para ir a cualquier punto del audio. La app vuelve a entregar su icono al sistema al iniciar o reanudar la escucha. En Hoy, Ajustes está al lado de Calendario.
 
 El menú inferior reutiliza el cristal, el canto y la gota elástica de [Visor](https://github.com/Antonio-Guillen-Peche/visor) y [Misas Cerca](https://github.com/Antonio-Guillen-Peche/misas-cerca). Conserva Hoy, Buscar, Favoritas y Mis notas, también en el reproductor. Respeta las preferencias de movimiento y transparencia del dispositivo.
 
