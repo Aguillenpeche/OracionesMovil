@@ -1,24 +1,24 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9e88b5b..61ce28a 100644
+index 9e88b5b..3f3b588 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.6",
++  "version": "2.0.4-reproductor.7",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
 -      "version": "2.0.4",
-+      "version": "2.0.4-reproductor.6",
++      "version": "2.0.4-reproductor.7",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index ac9cf76..222a199 100644
+index ac9cf76..b03f854 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -26,7 +26,7 @@ index ac9cf76..222a199 100644
    "name": "oracion-mental-v2",
    "private": true,
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.6",
++  "version": "2.0.4-reproductor.7",
    "type": "module",
    "engines": {
      "node": ">=22.12"
@@ -90,7 +90,7 @@ index d393c52..faaf574 100644
 -  assert.match(app, /ref=\{prepararMenu\}/)
 +  assert.match(app, /MenuCristal secciones=\{tabs\}/)
  })
-
+ 
  test('La página se desplaza sin barra lateral propia ni del navegador', async () => {
 diff --git a/v2/mental/fuente/pruebas/reproductor.test.js b/v2/mental/fuente/pruebas/reproductor.test.js
 new file mode 100644
@@ -194,7 +194,7 @@ index 605f96f..833856d 100644
 @@ -18,7 +18,7 @@ function Vela() {
    )
  }
-
+ 
 -export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cerrarAudio, enUso, children }) {
 +export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, enUso, children }) {
    const portada = clave === 'inicio'
@@ -217,7 +217,7 @@ index 4fb5344..ddcfc20 100644
 @@ -32,7 +32,7 @@ export function Fila({ icono, titulo, detalle, abrir, final = 'ir', cantidad })
    )
  }
-
+ 
 -export function Tarjeta({ e, a, opciones = false, fecha = false }) {
 +export function Tarjeta({ e, a, opciones = false, fecha = false, soloEscuchar = false }) {
    const { p } = a
@@ -272,7 +272,7 @@ index dfb4f65..d30ad2c 100644
 +import { pendientes } from './escucha'
 +import { etiquetaVelocidad } from './reproductor.js'
  import { version } from '../package.json'
-
+ 
 -// Patrón gráfico de navegación. La parte coloreada refleja la posición
 -// real del audio y evita descargar o analizar MP3 completos.
 -const barras = Array.from({ length: 76 }, (_, i) => {
@@ -362,7 +362,7 @@ index dfb4f65..d30ad2c 100644
 @@ -111,32 +36,6 @@ export function Ajustes({ a, respuesta, cambiarRespuesta, desenfoque, cambiarDes
    </AjustesLectura>
  }
-
+ 
 -export function Reproductor({ a,e }) {
 -  const { p } = a
 -  const ruta = useMemo(() => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista,e),[e,a.lista,a.biblioteca])
@@ -412,7 +412,7 @@ index 03c271f..a2016cf 100644
 +          </button>
 +        </div>
        </section>
-
+ 
        <section className="diarias" aria-labelledby="nombre-dia">
 @@ -115,11 +120,11 @@ export function Inicio({ a }) {
            )}
@@ -652,7 +652,7 @@ index 5ba1908..f64e877 100644
 @@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
  import { canales, combinar, hoy, leerCanal } from './canales'
  import inicial from './inicial.json'
-
+ 
 -export const prefijo = 'oracion-mental-v2:datos:'
 +export const prefijo = 'oracion-mental-pruebas:datos:'
  export function leer(k, defecto) {
@@ -748,7 +748,7 @@ index c4f0cb2..8aa8bf4 100644
 @@ -2,7 +2,7 @@ import { porId } from './especiales.js'
  import { crearHistorial } from './historial.js'
  import { autor, dia, fechaLocal } from './canales.js'
-
+ 
 -export const historial = crearHistorial('oracion-mental-v2:datos')
 +export const historial = crearHistorial('oracion-mental-pruebas:datos')
  export function resumen(datos) {
@@ -1295,17 +1295,27 @@ index 0000000..0d7438d
 +}
 diff --git a/v2/mental/fuente/src/menus/cristal.css b/v2/mental/fuente/src/menus/cristal.css
 new file mode 100644
-index 0000000..3758eac
+index 0000000..3db71b4
 --- /dev/null
 +++ b/v2/mental/fuente/src/menus/cristal.css
-@@ -0,0 +1,109 @@
-+/* Superficie, canto y gota del menú de Visor y Misas Cerca. */
-+nav.cristal {
+@@ -0,0 +1,147 @@
++/* El menú y los filtros comparten el vidrio, su canto y el tinte de selección. */
++:is(nav.cristal, .filtros) {
 +  --vidrio: #ffffff8c;
 +  --canto: linear-gradient(165deg, #fff 4%, #ffffff40 32%, #ffffff1f 62%, #ffffffd9 96%);
 +  --filo: #0b2a2a1f;
 +  --gota: linear-gradient(180deg, #e9f8f6e6, #c5e8e5d9);
 +  --brillo: #fff;
++}
++:root[data-modo=claro] :is(nav.cristal, .filtros) { --vidrio: #fffaf08c; }
++:root[data-modo=noche] :is(nav.cristal, .filtros) {
++  --vidrio: #222b2880;
++  --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
++  --filo: #0006;
++  --gota: linear-gradient(180deg, #22574c99, #173b32cc);
++  --brillo: #ffffff59;
++}
++nav.cristal {
 +  isolation: isolate;
 +  overflow: visible;
 +  background: none;
@@ -1313,14 +1323,6 @@ index 0000000..3758eac
 +  box-shadow: none;
 +  touch-action: none;
 +  transform-origin: 50% 100%;
-+}
-+:root[data-modo=claro] nav.cristal { --vidrio: #fffaf08c; }
-+:root[data-modo=noche] nav.cristal {
-+  --vidrio: #222b2880;
-+  --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
-+  --filo: #0006;
-+  --gota: linear-gradient(180deg, #22574c99, #173b32cc);
-+  --brillo: #ffffff59;
 +}
 +#root > footer:has(.cristal) {
 +  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 55%, transparent));
@@ -1339,7 +1341,8 @@ index 0000000..3758eac
 +  box-shadow: 0 0 0 .5px var(--filo), 0 10px 30px #15291d24, 0 2px 7px #15291d14,
 +    inset 0 1px 2px var(--brillo), inset 0 -7px 13px -9px var(--brillo);
 +}
-+nav.cristal::after {
++nav.cristal::after,
++.filtros button > span::after {
 +  z-index: 2;
 +  padding: 1.4px;
 +  background: var(--canto);
@@ -1348,19 +1351,19 @@ index 0000000..3758eac
 +  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 +}
 +@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-+  #root:not(:has(dialog[open])) nav.cristal::before {
-+    background: linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio);
++  #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
++    background: var(--vidrio-seleccion, linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio));
 +    -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
 +    backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
 +  }
-+  :root[data-modo=noche] #root:not(:has(dialog[open])) nav.cristal::before {
-+    background: linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio);
++  :root[data-modo=noche] #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
++    background: var(--vidrio-seleccion, linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio));
 +    -webkit-backdrop-filter: blur(13px) saturate(180%);
 +    backdrop-filter: blur(13px) saturate(180%);
 +  }
 +  @media (prefers-reduced-transparency: reduce) {
-+    :root[data-modo] #root:not(:has(dialog[open])) nav.cristal::before {
-+      background: var(--manta);
++    :root[data-modo] #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
++      background: var(--vidrio-opaco, var(--manta));
 +      -webkit-backdrop-filter: none;
 +      backdrop-filter: none;
 +    }
@@ -1407,6 +1410,41 @@ index 0000000..3758eac
 +}
 +@media (max-height: 470px) {
 +  .cristal .gota { top: 3px; bottom: 3px; }
++}
++
++.filtros button {
++  position: relative;
++  isolation: isolate;
++  min-height: 44px;
++  min-width: 0;
++  color: var(--texto);
++  background: none;
++  -webkit-tap-highlight-color: transparent;
++}
++.filtros button[aria-pressed='true'] {
++  --vidrio-seleccion: var(--gota);
++  --vidrio-opaco: var(--tono);
++  --filo: var(--verde);
++  color: var(--verde);
++  background: none;
++}
++.filtros button::before,
++.filtros button > span::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  border-radius: 30px;
++  pointer-events: none;
++}
++.filtros button::before {
++  z-index: -1;
++  background: var(--vidrio-opaco, var(--manta));
++  box-shadow: 0 0 0 .5px var(--filo), 0 2px 7px #15291d18, inset 0 1px 2px var(--brillo);
++}
++.filtros button > span::after { padding: 1px; }
++.filtros button:focus-visible {
++  outline: 2px solid var(--verde);
++  outline-offset: 2px;
 +}
 diff --git a/v2/mental/fuente/src/menus/desenfoque.css b/v2/mental/fuente/src/menus/desenfoque.css
 index b74331e..004d2a4 100644
@@ -1778,7 +1816,7 @@ index 0000000..e0d8d22
 +  return String(velocidad).replace('.', ',') + '×'
 +}
 diff --git a/v2/mental/fuente/src/vistas.jsx b/v2/mental/fuente/src/vistas.jsx
-index 2fe5629..bce0f51 100644
+index 2fe5629..fd12b74 100644
 --- a/v2/mental/fuente/src/vistas.jsx
 +++ b/v2/mental/fuente/src/vistas.jsx
 @@ -1,5 +1,5 @@
@@ -1788,7 +1826,24 @@ index 2fe5629..bce0f51 100644
 +import { buscar, canales, fechaLarga, hoy, tituloFuente } from './canales'
  import { Cantidad, Tarjeta } from './Colecciones'
  import { I, Boton } from './iconos'
-
+ 
+@@ -58,14 +58,14 @@ export function Catalogo({ a, favoritas = false }) {
+           <I n="calendario" />
+         </button>
+       </div>
+-      <div className="filtros">
++      <div className="filtros" role="group" aria-label="Canales de meditación">
+         {[{ id: '', nombre: 'Todos' }, ...canales, { id: 'especial', nombre: 'Especiales' }].map((c) => (
+           <button
+             aria-pressed={filtro.canal === c.id}
+             key={c.id}
+             onClick={() => cambio({ canal: c.id, fecha: c.id === 'especial' ? '' : filtro.fecha })}
+           >
+-            {c.nombre}
++            <span>{c.nombre}</span>
+           </button>
+         ))}
+       </div>
 @@ -164,70 +164,3 @@ export function Editor({ e, a }) {
      </div>
    )
