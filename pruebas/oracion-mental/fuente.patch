@@ -1,24 +1,24 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9e88b5b..8611dfe 100644
+index 9e88b5b..ab48745 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.4",
++  "version": "2.0.4-reproductor.5",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
 -      "version": "2.0.4",
-+      "version": "2.0.4-reproductor.4",
++      "version": "2.0.4-reproductor.5",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index ac9cf76..99a16f3 100644
+index ac9cf76..9280d35 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -26,15 +26,15 @@ index ac9cf76..99a16f3 100644
    "name": "oracion-mental-v2",
    "private": true,
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.4",
++  "version": "2.0.4-reproductor.5",
    "type": "module",
    "engines": {
      "node": ">=22.12"
 diff --git a/v2/mental/fuente/pruebas/esencial.test.js b/v2/mental/fuente/pruebas/esencial.test.js
-index 96b9ed4..d8d71c2 100644
+index 96b9ed4..fa32794 100644
 --- a/v2/mental/fuente/pruebas/esencial.test.js
 +++ b/v2/mental/fuente/pruebas/esencial.test.js
-@@ -62,11 +62,12 @@ test('La cabecera conserva la fila de Biblia y la acción propia sin reaccionar
+@@ -62,17 +62,18 @@ test('La cabecera conserva la fila de Biblia y la acción propia sin reaccionar
    assert.match(css, /\.em-acciones \.aa [^}]*720 17px/)
    assert.match(css, /width: 44px;\s*height: 44px;/)
  })
@@ -49,6 +49,23 @@ index 96b9ed4..d8d71c2 100644
    assert.match(comun, /\{antesDeAa\}\s*\{aa && <BotonAa [^]*\{accion\}/)
    assert.doesNotMatch(comun, /<span aria-hidden="true"/)
  })
+-test('El desenfoque queda detrás del menú y respeta el borde de estado y el movimiento reducido', () => {
++test('El desenfoque se aplica fuera de los paneles del reproductor y respeta el borde de estado y el movimiento reducido', () => {
+   const css = fichero('src/menus/desenfoque.css')
+-  assert.match(css, /#root:has\(dialog\[open\]\) > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: var\(--em-filtro-pagina, blur\(8px\)\)/)
++  assert.match(css, /#root:has\(dialog\[open\]:not\(\.panel-reproductor\)\) > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: var\(--em-filtro-pagina, blur\(8px\)\)/)
+   assert.match(css, /dialog\[open\]::backdrop\s*\{\s*background: transparent/)
+   assert.match(css, /dialog\.retirando:not\(\[open\]\)\s*\{\s*box-shadow: none/)
+   assert.match(css, /prefers-reduced-motion: no-preference[^}]*transition: filter/)
+@@ -88,7 +89,7 @@ test('En iOS el fondo del diálogo se desenfoca una sola vez sin filtrar los bot
+   assert.match(ios, /#root > main button\s*\{[^}]*appearance: none;/)
+   assert.match(ios, /#root::before\s*\{[^}]*bottom: 0;[^}]*height: auto;[^}]*-webkit-backdrop-filter: blur\(8px\);\s*backdrop-filter: blur\(8px\);/)
+   assert.match(css, /#root::before\s*\{[^}]*pointer-events: none;[^}]*visibility: hidden;/)
+-  assert.match(css, /#root:has\(dialog\[open\]\)::before\s*\{\s*visibility: visible;\s*opacity: 1;/)
++  assert.match(css, /#root:has\(dialog\[open\]:not\(\.panel-reproductor\)\)::before\s*\{\s*visibility: visible;\s*opacity: 1;/)
+   assert.match(ios, /prefers-reduced-motion: no-preference[^}]*transition: opacity/)
+ })
+ test('Los botones de pista respetan los límites de la lista', () => {
 @@ -107,8 +108,8 @@ test('Las etiquetas de edición numeradas se omiten en los títulos', () => {
  test('La PWA y los datos de Esencial tienen identidad propia y ámbito relativo', () => {
    const m = JSON.parse(fichero('public/manifest.webmanifest'))
@@ -416,10 +433,10 @@ index 03c271f..a2016cf 100644
  }
 diff --git a/v2/mental/fuente/src/Reproductor.jsx b/v2/mental/fuente/src/Reproductor.jsx
 new file mode 100644
-index 0000000..949e862
+index 0000000..c1959b5
 --- /dev/null
 +++ b/v2/mental/fuente/src/Reproductor.jsx
-@@ -0,0 +1,203 @@
+@@ -0,0 +1,208 @@
 +import { useEffect, useMemo, useRef, useState } from 'react'
 +import { reloj, tituloFuente } from './canales'
 +import { Favorito, Tarjeta } from './Colecciones'
@@ -570,13 +587,18 @@ index 0000000..949e862
 +        <div className="accesos-escucha" role="group" aria-label="Accesos del reproductor">
 +          <button type="button" onClick={() => a.panel('reloj')} aria-haspopup="dialog"
 +            aria-label={r.t ? 'Temporizador · ' + reloj(r.queda) : undefined}>
-+            <I n="reloj" size={18}/>{r.t ? 'Temporizador · ' + reloj(r.queda) : 'Temporizador'}
++            <I n="reloj" size={18}/>
++            <span>{r.t ? 'Temporizador · ' + reloj(r.queda) : 'Temporizador'}</span>
 +          </button>
 +          <button type="button" onClick={() => a.panel('velocidad')} aria-haspopup="dialog">
-+            <I n="ondas" size={18}/>Velocidad {etiquetaVelocidad(p.velocidad)}
++            <I n="ondas" size={18}/><span>Velocidad {etiquetaVelocidad(p.velocidad)}</span>
 +          </button>
-+          <button type="button" onClick={() => a.nota(e)}><I n="nota" size={18}/>{a.notas[e.id] ? 'Ver mi nota' : 'Mi nota'}</button>
-+          <button type="button" onClick={() => a.opciones(e)} aria-haspopup="dialog"><I n="opciones" size={18}/>Opciones</button>
++          <button type="button" onClick={() => a.nota(e)}>
++            <I n="nota" size={18}/><span>{a.notas[e.id] ? 'Ver mi nota' : 'Mi nota'}</span>
++          </button>
++          <button type="button" onClick={() => a.opciones(e)} aria-haspopup="dialog">
++            <I n="opciones" size={18}/><span>Opciones</span>
++          </button>
 +        </div>
 +        {pista.estado === 'error' && (
 +          <p className="aviso error-audio">
@@ -993,7 +1015,7 @@ index d24f8b1..2f2b4f0 100644
    const elegido = String(tema || 'auto').toLowerCase();
    function pintar() {
 diff --git a/v2/mental/fuente/src/main.jsx b/v2/mental/fuente/src/main.jsx
-index 97d655d..811aff8 100644
+index 97d655d..e7f4375 100644
 --- a/v2/mental/fuente/src/main.jsx
 +++ b/v2/mental/fuente/src/main.jsx
 @@ -1,7 +1,7 @@
@@ -1030,15 +1052,17 @@ index 97d655d..811aff8 100644
  import './fondo-fijo.css'
  import { Cabecera } from './Cabecera'
  import { VersionElegida } from './menus/Version'
-@@ -126,6 +129,7 @@ function App() {
+@@ -125,7 +128,9 @@ function App() {
+   const biblioteca = useMemo(() => [...lista, ...pistas], [lista])
    const e = p.episodio?.id === ruta.id && p.episodio ? p.episodio : biblioteca.find((x) => x.id === ruta.id)
    const player = vista === 'player'
++  const panelDelReproductor = player && ['reloj', 'velocidad', 'opciones'].includes(modal)
    const detalle = player || vista === 'nota' || vista === 'copias'
 +  const mostrarMenu = player || !detalle
    const mini = !!p.episodio && !player && p.estado !== 'fin'
    const cerrar = () => panel('')
    const posicion = () => Math.max(0, window.scrollY)
-@@ -247,7 +251,7 @@ function App() {
+@@ -247,7 +252,7 @@ function App() {
      }
    }, [ruta, mini, detalle])
    useLayoutEffect(() => {
@@ -1047,7 +1071,7 @@ index 97d655d..811aff8 100644
      desplazar(ruta.y || 0)
    }, [ruta, vista, titulo])
    usePaso(contenido, ruta, (desde, hasta) => {
-@@ -361,7 +365,7 @@ function App() {
+@@ -361,7 +366,7 @@ function App() {
        <audio ref={p.audio} preload="none" playsInline x-webkit-airplay="allow" />
        <Cabecera clave={vista} titulo={serie ? titulos.especiales : titulo} volver={volver}
          aa={modal === 'aa'} toggle={() => panel('aa')} reloj={() => panel('reloj')}
@@ -1056,7 +1080,7 @@ index 97d655d..811aff8 100644
          {r.t && (
            <button className="sesion" onClick={() => panel('reloj')}>
              <I n="tiempo" size={17} />
-@@ -410,24 +414,10 @@ function App() {
+@@ -410,24 +415,10 @@ function App() {
            </button>
          )}
        </main>
@@ -1084,6 +1108,16 @@ index 97d655d..811aff8 100644
          </footer>
        )}
        {modal==='aa' && <Apariencia prefs={prefs} poner={preferir} cerrar={salirPanel} mas={() => panel('audioLectura')}/>}
+@@ -438,7 +429,8 @@ function App() {
+       {modal==='version' && <VersionElegida cerrar={salirPanel} ocupada={p.activo || r.marcha}/>}
+       <Presencia>
+         {modal && modal!=='aa' && modal!=='audioLectura' && modal!=='version' && (
+-          <Panel key={modal} titulo={titulosPanel[modal]} cerrar={salirPanel} clase={modal}>
++          <Panel key={modal} titulo={titulosPanel[modal]} cerrar={salirPanel}
++            clase={panelDelReproductor ? modal + ' panel-reproductor' : modal}>
+             {modal === 'opciones' && opcion && <MasOpciones a={a} e={opcion} cerrar={cerrar} />}
+             {modal === 'calendario' && (
+               <Calendario
 diff --git a/v2/mental/fuente/src/menus/MenuCristal.jsx b/v2/mental/fuente/src/menus/MenuCristal.jsx
 new file mode 100644
 index 0000000..0d7438d
@@ -1374,6 +1408,28 @@ index 0000000..3758eac
 +@media (max-height: 470px) {
 +  .cristal .gota { top: 3px; bottom: 3px; }
 +}
+diff --git a/v2/mental/fuente/src/menus/desenfoque.css b/v2/mental/fuente/src/menus/desenfoque.css
+index b74331e..004d2a4 100644
+--- a/v2/mental/fuente/src/menus/desenfoque.css
++++ b/v2/mental/fuente/src/menus/desenfoque.css
+@@ -4,7 +4,7 @@
+     transition: filter 160ms ease-out;
+   }
+ }
+-:root[data-em-desenfoque] #root:has(dialog[open]) > :is(header, main, footer, .aviso-estado) {
++:root[data-em-desenfoque] #root:has(dialog[open]:not(.panel-reproductor)) > :is(header, main, footer, .aviso-estado) {
+   filter: var(--em-filtro-pagina, blur(8px));
+ }
+ /* El color se funde con el borde de la cabecera en los cuatro temas.
+@@ -20,7 +20,7 @@
+   visibility: hidden;
+   opacity: 0;
+ }
+-:root[data-em-desenfoque] #root:has(dialog[open])::before {
++:root[data-em-desenfoque] #root:has(dialog[open]:not(.panel-reproductor))::before {
+   visibility: visible;
+   opacity: 1;
+ }
 diff --git a/v2/mental/fuente/src/movil.js b/v2/mental/fuente/src/movil.js
 index f7246b7..a03b579 100644
 --- a/v2/mental/fuente/src/movil.js
@@ -1434,10 +1490,10 @@ index 6c8dc2f..56b04be 100644
      try {
 diff --git a/v2/mental/fuente/src/reproductor.css b/v2/mental/fuente/src/reproductor.css
 new file mode 100644
-index 0000000..cdaa0be
+index 0000000..0d87d84
 --- /dev/null
 +++ b/v2/mental/fuente/src/reproductor.css
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,244 @@
 +main[data-vista=player] {
 +  padding-top: clamp(10px, 2.4dvh, 20px);
 +}
@@ -1572,13 +1628,50 @@ index 0000000..cdaa0be
 +}
 +.accesos-escucha button {
 +  min-height: 44px;
++  padding-inline: 5px;
 +  gap: 7px;
++  text-align: center;
 +  color: var(--verde);
 +  font-size: .85rem;
 +  font-weight: 700;
 +  border-radius: 28px;
 +}
-+.accesos-escucha button:active { background: var(--tono); }
++.sonido .icono:enabled:active,
++.panel-reproductor .icono:enabled:active { background-color: transparent; }
++dialog.panel-reproductor { border-block-start: 1px solid var(--linea); }
++dialog.panel-reproductor[open]::backdrop {
++  background: transparent;
++  animation: none;
++}
++dialog.panel-reproductor.retirando:not([open]) { box-shadow: none; }
++.panel-reproductor .titular {
++  display: grid;
++  grid-template-columns: 44px minmax(0, 1fr) 44px;
++}
++.panel-reproductor .titular h2 {
++  grid-column: 2;
++  text-align: center;
++  text-wrap: balance;
++}
++.panel-reproductor .titular .icono { margin-right: 0; }
++.panel-reproductor.velocidad .opciones button {
++  position: relative;
++  justify-content: center;
++  text-align: center;
++}
++.panel-reproductor.velocidad .opciones button > svg {
++  position: absolute;
++  inset-inline-end: 12px;
++}
++.panel-reproductor.opciones .fila {
++  display: grid;
++  grid-template-columns: 24px minmax(0, 1fr) 24px;
++  text-align: center;
++}
++.panel-reproductor.opciones .fila > svg {
++  justify-self: center;
++  margin-inline: 0;
++}
 +.error-audio { margin: 12px 0 0; }
 +.error-audio a { color: var(--verde); }
 +.cola-audio {
