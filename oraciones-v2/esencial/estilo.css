@@ -118,7 +118,7 @@ html body main#contenido,html body.home main#contenido {
 #dialogo .indice-link>span {min-width:0}
 #dialogo .modal-content {overscroll-behavior:contain}
 
-/* La pastilla recorre el ancho interior para evitar los redondeos acumulados al girar. */
+/* La navegación y los controles de lectura comparten la misma posición. */
 nav.es-tabs,.barra-rezo {
   --margen:6px;
   position:fixed;isolation:isolate;overflow:hidden;z-index:19;
@@ -135,17 +135,6 @@ nav.es-tabs {
   grid-template-columns:var(--extremo) 20% 20% var(--intenciones) var(--extremo);
 }
 .es-tabs[hidden],.barra-rezo[hidden] {display:none!important}
-.es-tabs .indicador {
-  z-index:-1;inset:var(--margen);width:auto;height:auto;background:transparent;
-  --desfase:calc(0px - var(--ajuste));
-  --seleccion:20%;
-}
-.es-tabs .indicador[data-tab="index"] {--desfase:0px;--seleccion:var(--extremo)}
-.es-tabs .indicador[data-tab="intenciones"] {--seleccion:var(--intenciones)}
-.es-tabs .indicador[data-tab="buscar"] {--desfase:var(--ajuste);--seleccion:var(--extremo)}
-.es-tabs .indicador::before {
-  content:'';display:block;width:var(--seleccion);height:100%;background:var(--tint);border-radius:32px;
-}
 nav.es-tabs a {
   display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;min-width:0;
   text-align:center;gap:5px;border-radius:32px;letter-spacing:-.026em;

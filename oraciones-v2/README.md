@@ -1,6 +1,8 @@
-# Libro de Oraciones 2.0.2
+# Libro de Oraciones 2.0.3
 
-[Abrir Libro de Oraciones](https://aguillenpeche.github.io/OracionesMovil/v2/oraciones/)
+[Abrir Libro de Oraciones](https://antonio-guillen-peche.github.io/OracionesMovil/v2/oraciones/)
+
+El menú inferior permite cambiar de sección con un toque o arrastrando la pestaña. El modo de lectura conserva sus controles de índice, concentración y voz.
 
 La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
 

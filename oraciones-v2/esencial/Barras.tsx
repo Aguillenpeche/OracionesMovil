@@ -1,4 +1,4 @@
-import { Indicador } from './menus/Transiciones';
+import { MenuCristal } from './menus/MenuCristal';
 import { CabeceraComun } from './menus/Cabecera';
 import type { ComponentProps } from 'react';
 import { audio, book, type DialogName } from '../app/modelo';
@@ -50,16 +50,14 @@ export function Navegacion({page,reading,focus,toggle,open,voice}:Props) {
   const tab=page==='guia' || page==='c10' ? 'rosario'
     : page==='editar'||page==='propia' ? 'favoritas'
     : reading||page==='plan'||page==='personalizar'||page==='ajustes' ? 'index' : page;
-  const indice=tabs.findIndex(t=>t.href===tab);
   const propia=page==='propia';
   const suena=voice.playback!=='idle';
   return <>
-    <nav className="tabs es-tabs" hidden={reading} aria-label="Secciones">
-      <Indicador tab={tab} desplazamiento={`calc(${100*indice/tabs.length}% + var(--desfase))`}/>
-      {tabs.map(({href,d,title})=><a key={href} href={'#'+href} aria-current={href===tab?'page':undefined}>
+    <MenuCristal className="tabs es-tabs" hidden={reading} aria-label="Secciones" activa={tab}>
+      {tabs.map(({href,d,title})=><a key={href} href={'#'+href} draggable={false} aria-current={href===tab?'page':undefined}>
         <Dibujo d={d}/><span>{title}</span>
       </a>)}
-    </nav>
+    </MenuCristal>
     <div className="modo barra-rezo" role="group" aria-label="Lectura" hidden={!reading||suena}>
       {propia ? <a href="#favoritas"><Dibujo ico d={tabs.find(t=>t.href==='favoritas')!.d}/>Favoritas</a>
         : <button onClick={()=>open('jump')} aria-label="Índice del capítulo"><Icon name="list"/>Índice</button>}
