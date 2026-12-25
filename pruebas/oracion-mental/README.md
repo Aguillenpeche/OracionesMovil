@@ -1,6 +1,6 @@
 # Oración mental · Reproductor y menú de pruebas
 
-La versión **2.0.4-reproductor.5** centra las etiquetas de los accesos del reproductor y los textos de sus paneles. Temporizador, Velocidad y Opciones se abren con el fondo de la app visible.
+La versión **2.0.4-reproductor.6** centra Temporizador y Mi nota bajo Pausar, y Velocidad y Opciones bajo Terminar. Los paneles se abren con el fondo de la app visible.
 
 El reproductor muestra el tiempo restante en el aro. El título del audio se alinea a la izquierda, con el corazón al lado, y los saltos de 15 segundos van a los lados del aro. A continuación muestra la siguiente meditación con su botón de escucha. El aro se puede arrastrar para ir a cualquier punto del audio. La app vuelve a entregar su icono al sistema al iniciar o reanudar la escucha. En Hoy, Ajustes está al lado de Calendario.
 
