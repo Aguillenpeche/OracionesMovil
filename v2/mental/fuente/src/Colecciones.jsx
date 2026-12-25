@@ -32,7 +32,7 @@ export function Fila({ icono, titulo, detalle, abrir, final = 'ir', cantidad }) 
   )
 }
 
-export function Tarjeta({ e, a, opciones = false, fecha = false }) {
+export function Tarjeta({ e, a, opciones = false, fecha = false, soloEscuchar = false }) {
   const { p } = a
   const actual = p.episodio?.id === e.id
   const suena = actual && p.activo
@@ -60,7 +60,9 @@ export function Tarjeta({ e, a, opciones = false, fecha = false }) {
           </small>
         </span>
       </button>
-      {opciones ? <Boton n="opciones" label={'Opciones de ' + e.titulo} onClick={() => a.opciones(e)}/> : <Favorito e={e} a={a}/>}
+      {!soloEscuchar && (opciones
+        ? <Boton n="opciones" label={'Opciones de ' + e.titulo} onClick={() => a.opciones(e)}/>
+        : <Favorito e={e} a={a}/>)}
     </article>
   )
 }

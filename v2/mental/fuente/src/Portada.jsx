@@ -61,9 +61,14 @@ export function Inicio({ a }) {
       <section className="hoy">
         <p className="fuente">{semana[0].toUpperCase() + semana.slice(1)}{otroAnio ? ' · ' + fecha.slice(0,4) : ''}</p>
         <h1><time dateTime={fecha}>{fechaLarga(fecha, false)}</time></h1>
-        <button className="fecha-dia" onClick={calendario}>
-          <I n="calendario" size={18}/>Calendario
-        </button>
+        <div className="accesos-dia">
+          <button type="button" className="fecha-dia" onClick={calendario}>
+            <I n="calendario" size={18}/>Calendario
+          </button>
+          <button type="button" className="fecha-dia" onClick={() => a.ir({ vista:'ajustes' })}>
+            <I n="ajustes" size={18}/>Ajustes
+          </button>
+        </div>
       </section>
 
       <section className="diarias" aria-labelledby="nombre-dia">
@@ -115,11 +120,11 @@ export function Inicio({ a }) {
           )}
         </section>
       )}
-      <div className="pie-dia">
-        {!!pendientes(a.biblioteca,a.p).length &&
-          <button className="enlace" onClick={() => a.ir({vista:'curso'})}><I n="ondas" size={19}/>Seguir escuchando</button>}
-        <button className="enlace" onClick={() => a.ir({vista:'ajustes'})}><I n="ajustes" size={18}/>Ajustes</button>
-      </div>
+      {!!pendientes(a.biblioteca,a.p).length && (
+        <div className="pie-dia">
+          <button className="enlace" onClick={() => a.ir({vista:'curso'})}><I n="ondas" size={19}/>Seguir escuchando</button>
+        </div>
+      )}
     </>
   )
 }

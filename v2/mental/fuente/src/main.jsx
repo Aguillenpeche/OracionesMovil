@@ -1,7 +1,7 @@
 import { adaptarTeclado } from './Teclado';
 import './borde-ios.js'
 import { prepararPantallas } from './arranque'
-import { configurarGestos, prepararMenu } from './movil'
+import { configurarGestos } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
 import { vigilar } from './actualizaciones'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
@@ -12,18 +12,21 @@ import { combinar, reloj, hoy } from './canales'
 import { especiales, pistas } from './especiales'
 import { Colecciones, Serie } from './Colecciones'
 import { Boton, I } from './iconos'
-import { Catalogo, MisNotas, Editor, Mini } from './vistas'
+import { Catalogo, MisNotas, Editor } from './vistas'
 import { Inicio } from './Portada'
 import './lista.css'
-import { Reproductor, Ajustes, EnCurso, MasOpciones } from './Esencial'
+import { Ajustes, EnCurso, MasOpciones } from './Esencial'
+import { Reproductor, Mini } from './Reproductor'
 import { Panel, Apariencia, OpcionesAudio, Calendario, Temporizador, useReloj } from './paneles'
 import { raizLectura } from './lectura'
 import { Copias, useHistorial } from './Copias'
 import { guardarCopia } from './copias'
 import './estilo.css'
 import { Presencia } from './transiciones'
-import { Indicador, usePaso } from './menus/Transiciones'
+import { usePaso } from './menus/Transiciones'
+import { MenuCristal } from './menus/MenuCristal'
 import './esencial.css'
+import './reproductor.css'
 import './fondo-fijo.css'
 import { Cabecera } from './Cabecera'
 import { VersionElegida } from './menus/Version'
@@ -125,7 +128,9 @@ function App() {
   const biblioteca = useMemo(() => [...lista, ...pistas], [lista])
   const e = p.episodio?.id === ruta.id && p.episodio ? p.episodio : biblioteca.find((x) => x.id === ruta.id)
   const player = vista === 'player'
+  const panelDelReproductor = player && ['reloj', 'velocidad', 'opciones'].includes(modal)
   const detalle = player || vista === 'nota' || vista === 'copias'
+  const mostrarMenu = player || !detalle
   const mini = !!p.episodio && !player && p.estado !== 'fin'
   const cerrar = () => panel('')
   const posicion = () => Math.max(0, window.scrollY)
@@ -247,7 +252,7 @@ function App() {
     }
   }, [ruta, mini, detalle])
   useLayoutEffect(() => {
-    document.title = (vista === 'inicio' ? 'Oración mental' : titulo)
+    document.title = vista === 'inicio' ? 'Oración mental' : titulo
     desplazar(ruta.y || 0)
   }, [ruta, vista, titulo])
   usePaso(contenido, ruta, (desde, hasta) => {
@@ -361,7 +366,7 @@ function App() {
       <audio ref={p.audio} preload="none" playsInline x-webkit-airplay="allow" />
       <Cabecera clave={vista} titulo={serie ? titulos.especiales : titulo} volver={volver}
         aa={modal === 'aa'} toggle={() => panel('aa')} reloj={() => panel('reloj')}
-        player={player} cerrarAudio={cerrarAudio} enUso={vista !== 'inicio' || p.activo || r.marcha}>
+        player={player} enUso={vista !== 'inicio' || p.activo || r.marcha}>
         {r.t && (
           <button className="sesion" onClick={() => panel('reloj')}>
             <I n="tiempo" size={17} />
@@ -410,24 +415,10 @@ function App() {
           </button>
         )}
       </main>
-      {(!detalle || mini) && (
-        <footer className={detalle ? "breve" : undefined}>
+      {(mostrarMenu || mini) && (
+        <footer className={mostrarMenu ? undefined : 'breve'}>
           {mini && <Mini a={a} />}
-          {!detalle && (
-            <nav ref={prepararMenu} aria-label="Secciones">
-              <Indicador desplazamiento={100 * tabs.findIndex(([v]) => v === seccion) + '%'} />
-              {tabs.map(([v, t]) => (
-                <button
-                  key={v}
-                  onClick={() => pestana(v)}
-                  aria-current={seccion === v ? 'page' : undefined}
-                >
-                  <I n={v} size={22} />
-                  {t}
-                </button>
-              ))}
-            </nav>
-          )}
+          {mostrarMenu && <MenuCristal secciones={tabs} seccion={seccion} elegir={pestana}/>}
         </footer>
       )}
       {modal==='aa' && <Apariencia prefs={prefs} poner={preferir} cerrar={salirPanel} mas={() => panel('audioLectura')}/>}
@@ -438,7 +429,8 @@ function App() {
       {modal==='version' && <VersionElegida cerrar={salirPanel} ocupada={p.activo || r.marcha}/>}
       <Presencia>
         {modal && modal!=='aa' && modal!=='audioLectura' && modal!=='version' && (
-          <Panel key={modal} titulo={titulosPanel[modal]} cerrar={salirPanel} clase={modal}>
+          <Panel key={modal} titulo={titulosPanel[modal]} cerrar={salirPanel}
+            clase={panelDelReproductor ? modal + ' panel-reproductor' : modal}>
             {modal === 'opciones' && opcion && <MasOpciones a={a} e={opcion} cerrar={cerrar} />}
             {modal === 'calendario' && (
               <Calendario

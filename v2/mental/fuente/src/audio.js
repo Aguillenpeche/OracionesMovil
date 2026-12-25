@@ -47,9 +47,25 @@ export function useAudio() {
   }, [memoria])
   const reproducir = useCallback(() => {
     const a = audio.current
-    if (!a || !actual.current) return
+    const e = actual.current
+    if (!a || !e) return
     const n = ++intento.current
     sesion.preparar()
+    // Volver a anunciar la carátula cuando el sistema recupera la sesión de audio.
+    if (navigator.mediaSession && window.MediaMetadata) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: e.titulo,
+          artist: tituloFuente(e),
+          album: 'Oración mental',
+          artwork: [180, 192, 512].map(tamano => ({
+            src: new URL('./verde-' + tamano + '.png', document.baseURI).href,
+            type: 'image/png',
+            sizes: tamano + 'x' + tamano,
+          })),
+        })
+      } catch {}
+    }
     estadoA('cargando')
     a.play().catch((error) => {
       if (n !== intento.current || !actual.current) return
@@ -58,11 +74,11 @@ export function useAudio() {
     })
   }, [sesion])
   const empezar = useCallback(
-    (e) => {
+    (e, reintentar = false) => {
       const a = audio.current
       if (!e || !a) return
       const misma = actual.current?.id === e.id
-      if (!misma || a.error || !a.getAttribute('src')) {
+      if (!misma || reintentar || a.error || !a.getAttribute('src')) {
         guardarTiempo()
         ++intento.current
         pausaPropia.current = true
@@ -76,22 +92,6 @@ export function useAudio() {
         if (!misma) memoria.registrar(e, t, e.duracion)
         a.src = e.audio
         a.playbackRate = velocidad
-        if (navigator.mediaSession && window.MediaMetadata) {
-          try {
-            navigator.mediaSession.metadata = new MediaMetadata({
-              title: e.titulo,
-              artist: tituloFuente(e),
-              album: 'Oración mental',
-              artwork: [
-                {
-                  src: new URL('./verde-512.png', location.href).href,
-                  type: 'image/png',
-                  sizes: '512x512',
-                },
-              ],
-            })
-          } catch {}
-        }
       }
       reproducir()
     },
@@ -133,8 +133,12 @@ export function useAudio() {
   const alternar = useCallback(
     (e) => {
       const a = audio.current
-      if (e && actual.current?.id === e.id && (!a.paused || estado === 'cargando')) pausar()
-      else empezar(e || actual.current)
+      const pista = e || actual.current
+      if (!a || !pista) return
+      // WebKit puede conservar paused=false después de que falle la carga.
+      const fallo = !!a.error || estado === 'error'
+      if (actual.current?.id === pista.id && !fallo && !a.ended && (!a.paused || estado === 'cargando')) pausar()
+      else empezar(pista, fallo)
     },
     [empezar, pausar, estado],
   )

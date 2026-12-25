@@ -302,69 +302,6 @@ main.detalle:not(.conmini) {
   flex-shrink: 0;
   min-width: 42px;
 }
-.mini {
-  display: flex;
-  position: relative;
-  align-items: center;
-  padding: 10px calc(var(--lado) - 7px) 12px var(--lado);
-  gap: 6px;
-  border-bottom: 1px solid var(--linea);
-}
-.mini button:first-child {
-  flex: 1;
-  min-width: 0;
-  justify-content: start;
-  text-align: left;
-  gap: 12px;
-}
-.miniatura {
-  width: 43px;
-  height: 43px;
-  border-radius: 11px;
-}
-.mini button > span + span {
-  flex: 1;
-  min-width: 0;
-}
-.mini strong,
-.mini small {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mini strong {
-  font-size: 0.94rem;
-}
-.mini small {
-  font-size: 0.77rem;
-  color: var(--suave);
-  font-weight: 580;
-  margin-top: 3px;
-}
-.mini .cerrar-audio {
-  color: var(--suave);
-}
-.mini small {
-  font-variant-numeric: tabular-nums;
-}
-.pista-mini,
-.progreso {
-  display: block;
-  height: 3px;
-  border-radius: 4px;
-  pointer-events: none;
-}
-.pista-mini {
-  width: 100%;
-  margin-top: 7px;
-  background: var(--linea);
-  overflow: hidden;
-}
-.progreso {
-  background: var(--verde);
-  transform-origin: left center;
-}
 nav button,
 .mini button,
 .es-bar button {
@@ -525,11 +462,6 @@ nav button > *,
 }
 .principal:enabled:active {
   background: var(--oro);
-}
-.controles .principal {
-  width: 68px;
-  height: 68px;
-  box-shadow: 0 4px 11px #7138081a;
 }
 .accesos,
 .pareja {
@@ -795,12 +727,6 @@ dialog .titular h2 {
   }
   nav button svg {
     height: 20px;
-  }
-  .mini {
-    padding-block: 4px 8px;
-  }
-  .pista-mini {
-    margin-top: 4px;
   }
   .sesion {
     min-height: 30px;

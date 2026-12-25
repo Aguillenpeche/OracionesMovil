@@ -1,5 +1,5 @@
-import { useMemo, useState, useEffect } from 'react'
-import { buscar, canales, fechaLarga, hoy, reloj, tituloFuente } from './canales'
+import { useMemo } from 'react'
+import { buscar, canales, fechaLarga, hoy, tituloFuente } from './canales'
 import { Cantidad, Tarjeta } from './Colecciones'
 import { I, Boton } from './iconos'
 
@@ -58,14 +58,14 @@ export function Catalogo({ a, favoritas = false }) {
           <I n="calendario" />
         </button>
       </div>
-      <div className="filtros">
+      <div className="filtros" role="group" aria-label="Canales de meditación">
         {[{ id: '', nombre: 'Todos' }, ...canales, { id: 'especial', nombre: 'Especiales' }].map((c) => (
           <button
             aria-pressed={filtro.canal === c.id}
             key={c.id}
             onClick={() => cambio({ canal: c.id, fecha: c.id === 'especial' ? '' : filtro.fecha })}
           >
-            {c.nombre}
+            <span>{c.nombre}</span>
           </button>
         ))}
       </div>
@@ -161,73 +161,6 @@ export function Editor({ e, a }) {
           Escuchar meditación
         </button>
       )}
-    </div>
-  )
-}
-
-// Selector de salida de audio del iPhone (AirPlay y Bluetooth emparejados).
-// Solo se muestra cuando el sistema avisa de que hay otra salida disponible.
-export function useSalida(ref) {
-  // En la app instalada no siempre llega el aviso de salidas disponibles.
-  // Si el navegador tiene el selector, mostrar el icono.
-  const [hay, poner] = useState(
-    () =>
-      typeof HTMLMediaElement !== 'undefined' &&
-      'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype,
-  )
-  useEffect(() => {
-    const a = ref.current
-    if (!a || !window.WebKitPlaybackTargetAvailabilityEvent) return
-    const cambio = (ev) => {
-      if (ev.availability === 'available') poner(true)
-    }
-    a.addEventListener('webkitplaybacktargetavailabilitychanged', cambio)
-    return () => a.removeEventListener('webkitplaybacktargetavailabilitychanged', cambio)
-  }, [ref])
-  const elegir = () => {
-    try {
-      ref.current?.webkitShowPlaybackTargetPicker?.()
-    } catch {}
-  }
-  return { hay, elegir }
-}
-
-export function Mini({ a }) {
-  const p = a.p,
-    e = p.episodio
-  return (
-    <div className="mini">
-      <button onClick={() => a.abrir(e)} aria-label={'Volver al reproductor · ' + e.titulo}>
-        <span className="miniatura"><I n="ondas" size={23}/></span>
-        <span>
-          <strong>{e.titulo}</strong>
-          <small>
-            {p.estado === 'error' ? 'No se pudo reproducir' : tituloFuente(e)} ·{' '}
-            {reloj(p.posicion)}
-          </small>
-          <span className="pista-mini" aria-hidden="true">
-            <span
-              className="progreso"
-              style={{
-                transform: 'scaleX(' + Math.min(1, Math.max(0, p.posicion / (p.duracion || 1))) + ')',
-              }}
-            />
-          </span>
-        </span>
-      </button>
-      <Boton
-        n={p.activo ? 'pausa' : 'play'}
-        label={p.activo ? 'Pausar' : 'Reproducir'}
-        className="principal"
-        onClick={() => p.alternar(e)}
-      />
-      <Boton
-        label="Cerrar audio"
-        n="cerrar"
-        size={21}
-        className="cerrar-audio"
-        onClick={a.cerrarAudio}
-      />
     </div>
   )
 }
