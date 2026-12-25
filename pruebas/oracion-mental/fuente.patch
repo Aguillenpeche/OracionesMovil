@@ -1,24 +1,24 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9e88b5b..d42f3f6 100644
+index 9e88b5b..b4b6010 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.1",
++  "version": "2.0.4-reproductor.2",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
 -      "version": "2.0.4",
-+      "version": "2.0.4-reproductor.1",
++      "version": "2.0.4-reproductor.2",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index ac9cf76..dafc330 100644
+index ac9cf76..a30a8fd 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -26,15 +26,30 @@ index ac9cf76..dafc330 100644
    "name": "oracion-mental-v2",
    "private": true,
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.1",
++  "version": "2.0.4-reproductor.2",
    "type": "module",
    "engines": {
      "node": ">=22.12"
 diff --git a/v2/mental/fuente/pruebas/esencial.test.js b/v2/mental/fuente/pruebas/esencial.test.js
-index 96b9ed4..c4981e1 100644
+index 96b9ed4..d8d71c2 100644
 --- a/v2/mental/fuente/pruebas/esencial.test.js
 +++ b/v2/mental/fuente/pruebas/esencial.test.js
-@@ -107,8 +107,8 @@ test('Las etiquetas de edición numeradas se omiten en los títulos', () => {
+@@ -62,11 +62,12 @@ test('La cabecera conserva la fila de Biblia y la acción propia sin reaccionar
+   assert.match(css, /\.em-acciones \.aa [^}]*720 17px/)
+   assert.match(css, /width: 44px;\s*height: 44px;/)
+ })
+-test('El temporizador va antes de Aa solo en portada y no deja un hueco al cambiar de vista', () => {
++test('El temporizador va junto a Aa en portada y junto a los controles en el reproductor', () => {
+   const barra = fichero('src/Cabecera.jsx')
+   const comun = fichero('src/menus/Cabecera.tsx')
+   assert.match(barra, /antesDeAa=\{portada && \(\s*<Boton label="Temporizador de oración"/)
+-  assert.match(barra, /accion=\{player && <Boton n="cerrar"/)
++  assert.match(barra, /aa=\{\{ abierto: aa, abrir: toggle \}\}/)
++  assert.match(fichero('src/Reproductor.jsx'), /onClick=\{a\.cerrarAudio\}>Terminar/)
+   assert.match(comun, /\{antesDeAa\}\s*\{aa && <BotonAa [^]*\{accion\}/)
+   assert.doesNotMatch(comun, /<span aria-hidden="true"/)
+ })
+@@ -107,8 +108,8 @@ test('Las etiquetas de edición numeradas se omiten en los títulos', () => {
  test('La PWA y los datos de Esencial tienen identidad propia y ámbito relativo', () => {
    const m = JSON.parse(fichero('public/manifest.webmanifest'))
    for (const k of ['id','start_url','scope']) assert.equal(m[k], './')
@@ -47,15 +62,28 @@ index 96b9ed4..c4981e1 100644
 +  assert.match(fichero('scripts/sw-base.js'),/prefijo = 'oracion-mental-pruebas:' \+ base/)
 +  assert.match(fichero('src/index.html'),/oracion-mental-pruebas:datos:aspecto/)
  })
+diff --git a/v2/mental/fuente/pruebas/movil.test.js b/v2/mental/fuente/pruebas/movil.test.js
+index d393c52..faaf574 100644
+--- a/v2/mental/fuente/pruebas/movil.test.js
++++ b/v2/mental/fuente/pruebas/movil.test.js
+@@ -267,7 +267,7 @@ test('Hoy y las vistas interiores usan la página con las dos barras fijas en to
+   assert.match(css, /padding-bottom: var\(--alto-pie/)
+   assert.match(app, /window\.scrollTo\(0, y\)/)
+   assert.doesNotMatch(app, /IndicadorLista/)
+-  assert.match(app, /ref=\{prepararMenu\}/)
++  assert.match(app, /MenuCristal secciones=\{tabs\}/)
+ })
+
+ test('La página se desplaza sin barra lateral propia ni del navegador', async () => {
 diff --git a/v2/mental/fuente/pruebas/reproductor.test.js b/v2/mental/fuente/pruebas/reproductor.test.js
 new file mode 100644
-index 0000000..ba2c684
+index 0000000..1214d3d
 --- /dev/null
 +++ b/v2/mental/fuente/pruebas/reproductor.test.js
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,42 @@
 +import { test } from 'node:test'
 +import assert from 'node:assert/strict'
-+import { cabeceraAudio, estadoPista, etiquetaVelocidad } from '../src/reproductor.js'
++import { cabeceraAudio, estadoPista, etiquetaVelocidad, segundoEnAro } from '../src/reproductor.js'
 +
 +test('El reproductor muestra el título de Palabra de Vida con su fecha y su lectura', () => {
 +  const cabecera = cabeceraAudio({
@@ -64,10 +92,18 @@ index 0000000..ba2c684
 +  })
 +  assert.deepEqual(cabecera, {
 +    titulo: 'En medio de vosotros hay uno que no conocéis',
++    referencia: 'Juan 1, 6-8. 19-28',
 +    detalle: 'Domingo 13 de diciembre · Juan 1, 6-8. 19-28',
 +  })
 +  assert.equal(cabeceraAudio({ canal: 'palabra', titulo: 'Meditación de Navidad' }).titulo,
 +    'Meditación de Navidad')
++})
++
++test('El anillo comienza arriba y recorre el audio en sentido horario', () => {
++  assert.equal(segundoEnAro(0, -50, 200), 0)
++  assert.equal(segundoEnAro(50, 0, 200), 50)
++  assert.equal(segundoEnAro(0, 50, 200), 100)
++  assert.equal(segundoEnAro(-50, 0, 200), 150)
 +})
 +
 +test('El progreso muestra el estado de su propia pista y el punto guardado de las demás', () => {
@@ -134,6 +170,29 @@ index 132651e..6b711d6 100644
  const nombre = prefijo + '__VERSION__'
  const archivos = __ARCHIVOS__.map((ruta) => new URL(ruta, base).href)
  const portadas = new Set(__PANTALLAS__.map((ruta) => new URL(ruta, base).href))
+diff --git a/v2/mental/fuente/src/Cabecera.jsx b/v2/mental/fuente/src/Cabecera.jsx
+index 605f96f..833856d 100644
+--- a/v2/mental/fuente/src/Cabecera.jsx
++++ b/v2/mental/fuente/src/Cabecera.jsx
+@@ -18,7 +18,7 @@ function Vela() {
+   )
+ }
+
+-export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cerrarAudio, enUso, children }) {
++export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, enUso, children }) {
+   const portada = clave === 'inicio'
+   return (
+     <CabeceraComun
+@@ -31,8 +31,7 @@ export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cer
+       antesDeAa={portada && (
+         <Boton label="Temporizador de oración" n="tiempo" size={22} onClick={reloj} aria-haspopup="dialog" />
+       )}
+-      aa={player ? undefined : { abierto: aa, abrir: toggle }}
+-      accion={player && <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />}
++      aa={{ abierto: aa, abrir: toggle }}
+     >
+       {children}
+     </CabeceraComun>
 diff --git a/v2/mental/fuente/src/Copias.jsx b/v2/mental/fuente/src/Copias.jsx
 index 4f2d118..97b18db 100644
 --- a/v2/mental/fuente/src/Copias.jsx
@@ -287,16 +346,16 @@ index dfb4f65..d30ad2c 100644
    async function compartir() {
 diff --git a/v2/mental/fuente/src/Reproductor.jsx b/v2/mental/fuente/src/Reproductor.jsx
 new file mode 100644
-index 0000000..29d3dc3
+index 0000000..34028e3
 --- /dev/null
 +++ b/v2/mental/fuente/src/Reproductor.jsx
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,210 @@
 +import { useEffect, useMemo, useRef, useState } from 'react'
 +import { reloj, tituloFuente } from './canales'
 +import { Favorito, Tarjeta } from './Colecciones'
 +import { siguienteEn } from './escucha'
 +import { Boton, I } from './iconos'
-+import { cabeceraAudio, estadoPista, etiquetaVelocidad } from './reproductor.js'
++import { cabeceraAudio, estadoPista, etiquetaVelocidad, segundoEnAro } from './reproductor.js'
 +
 +const etiquetas = {
 +  error: 'Reintentar reproducción',
@@ -315,53 +374,72 @@ index 0000000..29d3dc3
 +    label={etiquetas[pista.estado] || 'Reproducir'} onClick={alternar}/>
 +}
 +
-+function Progreso({ pista, saltar }) {
++function Aro({ pista, saltar }) {
 +  const { duracion, posicion, estado } = pista
 +  const puntero = useRef(null)
++  const control = useRef(null)
 +  const [previa, mostrar] = useState(null)
 +  const tiempo = Math.min(duracion || Infinity, previa ?? posicion)
++  const avance = duracion ? tiempo / duracion : 0
++  const angulo = avance * 2 * Math.PI
++  const minutos = Math.floor(duracion / 60)
++  const total = duracion % 60 ? reloj(duracion) : minutos + (minutos === 1 ? ' minuto' : ' minutos')
 +
-+  function segundoEn(evento) {
-+    const { left, width } = evento.currentTarget.getBoundingClientRect()
-+    // El centro del tirador recorre la pista entre sus dos radios.
-+    const proporcion = (evento.clientX - left - 10) / Math.max(1, width - 20)
-+    return Math.round(Math.max(0, Math.min(1, proporcion)) * Math.floor(duracion))
++  function punto(evento) {
++    const caja = evento.currentTarget.getBoundingClientRect()
++    return {
++      x: evento.clientX - caja.left - caja.width / 2,
++      y: evento.clientY - caja.top - caja.height / 2,
++      radio: caja.width * .46,
++    }
 +  }
 +
 +  function iniciar(evento) {
-+    if (!evento.isPrimary || evento.button !== 0) return
++    if (!duracion || !evento.isPrimary || evento.button !== 0) return
++    const { x, y, radio } = punto(evento)
++    if (Math.abs(Math.hypot(x, y) - radio) > 22) return
 +    evento.preventDefault()
-+    evento.currentTarget.focus({ preventScroll: true })
++    control.current.focus({ preventScroll: true })
 +    puntero.current = evento.pointerId
 +    evento.currentTarget.setPointerCapture(evento.pointerId)
-+    mostrar(segundoEn(evento))
++    mostrar(segundoEnAro(x, y, duracion))
 +  }
 +
 +  function arrastrar(evento) {
-+    if (puntero.current === evento.pointerId) mostrar(segundoEn(evento))
++    if (puntero.current !== evento.pointerId) return
++    const { x, y } = punto(evento)
++    mostrar(segundoEnAro(x, y, duracion))
 +  }
 +
 +  function terminar(evento) {
 +    if (puntero.current !== evento.pointerId) return
 +    puntero.current = null
 +    mostrar(null)
-+    if (evento.type === 'pointerup') saltar(segundoEn(evento))
++    if (evento.type === 'pointerup') {
++      const { x, y } = punto(evento)
++      saltar(segundoEnAro(x, y, duracion))
++    }
 +  }
 +
 +  return (
-+    <div className="progreso-audio">
-+      <input type="range" min="0" max={duracion} step="1" value={duracion ? tiempo : 0}
-+        disabled={!duracion} aria-label="Posición del audio"
-+        aria-valuetext={reloj(tiempo) + ' de ' + reloj(duracion)}
-+        style={{ '--avance': (duracion ? 100 * tiempo / duracion : 0) + '%' }}
-+        onChange={evento => { if (puntero.current === null) saltar(evento.currentTarget.valueAsNumber) }}
-+        onPointerDown={iniciar} onPointerMove={arrastrar} onPointerUp={terminar}
-+        onPointerCancel={terminar} onLostPointerCapture={terminar}/>
-+      <div className="tiempos">
-+        <span aria-label="Tiempo transcurrido">{reloj(tiempo)}</span>
-+        <span role="status">{avisos[estado]}</span>
-+        <span aria-label="Tiempo restante">{duracion ? '−' + reloj(duracion - tiempo) : '–:––'}</span>
++    <div className="aro-audio" onPointerDown={iniciar} onPointerMove={arrastrar}
++      onPointerUp={terminar} onPointerCancel={terminar} onLostPointerCapture={terminar}>
++      <svg viewBox="0 0 100 100" aria-hidden="true">
++        <circle className="aro-fondo" cx="50" cy="50" r="46"/>
++        {avance > 0 && <circle className="aro-avance" cx="50" cy="50" r="46" pathLength="100"
++          strokeDasharray={100 * avance + ' 100'} transform="rotate(-90 50 50)"/>}
++        {!!duracion && <circle className="aro-marca" cx={50 + 46 * Math.sin(angulo)}
++          cy={50 - 46 * Math.cos(angulo)} r="2.2"/>}
++      </svg>
++      <div className="tiempo-del-aro">
++        <strong>{duracion ? reloj(duracion - tiempo).padStart(5, '0') : '–:––'}</strong>
++        <span>{duracion ? 'de ' + total : 'Tiempo restante'}</span>
++        <small role="status">{avisos[estado]}</small>
 +      </div>
++      <input ref={control} type="range" min="0" max={duracion} step="1" value={duracion ? tiempo : 0}
++        disabled={!duracion} aria-label="Posición del audio"
++        aria-valuetext={reloj(tiempo) + ' de ' + reloj(duracion) + ' · Quedan ' + reloj(duracion - tiempo)}
++        onChange={evento => saltar(evento.currentTarget.valueAsNumber)}/>
 +    </div>
 +  )
 +}
@@ -390,7 +468,7 @@ index 0000000..29d3dc3
 +
 +export function Reproductor({ a, e }) {
 +  const { p, r } = a
-+  const { titulo, detalle } = cabeceraAudio(e)
++  const { titulo, referencia } = cabeceraAudio(e)
 +  const pista = estadoPista(e, p)
 +  const saltar = (tiempo) => p.preparar(e, tiempo)
 +  const ruta = useMemo(
@@ -402,31 +480,26 @@ index 0000000..29d3dc3
 +  return (
 +    <>
 +      <section className="sonido" aria-label="Reproductor">
-+        <div className="autor-pista">
-+          <p className="fuente">{tituloFuente(e)}</p>
-+          <Favorito e={e} a={a}/>
-+        </div>
++        <p className="referencia-audio">{referencia || tituloFuente(e)}</p>
 +        <h2 className="titulo-audio">{titulo}</h2>
-+        {detalle && <p className="detalle-pista">{detalle}</p>}
-+
-+        <div className="panel-audio">
-+          <Progreso key={e.id} pista={pista} saltar={saltar}/>
-+          <div className="controles" role="group" aria-label="Controles de reproducción">
-+            <Boton className="salto-audio" n="menos" size={27} label="Retroceder 15 segundos"
-+              onClick={() => saltar(pista.posicion - 15)}/>
-+            <Reproducir pista={pista} size={29} alternar={() => p.alternar(e)}/>
-+            <Boton className="salto-audio" n="mas" size={27} label="Avanzar 15 segundos"
-+              onClick={() => saltar(pista.posicion + 15)}/>
-+          </div>
-+          <div className="ajustes-audio">
-+            <button type="button" onClick={() => a.panel('velocidad')} aria-haspopup="dialog">
-+              Velocidad {etiquetaVelocidad(p.velocidad)}
-+            </button>
-+            <button type="button" onClick={() => a.panel('reloj')} aria-haspopup="dialog"
-+              aria-label={r.t ? 'Temporizador · ' + reloj(r.queda) : undefined}>
-+              <I n="reloj" size={17}/>{r.t ? reloj(r.queda) : 'Temporizador'}
-+            </button>
-+          </div>
++        <Aro key={e.id} pista={pista} saltar={saltar}/>
++        <div className="mandos-audio" role="group" aria-label="Controles de reproducción">
++          <button type="button" className="principal primario" onClick={() => p.alternar(e)}>
++            <I n={pista.activo ? 'pausa' : 'play'} size={19}/>
++            {etiquetas[pista.estado] || 'Reproducir'}
++          </button>
++          <button type="button" className="sec" onClick={a.cerrarAudio}>Terminar</button>
++        </div>
++        <div className="accesos-escucha" role="group" aria-label="Accesos del reproductor">
++          <button type="button" onClick={() => a.panel('reloj')} aria-haspopup="dialog"
++            aria-label={r.t ? 'Temporizador · ' + reloj(r.queda) : undefined}>
++            <I n="reloj" size={18}/>{r.t ? 'Temporizador · ' + reloj(r.queda) : 'Temporizador'}
++          </button>
++          <button type="button" onClick={() => a.panel('velocidad')} aria-haspopup="dialog">
++            <I n="ondas" size={18}/>Velocidad {etiquetaVelocidad(p.velocidad)}
++          </button>
++          <button type="button" onClick={() => a.nota(e)}><I n="nota" size={18}/>{a.notas[e.id] ? 'Ver mi nota' : 'Mi nota'}</button>
++          <button type="button" onClick={() => a.opciones(e)} aria-haspopup="dialog"><I n="opciones" size={18}/>Opciones</button>
 +        </div>
 +        {pista.estado === 'error' && (
 +          <p className="aviso error-audio">
@@ -436,9 +509,10 @@ index 0000000..29d3dc3
 +        )}
 +      </section>
 +
-+      <div className="accesos">
-+        <button onClick={() => a.nota(e)}><I n="nota" size={18}/>{a.notas[e.id] ? 'Ver mi nota' : 'Mi nota'}</button>
-+        <button onClick={() => a.opciones(e)}><I n="opciones" size={18}/>Opciones</button>
++      <div className="atajos-audio" role="group" aria-label="Más controles de audio">
++        <Boton n="menos" size={24} label="Retroceder 15 segundos" onClick={() => saltar(pista.posicion - 15)}/>
++        <Favorito e={e} a={a}/>
++        <Boton n="mas" size={24} label="Avanzar 15 segundos" onClick={() => saltar(pista.posicion + 15)}/>
 +      </div>
 +      {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
 +
@@ -546,7 +620,7 @@ index c4f0cb2..8aa8bf4 100644
    const n = Object.keys(datos.notas).length,
      f = Object.keys(datos.favoritas).length
 diff --git a/v2/mental/fuente/src/esencial.css b/v2/mental/fuente/src/esencial.css
-index a3b430a..9b421d6 100644
+index a3b430a..bbfab65 100644
 --- a/v2/mental/fuente/src/esencial.css
 +++ b/v2/mental/fuente/src/esencial.css
 @@ -55,12 +55,10 @@ button,input,textarea { letter-spacing:inherit }
@@ -603,7 +677,7 @@ index a3b430a..9b421d6 100644
  .bloque-inicio { margin-top:clamp(21px,4dvh,36px); border-top:1px solid var(--linea); padding-top:clamp(12px,2.1dvh,24px) }
  .titulo-lista { display:flex;align-items:center;min-height:44px;justify-content:space-between;gap:8px;margin-bottom:4px }
  .titulo-lista:not(:first-child) { margin-top:26px }
-@@ -171,10 +145,67 @@ nav button {
+@@ -171,10 +145,6 @@ nav button {
  }
  nav button[aria-current] { color:var(--verde);font-weight:760 }
  nav button[aria-current] svg { stroke-width:2.1 }
@@ -611,71 +685,10 @@ index a3b430a..9b421d6 100644
 -.miniatura { color:var(--verde);display:grid;place-items:center;flex:none;width:30px }
 -.mini button:first-child { gap:6px }
 -.mini .principal {width:40px;height:40px;min-height:40px}
-+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-+  nav {
-+    --vidrio-brillo: #fff9;
-+    --vidrio-borde: #fff9;
-+    --vidrio-borde-boton: #16473714;
-+    --vidrio-sombra: #12302524;
-+  }
-+  :root[data-modo=noche] nav {
-+    --vidrio-brillo: #cbffe024;
-+    --vidrio-borde: #e6fff135;
-+    --vidrio-borde-boton: #e6fff119;
-+    --vidrio-sombra: #0006;
-+  }
-+  #root:not(:has(dialog[open])) > footer:has(nav) {
-+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 50%, transparent));
-+  }
-+  /* Un solo desenfoque bajo las cápsulas conserva la nitidez de los iconos. */
-+  #root:not(:has(dialog[open])) nav {
-+    background: linear-gradient(145deg, var(--vidrio-brillo), transparent 62%),
-+      color-mix(in srgb, var(--manta) 86%, transparent);
-+    border-color: var(--vidrio-borde);
-+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
-+    backdrop-filter: blur(18px) saturate(1.35);
-+    box-shadow: inset 0 1px 0 var(--vidrio-brillo), 0 7px 22px var(--vidrio-sombra);
-+  }
-+  nav button {
-+    position: relative;
-+    border-radius: 40px;
-+    color: var(--texto);
-+  }
-+  nav button:not([aria-current])::before {
-+    content: '';
-+    position: absolute;
-+    inset: 3px 4px;
-+    z-index: -1;
-+    border: 1px solid var(--vidrio-borde-boton);
-+    border-radius: inherit;
-+    background: linear-gradient(155deg, var(--vidrio-brillo), transparent 72%);
-+    pointer-events: none;
-+  }
-+  nav .indicador {
-+    border: 1px solid var(--vidrio-borde);
-+    background: linear-gradient(155deg,
-+      color-mix(in srgb, var(--verde) 27%, var(--manta)),
-+      color-mix(in srgb, var(--verde) 10%, var(--manta)));
-+    box-shadow: inset 0 1px 0 var(--vidrio-brillo), 0 2px 6px var(--vidrio-sombra);
-+  }
-+  nav button[aria-current] {
-+    color: color-mix(in srgb, var(--verde) 78%, var(--texto));
-+  }
-+  @media (prefers-reduced-transparency: reduce) {
-+    #root:not(:has(dialog[open])) > footer:has(nav) {
-+      background: linear-gradient(to bottom, transparent 0, var(--fondo) 63%);
-+    }
-+    #root:not(:has(dialog[open])) nav {
-+      background: var(--manta);
-+      -webkit-backdrop-filter: none;
-+      backdrop-filter: none;
-+    }
-+  }
-+}
  .texto input[type=search] {background:transparent}
  .filtros button { min-height:44px }
  .resultado,.resultado h3 { margin-bottom:0 }
-@@ -199,13 +230,9 @@ dialog::backdrop {background:#0b141a49}
+@@ -199,13 +169,9 @@ dialog::backdrop {background:#0b141a49}
  .centro {text-align:center; font-size:.89rem}
  @media(min-width:740px) {
    :root { --ancho:666px }
@@ -689,7 +702,7 @@ index a3b430a..9b421d6 100644
    .pista .escuchar { gap:10px }
    .pista { --sangria:52px }
    .pista .icono {margin-right:-11px}
-@@ -215,7 +242,6 @@ dialog::backdrop {background:#0b141a49}
+@@ -215,7 +181,6 @@ dialog::backdrop {background:#0b141a49}
    .accesos button {font-size:.85rem}
  }
  @media (max-height:700px) {
@@ -697,7 +710,7 @@ index a3b430a..9b421d6 100644
    .pista .escuchar {min-height:74px}
    nav {height:65px}
    footer {padding-block-start:6px}
-@@ -226,11 +252,7 @@ dialog::backdrop {background:#0b141a49}
+@@ -226,11 +191,7 @@ dialog::backdrop {background:#0b141a49}
    nav .indicador {top:3px;height:calc(100% - 6px)}
    nav button {gap:1px}
    nav svg {height:19px}
@@ -834,10 +847,19 @@ index d24f8b1..2f2b4f0 100644
    const elegido = String(tema || 'auto').toLowerCase();
    function pintar() {
 diff --git a/v2/mental/fuente/src/main.jsx b/v2/mental/fuente/src/main.jsx
-index 97d655d..dfead15 100644
+index 97d655d..811aff8 100644
 --- a/v2/mental/fuente/src/main.jsx
 +++ b/v2/mental/fuente/src/main.jsx
-@@ -12,10 +12,11 @@ import { combinar, reloj, hoy } from './canales'
+@@ -1,7 +1,7 @@
+ import { adaptarTeclado } from './Teclado';
+ import './borde-ios.js'
+ import { prepararPantallas } from './arranque'
+-import { configurarGestos, prepararMenu } from './movil'
++import { configurarGestos } from './movil'
+ import { crearRetroceso, entrar, sinReproductor } from './navegacion'
+ import { vigilar } from './actualizaciones'
+ import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
+@@ -12,18 +12,21 @@ import { combinar, reloj, hoy } from './canales'
  import { especiales, pistas } from './especiales'
  import { Colecciones, Serie } from './Colecciones'
  import { Boton, I } from './iconos'
@@ -851,15 +873,26 @@ index 97d655d..dfead15 100644
  import { Panel, Apariencia, OpcionesAudio, Calendario, Temporizador, useReloj } from './paneles'
  import { raizLectura } from './lectura'
  import { Copias, useHistorial } from './Copias'
-@@ -24,6 +25,7 @@ import './estilo.css'
+ import { guardarCopia } from './copias'
+ import './estilo.css'
  import { Presencia } from './transiciones'
- import { Indicador, usePaso } from './menus/Transiciones'
+-import { Indicador, usePaso } from './menus/Transiciones'
++import { usePaso } from './menus/Transiciones'
++import { MenuCristal } from './menus/MenuCristal'
  import './esencial.css'
 +import './reproductor.css'
  import './fondo-fijo.css'
  import { Cabecera } from './Cabecera'
  import { VersionElegida } from './menus/Version'
-@@ -247,7 +249,7 @@ function App() {
+@@ -126,6 +129,7 @@ function App() {
+   const e = p.episodio?.id === ruta.id && p.episodio ? p.episodio : biblioteca.find((x) => x.id === ruta.id)
+   const player = vista === 'player'
+   const detalle = player || vista === 'nota' || vista === 'copias'
++  const mostrarMenu = player || !detalle
+   const mini = !!p.episodio && !player && p.estado !== 'fin'
+   const cerrar = () => panel('')
+   const posicion = () => Math.max(0, window.scrollY)
+@@ -247,7 +251,7 @@ function App() {
      }
    }, [ruta, mini, detalle])
    useLayoutEffect(() => {
@@ -868,6 +901,378 @@ index 97d655d..dfead15 100644
      desplazar(ruta.y || 0)
    }, [ruta, vista, titulo])
    usePaso(contenido, ruta, (desde, hasta) => {
+@@ -361,7 +365,7 @@ function App() {
+       <audio ref={p.audio} preload="none" playsInline x-webkit-airplay="allow" />
+       <Cabecera clave={vista} titulo={serie ? titulos.especiales : titulo} volver={volver}
+         aa={modal === 'aa'} toggle={() => panel('aa')} reloj={() => panel('reloj')}
+-        player={player} cerrarAudio={cerrarAudio} enUso={vista !== 'inicio' || p.activo || r.marcha}>
++        player={player} enUso={vista !== 'inicio' || p.activo || r.marcha}>
+         {r.t && (
+           <button className="sesion" onClick={() => panel('reloj')}>
+             <I n="tiempo" size={17} />
+@@ -410,24 +414,10 @@ function App() {
+           </button>
+         )}
+       </main>
+-      {(!detalle || mini) && (
+-        <footer className={detalle ? "breve" : undefined}>
++      {(mostrarMenu || mini) && (
++        <footer className={mostrarMenu ? undefined : 'breve'}>
+           {mini && <Mini a={a} />}
+-          {!detalle && (
+-            <nav ref={prepararMenu} aria-label="Secciones">
+-              <Indicador desplazamiento={100 * tabs.findIndex(([v]) => v === seccion) + '%'} />
+-              {tabs.map(([v, t]) => (
+-                <button
+-                  key={v}
+-                  onClick={() => pestana(v)}
+-                  aria-current={seccion === v ? 'page' : undefined}
+-                >
+-                  <I n={v} size={22} />
+-                  {t}
+-                </button>
+-              ))}
+-            </nav>
+-          )}
++          {mostrarMenu && <MenuCristal secciones={tabs} seccion={seccion} elegir={pestana}/>}
+         </footer>
+       )}
+       {modal==='aa' && <Apariencia prefs={prefs} poner={preferir} cerrar={salirPanel} mas={() => panel('audioLectura')}/>}
+diff --git a/v2/mental/fuente/src/menus/MenuCristal.jsx b/v2/mental/fuente/src/menus/MenuCristal.jsx
+new file mode 100644
+index 0000000..0d7438d
+--- /dev/null
++++ b/v2/mental/fuente/src/menus/MenuCristal.jsx
+@@ -0,0 +1,169 @@
++import { useLayoutEffect, useRef } from 'react'
++import { I } from '../iconos'
++import './cristal.css'
++
++// El mismo muelle de Visor y Misas Cerca, con el ciclo de vida del menú React.
++function montarCristal(nav, gota, elegir) {
++  const botones = [...nav.querySelectorAll('button')]
++  const reducir = matchMedia('(prefers-reduced-motion: reduce)')
++  let actual = Math.max(0, botones.findIndex(b => b.hasAttribute('aria-current')))
++  let centros = [], ancho = 0, posicion = 0, destino = 0, velocidad = 0
++  let alza = 0, cuadro = 0, anterior = 0, dedo = null
++
++  function cercano(x) {
++    return centros.reduce((mejor, centro, i) =>
++      Math.abs(centro - x) < Math.abs(centros[mejor] - x) ? i : mejor, 0)
++  }
++
++  function pintar() {
++    const estiramiento = Math.min(.3, Math.abs(velocidad) / 4800)
++    const escala = 1 + alza * .13
++    gota.style.transform = 'translate3d(' + (posicion - ancho / 2) + 'px,0,0) scale(' +
++      (escala + estiramiento) + ',' + (escala + alza * .05 - estiramiento * .55) + ')'
++    gota.style.setProperty('--alza', alza.toFixed(3))
++    const bajo = cercano(posicion)
++    botones.forEach((boton, i) => boton.classList.toggle('bajo', i === bajo))
++  }
++
++  function parar() {
++    if (cuadro) cancelAnimationFrame(cuadro)
++    cuadro = 0
++    posicion = destino
++    velocidad = 0
++    alza = 0
++    pintar()
++  }
++
++  function paso(ahora) {
++    let dt = Math.min(.05, (ahora - anterior) / 1000)
++    anterior = ahora
++    const metaAlza = dedo ? 1 : 0
++    const fuerza = dedo?.arrastra ? 900 : 330
++    const freno = dedo?.arrastra ? 48 : 25
++    // Los pasos de cuatro milisegundos conservan el movimiento a 60 y 120 Hz.
++    for (; dt > 0; dt -= .004) {
++      const h = Math.min(dt, .004)
++      velocidad += (fuerza * (destino - posicion) - freno * velocidad) * h
++      posicion += velocidad * h
++      alza += (metaAlza - alza) * Math.min(1, h * 17)
++    }
++    if (!dedo && Math.abs(destino - posicion) < .2 && Math.abs(velocidad) < 4 && alza < .01) {
++      parar()
++      return
++    }
++    pintar()
++    cuadro = requestAnimationFrame(paso)
++  }
++
++  function mover() {
++    if (reducir.matches) parar()
++    else if (!cuadro) {
++      anterior = performance.now()
++      cuadro = requestAnimationFrame(paso)
++    }
++  }
++
++  function medir() {
++    if (!nav.offsetWidth) return
++    if (dedo) {
++      if (dedo.ancho === nav.offsetWidth) return
++      dedo = null
++      nav.classList.remove('tocada')
++    }
++    centros = botones.map(b => b.offsetLeft + b.offsetWidth / 2)
++    ancho = botones[0].offsetWidth
++    gota.style.width = ancho + 'px'
++    destino = centros[actual]
++    parar()
++  }
++
++  function seleccionar(indice) {
++    if (indice === actual) return
++    actual = indice
++    if (!centros.length) return
++    destino = centros[indice]
++    mover()
++  }
++
++  function donde(evento) {
++    const caja = nav.getBoundingClientRect()
++    return (evento.clientX - caja.left) * nav.offsetWidth / caja.width
++  }
++
++  function pulsar(evento) {
++    if (evento.button !== 0 || !evento.isPrimary || dedo || !centros.length) return
++    dedo = { id: evento.pointerId, inicio: donde(evento), ancho: nav.offsetWidth, arrastra: false }
++    nav.setPointerCapture(evento.pointerId)
++    nav.classList.add('tocada')
++    destino = centros[cercano(dedo.inicio)]
++    mover()
++  }
++
++  function arrastrar(evento) {
++    if (evento.pointerId !== dedo?.id) return
++    const x = donde(evento)
++    if (Math.abs(x - dedo.inicio) > 7) dedo.arrastra = true
++    if (dedo.arrastra) {
++      destino = Math.max(centros[0] - 7, Math.min(centros.at(-1) + 7, x))
++      mover()
++    }
++  }
++
++  function soltar(evento) {
++    if (evento.pointerId !== dedo?.id) return
++    const caja = nav.getBoundingClientRect()
++    const dentro = evento.clientY >= caja.top - 14 && evento.clientY <= caja.bottom + 14
++    const vale = evento.type === 'pointerup' && dedo.ancho === nav.offsetWidth && dentro
++    const indice = vale ? cercano(dedo.arrastra ? donde(evento) : dedo.inicio) : actual
++    dedo = null
++    nav.classList.remove('tocada')
++    destino = centros[indice]
++    mover()
++    if (vale) elegir(indice)
++  }
++
++  const eventos = { pointerdown: pulsar, pointermove: arrastrar, pointerup: soltar,
++    pointercancel: soltar, lostpointercapture: soltar }
++  for (const [tipo, fn] of Object.entries(eventos)) nav.addEventListener(tipo, fn)
++  reducir.addEventListener('change', mover)
++  const observador = new ResizeObserver(medir)
++  observador.observe(nav)
++  medir()
++  return {
++    seleccionar,
++    desmontar() {
++      for (const [tipo, fn] of Object.entries(eventos)) nav.removeEventListener(tipo, fn)
++      reducir.removeEventListener('change', mover)
++      observador.disconnect()
++      cancelAnimationFrame(cuadro)
++    },
++  }
++}
++
++export function MenuCristal({ secciones, seccion, elegir }) {
++  const nav = useRef(null)
++  const gota = useRef(null)
++  const control = useRef(null)
++  const cambio = useRef(elegir)
++  useLayoutEffect(() => {
++    control.current = montarCristal(nav.current, gota.current, i => cambio.current(secciones[i][0]))
++    return () => control.current.desmontar()
++  }, [secciones])
++  useLayoutEffect(() => {
++    cambio.current = elegir
++    control.current.seleccionar(Math.max(0, secciones.findIndex(([id]) => id === seccion)))
++  }, [elegir, seccion, secciones])
++
++  return (
++    <nav ref={nav} className="cristal" aria-label="Secciones">
++      <span ref={gota} className="gota" aria-hidden="true"/>
++      {secciones.map(([id, titulo]) => (
++        <button key={id} type="button" aria-current={seccion === id ? 'page' : undefined}
++          onClick={evento => { if (!evento.detail) elegir(id) }}>
++          <I n={id} size={22}/>
++          <span>{titulo}</span>
++        </button>
++      ))}
++    </nav>
++  )
++}
+diff --git a/v2/mental/fuente/src/menus/cristal.css b/v2/mental/fuente/src/menus/cristal.css
+new file mode 100644
+index 0000000..3758eac
+--- /dev/null
++++ b/v2/mental/fuente/src/menus/cristal.css
+@@ -0,0 +1,109 @@
++/* Superficie, canto y gota del menú de Visor y Misas Cerca. */
++nav.cristal {
++  --vidrio: #ffffff8c;
++  --canto: linear-gradient(165deg, #fff 4%, #ffffff40 32%, #ffffff1f 62%, #ffffffd9 96%);
++  --filo: #0b2a2a1f;
++  --gota: linear-gradient(180deg, #e9f8f6e6, #c5e8e5d9);
++  --brillo: #fff;
++  isolation: isolate;
++  overflow: visible;
++  background: none;
++  border-color: transparent;
++  box-shadow: none;
++  touch-action: none;
++  transform-origin: 50% 100%;
++}
++:root[data-modo=claro] nav.cristal { --vidrio: #fffaf08c; }
++:root[data-modo=noche] nav.cristal {
++  --vidrio: #222b2880;
++  --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
++  --filo: #0006;
++  --gota: linear-gradient(180deg, #22574c99, #173b32cc);
++  --brillo: #ffffff59;
++}
++#root > footer:has(.cristal) {
++  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 55%, transparent));
++}
++nav.cristal::before,
++nav.cristal::after {
++  content: '';
++  position: absolute;
++  inset: -1px;
++  border-radius: 44px;
++  pointer-events: none;
++}
++nav.cristal::before {
++  z-index: -2;
++  background: var(--manta);
++  box-shadow: 0 0 0 .5px var(--filo), 0 10px 30px #15291d24, 0 2px 7px #15291d14,
++    inset 0 1px 2px var(--brillo), inset 0 -7px 13px -9px var(--brillo);
++}
++nav.cristal::after {
++  z-index: 2;
++  padding: 1.4px;
++  background: var(--canto);
++  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
++  -webkit-mask-composite: xor;
++  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
++}
++@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
++  #root:not(:has(dialog[open])) nav.cristal::before {
++    background: linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio);
++    -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
++    backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
++  }
++  :root[data-modo=noche] #root:not(:has(dialog[open])) nav.cristal::before {
++    background: linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio);
++    -webkit-backdrop-filter: blur(13px) saturate(180%);
++    backdrop-filter: blur(13px) saturate(180%);
++  }
++  @media (prefers-reduced-transparency: reduce) {
++    :root[data-modo] #root:not(:has(dialog[open])) nav.cristal::before {
++      background: var(--manta);
++      -webkit-backdrop-filter: none;
++      backdrop-filter: none;
++    }
++  }
++}
++.cristal .gota {
++  position: absolute;
++  z-index: -1;
++  left: 0;
++  top: 6px;
++  bottom: 6px;
++  border-radius: 40px;
++  pointer-events: none;
++  background: var(--gota);
++  box-shadow: inset 0 1px 1.5px var(--brillo), inset 0 -1px 1.5px #ffffff4d, 0 0 0 .5px #0b6b7024;
++}
++.cristal .gota::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  opacity: var(--alza, 0);
++  background: radial-gradient(120% 90% at 30% 0, #ffffffb3, transparent 58%),
++    radial-gradient(90% 60% at 76% 104%, #ffffff80, transparent 62%);
++  box-shadow: inset 0 0 0 1.2px #ffffffb3, inset 0 -5px 11px -5px #fff, 0 9px 21px #08343638;
++}
++:root[data-modo=noche] .cristal .gota::after {
++  background: radial-gradient(120% 90% at 30% 0, #ffffff3d, transparent 58%);
++  box-shadow: inset 0 0 0 1.2px #ffffff4d, 0 9px 21px #0008;
++}
++nav.cristal button {
++  position: relative;
++  border-radius: 40px;
++  background: none;
++  -webkit-tap-highlight-color: transparent;
++}
++.cristal.tocada button { color: var(--suave); }
++.cristal.tocada button.bajo { color: var(--verde); }
++@media (prefers-reduced-motion: no-preference) {
++  nav.cristal { transition: transform .42s cubic-bezier(.25, 1.25, .4, 1); }
++  nav.cristal.tocada { transform: scale(1.018); }
++  .cristal button > * { transition: transform .22s cubic-bezier(.2, .9, .3, 1.3); }
++  .cristal.tocada button.bajo > * { transform: scale(1.13); }
++}
++@media (max-height: 470px) {
++  .cristal .gota { top: 3px; bottom: 3px; }
++}
+diff --git a/v2/mental/fuente/src/movil.js b/v2/mental/fuente/src/movil.js
+index f7246b7..a03b579 100644
+--- a/v2/mental/fuente/src/movil.js
++++ b/v2/mental/fuente/src/movil.js
+@@ -82,40 +82,3 @@ function protegerBotones(doc) {
+     if (e.pointerType === 'mouse' || e.pointerType === 'pen') borrar()
+   }, true)
+ }
+-
+-// Un toque válido en una pestaña se resuelve al levantar el dedo, aunque
+-// el navegador omita el clic sintetizado mientras cambia el reproductor.
+-// Solo se sustituye ese clic. El teclado y el ratón usan el botón nativo.
+-export function prepararMenu(nav) {
+-  if (!nav) return
+-  let inicio
+-  const cancelar = () => {
+-    inicio = null
+-  }
+-  function pulsar(e) {
+-    cancelar()
+-    const boton = e.target.closest('button')
+-    if (!boton || e.touches.length !== 1) return
+-    const t = e.touches[0]
+-    inicio = { boton, id: t.identifier, x: t.clientX, y: t.clientY, cuando: e.timeStamp }
+-  }
+-  function soltar(e) {
+-    const previo = inicio
+-    cancelar()
+-    if (!previo || e.touches.length || !e.cancelable || e.defaultPrevented) return
+-    const t = e.changedTouches[0]
+-    if (!t || previo.id !== t.identifier || e.timeStamp - previo.cuando > 600) return
+-    if (Math.hypot(t.clientX - previo.x, t.clientY - previo.y) > 12) return
+-    if (!previo.boton.contains(document.elementFromPoint(t.clientX, t.clientY))) return
+-    e.preventDefault()
+-    previo.boton.click()
+-  }
+-  nav.addEventListener('touchstart', pulsar, { passive: true })
+-  nav.addEventListener('touchcancel', cancelar)
+-  nav.addEventListener('touchend', soltar, { passive: false })
+-  return () => {
+-    nav.removeEventListener('touchstart', pulsar)
+-    nav.removeEventListener('touchcancel', cancelar)
+-    nav.removeEventListener('touchend', soltar)
+-  }
+-}
 diff --git a/v2/mental/fuente/src/navegacion.js b/v2/mental/fuente/src/navegacion.js
 index 6c8dc2f..56b04be 100644
 --- a/v2/mental/fuente/src/navegacion.js
@@ -883,162 +1288,141 @@ index 6c8dc2f..56b04be 100644
      try {
 diff --git a/v2/mental/fuente/src/reproductor.css b/v2/mental/fuente/src/reproductor.css
 new file mode 100644
-index 0000000..3456765
+index 0000000..d18b57a
 --- /dev/null
 +++ b/v2/mental/fuente/src/reproductor.css
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,190 @@
 +main[data-vista=player] {
-+  padding-top: clamp(12px, 3dvh, 30px);
++  --aire-reproductor: clamp(17px, 3.8dvh, 37px);
++  padding-top: var(--aire-reproductor);
 +}
-+.autor-pista {
-+  display: flex;
-+  justify-content: space-between;
-+  align-items: center;
-+  gap: 12px;
++.sonido {
++  max-width: 430px;
++  min-height: max(0px, calc(100dvh - var(--alto-cabecera, 64px) - var(--aire-reproductor)));
++  margin-inline: auto;
++  text-align: center;
 +}
-+.autor-pista .fuente {
++.referencia-audio {
 +  margin: 0;
-+  font-size: .9rem;
-+  overflow-wrap: anywhere;
++  color: var(--verde);
++  font-size: .99rem;
++  font-weight: 720;
++  line-height: 1.35;
 +}
 +.titulo-audio {
-+  margin: 5px 0 0;
-+  max-width: 22ch;
-+  font-size: clamp(1.6rem, calc(1.25rem + 2.4vw), 2.3rem);
-+  font-weight: 780;
-+  line-height: 1.12;
-+  letter-spacing: -.05em;
-+  text-wrap: pretty;
++  max-width: 24ch;
++  margin: 11px auto 0;
++  font-size: clamp(1.47rem, calc(1.05rem + 2.85vw), 2rem);
++  font-weight: 770;
++  line-height: 1.14;
++  letter-spacing: -.042em;
++  text-wrap: balance;
 +}
-+.detalle-pista {
-+  margin: 10px 0 0;
-+  color: var(--suave);
-+  font-size: .84rem;
-+  line-height: 1.45;
-+}
-+.panel-audio {
-+  margin-top: clamp(18px, 3dvh, 28px);
-+  padding: clamp(12px, 3.8vw, 22px);
-+  border: 1px solid var(--linea);
-+  border-radius: 25px;
-+  background: linear-gradient(145deg, var(--calido) 0%, var(--manta) 76%);
-+}
-+.progreso-audio input {
-+  --pista: linear-gradient(to right, var(--verde) var(--avance), var(--linea) var(--avance));
-+  display: block;
-+  width: 100%;
-+  height: 44px;
-+  margin: 0;
-+  padding: 0;
-+  border: 0;
-+  border-radius: 10px;
-+  background: transparent;
-+  appearance: none;
-+  -webkit-appearance: none;
-+  touch-action: pan-y;
-+  cursor: pointer;
-+}
-+.progreso-audio input:disabled {
-+  cursor: default;
-+}
-+.progreso-audio input:focus-visible {
-+  outline: 2px solid var(--verde);
-+  outline-offset: 2px;
-+}
-+.progreso-audio input::-webkit-slider-runnable-track {
-+  height: 6px;
-+  border-radius: 3px;
-+  background: var(--pista);
-+}
-+.progreso-audio input::-moz-range-track {
-+  height: 6px;
-+  border-radius: 3px;
-+  background: var(--pista);
-+}
-+.progreso-audio input::-webkit-slider-thumb {
-+  -webkit-appearance: none;
-+  width: 20px;
-+  height: 20px;
-+  margin-top: -7px;
-+  border: 2px solid var(--manta);
-+  border-radius: 50%;
-+  background: var(--verde);
-+}
-+.progreso-audio input::-moz-range-thumb {
-+  width: 16px;
-+  height: 16px;
-+  border: 2px solid var(--manta);
-+  border-radius: 50%;
-+  background: var(--verde);
-+}
-+.progreso-audio input:disabled::-webkit-slider-thumb {
-+  background: var(--suave);
-+}
-+.progreso-audio input:disabled::-moz-range-thumb {
-+  background: var(--suave);
-+}
-+.tiempos {
++.aro-audio {
++  position: relative;
 +  display: grid;
-+  grid-template-columns: 1fr auto 1fr;
-+  align-items: center;
-+  gap: 6px;
-+  margin-top: -4px;
-+  color: var(--suave);
-+  font-size: .82rem;
-+  font-weight: 650;
++  place-items: center;
++  width: clamp(145px, min(60vw, 33dvh), 246px);
++  aspect-ratio: 1;
++  margin: clamp(16px, 3.5dvh, 30px) auto clamp(12px, 2.65dvh, 24px);
++  border-radius: 50%;
++  touch-action: none;
++  background: radial-gradient(circle closest-side, var(--calido) 10%, transparent 100%);
++}
++.aro-audio svg {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  overflow: visible;
++  pointer-events: none;
++}
++.aro-fondo,
++.aro-avance {
++  fill: none;
++  stroke-width: 2;
++  stroke-linecap: round;
++}
++.aro-fondo { stroke: var(--onda); opacity: .8; }
++.aro-avance { stroke: var(--verde); }
++.aro-marca { fill: var(--verde); }
++.aro-audio input {
++  position: absolute;
++  width: 100%;
++  height: 100%;
++  margin: 0;
++  opacity: 0;
++  pointer-events: none;
++}
++.aro-audio:has(input:focus-visible) {
++  outline: 2px solid var(--verde);
++  outline-offset: 3px;
++}
++.tiempo-del-aro {
++  position: relative;
++  display: grid;
++  gap: 5px;
 +  font-variant-numeric: tabular-nums;
 +}
-+.tiempos span:first-child { color: var(--verde); }
-+.tiempos span:last-child { text-align: right; }
-+.controles {
-+  display: flex;
-+  align-items: center;
-+  justify-content: center;
-+  gap: clamp(15px, 5vw, 27px);
-+  margin-block: 16px 14px;
++.tiempo-del-aro strong {
++  font-size: clamp(2.15rem, min(12vw, 7.8dvh), 3.55rem);
++  font-weight: 760;
++  line-height: 1.07;
++  letter-spacing: -.048em;
 +}
-+.controles .salto-audio {
-+  width: 52px;
-+  height: 52px;
-+  background: var(--manta);
-+  border: 1px solid var(--linea);
++.tiempo-del-aro span { color: var(--suave); font-size: .92rem; }
++.tiempo-del-aro small {
++  position: absolute;
++  top: calc(100% + 6px);
++  left: 50%;
++  transform: translateX(-50%);
++  color: var(--suave);
++  font-size: .7rem;
++  white-space: nowrap;
 +}
-+.controles .principal,
-+.mini .principal {
-+  color: var(--manta);
-+  background: var(--verde);
-+}
-+.controles .principal {
-+  width: 68px;
-+  height: 68px;
-+}
-+.ajustes-audio {
++.mandos-audio,
++.accesos-escucha {
 +  display: grid;
 +  grid-template-columns: repeat(2, minmax(0, 1fr));
 +  gap: 10px;
-+  border-top: 1px solid var(--linea);
-+  padding-top: 6px;
 +}
-+.ajustes-audio button {
++.mandos-audio { max-width: 330px; margin-inline: auto; }
++.mandos-audio :is(.primario,.sec) {
++  gap: 8px;
++  min-height: 51px;
++  border-radius: 32px;
++  font-size: .95rem;
++  font-weight: 740;
++}
++.mandos-audio .sec {
++  border: 1px solid var(--linea);
++  background: var(--tono);
++}
++.accesos-escucha {
++  max-width: 365px;
++  margin: 12px auto 0;
++  row-gap: 1px;
++}
++.accesos-escucha button {
 +  min-height: 44px;
-+  gap: 6px;
-+  border-radius: 14px;
-+  font-size: .83rem;
++  gap: 7px;
++  color: var(--verde);
++  font-size: .85rem;
 +  font-weight: 700;
-+  font-variant-numeric: tabular-nums;
++  border-radius: 28px;
 +}
-+.ajustes-audio button:active { background: var(--tono); }
++.accesos-escucha button:active { background: var(--tono); }
 +.error-audio { margin: 12px 0 0; }
 +.error-audio a { color: var(--verde); }
-+.cola-audio .titulo-lista { align-items: center; }
-+.navegar-pistas {
++.atajos-audio {
 +  display: flex;
-+  gap: 4px;
++  justify-content: center;
++  gap: 12px;
++  margin: 5px auto 0;
++  color: var(--suave);
 +}
-+.navegar-pistas .icono {
-+  margin: 0;
-+  color: var(--texto);
-+}
++.navegar-pistas { display: flex; gap: 4px; }
++.navegar-pistas .icono { margin: 0; color: var(--texto); }
 +
 +.mini {
 +  display: grid;
@@ -1100,21 +1484,26 @@ index 0000000..3456765
 +}
 diff --git a/v2/mental/fuente/src/reproductor.js b/v2/mental/fuente/src/reproductor.js
 new file mode 100644
-index 0000000..879c5bc
+index 0000000..e0d8d22
 --- /dev/null
 +++ b/v2/mental/fuente/src/reproductor.js
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,33 @@
 +import { fechaLarga } from './canales.js'
 +
 +const tituloPalabra = /^(.+?)\s+[-–—]\s+((?:Mateo|Marcos|Lucas|Juan) \d+,\s*\d+(?:[-–]\d+)?(?:\.\s+\d+[-–]\d+)*)\.\s+(\S.*)$/u
 +
 +export function cabeceraAudio(episodio) {
 +  const partes = episodio.canal === 'palabra' && tituloPalabra.exec(episodio.titulo)
-+  if (partes) return { titulo: partes[3], detalle: partes[1] + ' · ' + partes[2] }
++  if (partes) return { titulo: partes[3], referencia: partes[2], detalle: partes[1] + ' · ' + partes[2] }
 +  return {
 +    titulo: episodio.titulo,
 +    detalle: episodio.fecha ? fechaLarga(episodio.fecha, true) : '',
 +  }
++}
++
++export function segundoEnAro(x, y, duracion) {
++  const vuelta = Math.atan2(x, -y) / (2 * Math.PI)
++  return Math.round((vuelta < 0 ? vuelta + 1 : vuelta) * Math.floor(duracion))
 +}
 +
 +export function estadoPista(episodio, reproductor) {
