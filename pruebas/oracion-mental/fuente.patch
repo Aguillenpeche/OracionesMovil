@@ -1,24 +1,24 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9e88b5b..ab48745 100644
+index 9e88b5b..61ce28a 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.5",
++  "version": "2.0.4-reproductor.6",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
 -      "version": "2.0.4",
-+      "version": "2.0.4-reproductor.5",
++      "version": "2.0.4-reproductor.6",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index ac9cf76..9280d35 100644
+index ac9cf76..222a199 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -26,7 +26,7 @@ index ac9cf76..9280d35 100644
    "name": "oracion-mental-v2",
    "private": true,
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.5",
++  "version": "2.0.4-reproductor.6",
    "type": "module",
    "engines": {
      "node": ">=22.12"
@@ -1490,7 +1490,7 @@ index 6c8dc2f..56b04be 100644
      try {
 diff --git a/v2/mental/fuente/src/reproductor.css b/v2/mental/fuente/src/reproductor.css
 new file mode 100644
-index 0000000..0d87d84
+index 0000000..2d13ccf
 --- /dev/null
 +++ b/v2/mental/fuente/src/reproductor.css
 @@ -0,0 +1,244 @@
@@ -1608,8 +1608,9 @@ index 0000000..0d87d84
 +  display: grid;
 +  grid-template-columns: repeat(2, minmax(0, 1fr));
 +  gap: 10px;
++  max-width: 330px;
++  margin-inline: auto;
 +}
-+.mandos-audio { max-width: 330px; margin-inline: auto; }
 +.mandos-audio :is(.primario,.sec) {
 +  gap: 8px;
 +  min-height: 51px;
@@ -1622,8 +1623,7 @@ index 0000000..0d87d84
 +  background: var(--tono);
 +}
 +.accesos-escucha {
-+  max-width: 365px;
-+  margin: 2px auto 0;
++  margin-top: 2px;
 +  row-gap: 1px;
 +}
 +.accesos-escucha button {
