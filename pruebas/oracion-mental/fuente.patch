@@ -1,85 +1,35 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9ab419f..708f38f 100644
+index 9e88b5b..d42f3f6 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
--  "version": "2.0.3",
-+  "version": "2.0.3-palabra.1",
+-  "version": "2.0.4",
++  "version": "2.0.4-reproductor.1",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
--      "version": "2.0.3",
-+      "version": "2.0.3-palabra.1",
+-      "version": "2.0.4",
++      "version": "2.0.4-reproductor.1",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index 0726b79..c710b37 100644
+index ac9cf76..dafc330 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
  {
    "name": "oracion-mental-v2",
    "private": true,
--  "version": "2.0.3",
-+  "version": "2.0.3-palabra.1",
+-  "version": "2.0.4",
++  "version": "2.0.4-reproductor.1",
    "type": "module",
    "engines": {
      "node": ">=22.12"
-diff --git a/v2/mental/fuente/pruebas/canales.test.js b/v2/mental/fuente/pruebas/canales.test.js
-index dbc9b88..9bb00e4 100644
---- a/v2/mental/fuente/pruebas/canales.test.js
-+++ b/v2/mental/fuente/pruebas/canales.test.js
-@@ -1,10 +1,10 @@
- import { test } from 'node:test'
- import assert from 'node:assert/strict'
--import { canales, episodios, combinar, buscar, reloj } from '../src/canales.js'
-+import { canales, episodios, combinar, buscar, reloj, tituloFuente } from '../src/canales.js'
- import { iniciar, restante, pausa } from '../src/tiempo.js'
- import inicial from '../src/inicial.json' with { type: 'json' }
- 
--const [diez, brage] = canales
-+const [diez, brage, palabra] = canales
- function crear(c = brage, otros = {}) {
-   return {
-     kind: 'podcast-episode',
-@@ -56,9 +56,10 @@ test('Se ocultan los episodios reservados y se rechazan otros canales, enlaces y
- test('Unir actualizaciones no duplica el catálogo, conserva días previos y ordena los canales', () => {
-   const [a] = lista(brage, crear())
-   const [b] = lista(diez, crear(diez))
-+  const [c] = lista(palabra, crear(palabra))
-   const viejo = { ...b, titulo: 'Título anterior' }
-   const extra = { ...b, id: 'otra', fecha: '2026-12-15' }
--  assert.deepEqual(combinar([a, b], [viejo, extra]), [b, a, extra])
-+  assert.deepEqual(combinar([c, a, b], [viejo, extra]), [b, a, c, extra])
- })
- test('La búsqueda admite acentos, temas, autor, fecha y palabras en distinto orden', () => {
-   const [m] = lista(brage, crear(brage, { shortDescription: 'Contemplar la Navidad' }))
-@@ -67,7 +68,19 @@ test('La búsqueda admite acentos, temas, autor, fecha y palabras en distinto or
-   assert.deepEqual(buscar([m], { canal: 'diez' }), [])
-   assert.deepEqual(buscar([m], { fecha: '2026-12-11' }), [])
- })
--test('La instalación incluye ambos canales sin audios descargados ni datos de usuarios', () => {
-+test('Palabra de Vida conserva la fecha y puede buscarse por canal y predicador', () => {
-+  const [m] = lista(palabra, crear(palabra, {
-+    trackName: 'Viernes 25 de diciembre - Lucas 2, 1-14. Hoy nos ha nacido un Salvador.',
-+    releaseDate: '2026-12-25T04:00:00Z',
-+    trackTimeMillis: 203000,
-+  }))
-+  assert.equal(m.fecha, '2026-12-25')
-+  assert.equal(m.duracion, 203)
-+  assert.equal(tituloFuente(m), 'Palabra de Vida · D. Jesús Higueras')
-+  assert.deepEqual(buscar([m], { texto: 'higueras salvador', canal: 'palabra' }), [m])
-+  assert.deepEqual(buscar([m], { canal: 'brage' }), [])
-+})
-+test('La instalación incluye los tres canales diarios sin audios ni datos personales', () => {
-   for (const c of canales) {
-     const grupo = inicial.filter((e) => e.canal === c.id)
-     assert.ok(grupo.length >= 7)
 diff --git a/v2/mental/fuente/pruebas/esencial.test.js b/v2/mental/fuente/pruebas/esencial.test.js
 index 96b9ed4..c4981e1 100644
 --- a/v2/mental/fuente/pruebas/esencial.test.js
@@ -97,26 +47,46 @@ index 96b9ed4..c4981e1 100644
 +  assert.match(fichero('scripts/sw-base.js'),/prefijo = 'oracion-mental-pruebas:' \+ base/)
 +  assert.match(fichero('src/index.html'),/oracion-mental-pruebas:datos:aspecto/)
  })
-diff --git a/v2/mental/fuente/pruebas/especiales.test.js b/v2/mental/fuente/pruebas/especiales.test.js
-index e9a4419..b1f3170 100644
---- a/v2/mental/fuente/pruebas/especiales.test.js
-+++ b/v2/mental/fuente/pruebas/especiales.test.js
-@@ -37,12 +37,12 @@ test('Cinco listas completas en orden y 95 pistas sin duplicados', () => {
- test('Las especiales muestran el título de la colección y las diarias mantienen su canal', () => {
-   for (const serie of especiales)
-     for (const e of serie.episodios) assert.equal(tituloFuente(e), serie.nombre)
--  for (const e of inicial) assert.equal(tituloFuente(e), autor(e.canal).nombre)
-+  for (const e of inicial.filter(e => e.canal !== 'palabra')) assert.equal(tituloFuente(e), autor(e.canal).nombre)
- })
- 
--test('Las especiales se buscan por serie, autor o título sin alterar los dos canales diarios', () => {
-+test('Las especiales se buscan por serie, autor o título junto a los canales diarios', () => {
-   assert.equal(autor('especial').nombre, 'Opus Dei')
--  assert.deepEqual(canales.map(c => c.id), ['diez', 'brage'])
-+  assert.deepEqual(canales.map(c => c.id), ['diez', 'brage', 'palabra'])
-   assert.deepEqual(buscar([...inicial, ...pistas], { canal: 'especial' }), pistas)
-   assert.equal(buscar(pistas, { texto: 'OPUS DEI adviento' }).length, 26)
-   assert.deepEqual(buscar(pistas, { texto: 'solemnidad jose' }), [pistas[7]])
+diff --git a/v2/mental/fuente/pruebas/reproductor.test.js b/v2/mental/fuente/pruebas/reproductor.test.js
+new file mode 100644
+index 0000000..ba2c684
+--- /dev/null
++++ b/v2/mental/fuente/pruebas/reproductor.test.js
+@@ -0,0 +1,34 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { cabeceraAudio, estadoPista, etiquetaVelocidad } from '../src/reproductor.js'
++
++test('El reproductor muestra el título de Palabra de Vida con su fecha y su lectura', () => {
++  const cabecera = cabeceraAudio({
++    canal: 'palabra',
++    titulo: 'Domingo 13 de diciembre - Juan 1, 6-8. 19-28. En medio de vosotros hay uno que no conocéis',
++  })
++  assert.deepEqual(cabecera, {
++    titulo: 'En medio de vosotros hay uno que no conocéis',
++    detalle: 'Domingo 13 de diciembre · Juan 1, 6-8. 19-28',
++  })
++  assert.equal(cabeceraAudio({ canal: 'palabra', titulo: 'Meditación de Navidad' }).titulo,
++    'Meditación de Navidad')
++})
++
++test('El progreso muestra el estado de su propia pista y el punto guardado de las demás', () => {
++  const primera = { id: 'primera', duracion: 180 }
++  const segunda = { id: 'segunda', duracion: 120 }
++  const p = {
++    episodio: primera, duracion: 175, posicion: 60, estado: 'cargando', activo: true,
++    progreso: { segunda: 30 },
++  }
++  assert.deepEqual(estadoPista(primera, p), {
++    duracion: 175, posicion: 60, estado: 'cargando', activo: true,
++  })
++  assert.deepEqual(estadoPista(segunda, p), {
++    duracion: 120, posicion: 30, estado: 'pausa', activo: false,
++  })
++  assert.equal(estadoPista(primera, { ...p, posicion: 200 }).posicion, 175)
++  assert.equal(estadoPista(primera, { ...p, posicion: -1 }).posicion, 0)
++  assert.equal(etiquetaVelocidad(1.25), '1,25×')
++})
 diff --git a/v2/mental/fuente/public/manifest.webmanifest b/v2/mental/fuente/public/manifest.webmanifest
 index 53b58e1..a6ba175 100644
 --- a/v2/mental/fuente/public/manifest.webmanifest
@@ -177,78 +147,391 @@ index 4f2d118..97b18db 100644
    document.body.append(a)
    a.click()
    a.remove()
+diff --git a/v2/mental/fuente/src/Esencial.jsx b/v2/mental/fuente/src/Esencial.jsx
+index dfb4f65..d30ad2c 100644
+--- a/v2/mental/fuente/src/Esencial.jsx
++++ b/v2/mental/fuente/src/Esencial.jsx
+@@ -1,86 +1,11 @@
++import { useState } from 'react'
+ import { AjustesLectura, Grupo, Interruptor, Fila as Opcion } from './menus/Menus'
+-import { useMemo, useState } from 'react'
+-import { I, Boton } from './iconos'
+-import { tituloFuente, reloj } from './canales'
+-import { Fila, Favorito, Tarjeta } from './Colecciones'
+-import { useSalida } from './vistas'
+-import { siguienteEn, pendientes } from './escucha'
++import { I } from './iconos'
++import { Fila, Tarjeta } from './Colecciones'
++import { pendientes } from './escucha'
++import { etiquetaVelocidad } from './reproductor.js'
+ import { version } from '../package.json'
+
+-// Patrón gráfico de navegación. La parte coloreada refleja la posición
+-// real del audio y evita descargar o analizar MP3 completos.
+-const barras = Array.from({ length: 76 }, (_, i) => {
+-  const pos = (i + .5) / 76
+-  const ruido = .5 + .5 * Math.cos(i * 13.21 + Math.sin(i * 9.471) * 3.9)
+-  const altura = (.2 + .8 * ruido) * (.23 + .77 * (.5 + .5 * Math.sin(i * .47 - 1.6)) ** .61) * (.2 + .8 * Math.sin(Math.PI * pos) ** .4)
+-  return 4 + altura * 96
+-})
+-const marca = t => reloj(t).padStart(5, '0')
+-const ritmo = p => String(p.velocidad).replace('.', ',') + '×'
+-
+-function Onda({ e, p }) {
+-  const es = p.episodio?.id === e.id
+-  const total = (es && p.duracion) || e.duracion || 0
+-  const t = Math.min(total, es ? p.posicion : p.progreso[e.id] || 0)
+-  const porcentaje = 100 * t / (total || 1)
+-  const estado = es ? p.estado : ''
+-  return (
+-    <>
+-      <div className="onda">
+-        <svg viewBox="0 0 380 100" preserveAspectRatio="none" aria-hidden="true">
+-          <defs><linearGradient id="tinta">
+-            <stop offset={porcentaje + '%'} stopColor="var(--verde)"/>
+-            <stop offset={porcentaje + '%'} stopColor="var(--onda)"/>
+-          </linearGradient></defs>
+-          <g stroke="url(#tinta)" strokeLinecap="round" strokeWidth="3.15">
+-            <path d={barras.map((h,i) => 'M' + (i*5 + 2.5) + ' ' + ((100-h)/2) + 'v' + h).join(' ')}/>
+-          </g>
+-        </svg>
+-        <input type="range" min="0" max={total} disabled={!total} step="1" value={t}
+-          aria-label="Posición del audio" aria-valuetext={reloj(t) + ' de ' + reloj(total)}
+-          onChange={ev => p.preparar(e, Number(ev.target.value))}/>
+-      </div>
+-      <div className="tiempos">
+-        <span>{marca(t)}</span>
+-        <span role="status">{estado === 'cargando' ? 'Conectando…' : estado === 'fin' ? 'Terminada' : ''}</span>
+-        <span>{total ? marca(total) : '–:––'}</span>
+-      </div>
+-    </>
+-  )
+-}
+-function Controles({ e, a, ruta }) {
+-  const { p } = a
+-  const es = p.episodio?.id === e.id
+-  const t = es ? p.posicion : p.progreso[e.id] || 0
+-  const suena = es && p.activo
+-  return (
+-    <>
+-      <div className="controles">
+-        <Boton n="anterior" label="Meditación anterior" disabled={!ruta.anterior} onClick={() => a.cambiarPista(ruta.anterior)} />
+-        <Boton n="menos" size={35} label="Retroceder 15 segundos" onClick={() => p.preparar(e, t - 15)}/>
+-        <Boton className="principal" n={suena ? 'pausa' : 'play'} size={31} label={suena ? 'Pausar' : 'Reproducir'} onClick={() => p.alternar(e)}/>
+-        <Boton n="mas" size={35} label="Avanzar 15 segundos" onClick={() => p.preparar(e, t + 15)}/>
+-        <Boton n="siguiente" label="Meditación siguiente" disabled={!ruta.siguiente} onClick={() => a.cambiarPista(ruta.siguiente)}/>
+-      </div>
+-      {es && p.estado === 'error' && <p className="aviso" role="alert">No se pudo reproducir el audio. <a href={e.origen} target="_blank" rel="noreferrer">Abrir en {e.serie ? 'SoundCloud' : 'el pódcast'}</a></p>}
+-    </>
+-  )
+-}
+-function Sonido({ e, a, ruta }) {
+-  return (
+-    <section className="sonido completo" aria-label="Reproductor">
+-      <div className="titulo-audio">
+-        <div>
+-          <p className="fuente">{tituloFuente(e)}</p>
+-          <h2>{e.titulo}</h2>
+-        </div>
+-        <Favorito e={e} a={a}/>
+-      </div>
+-      <Onda e={e} p={a.p}/>
+-      <Controles e={e} a={a} ruta={ruta}/>
+-    </section>
+-  )
+-}
+ export function EnCurso({ a }) {
+   const items = pendientes(a.biblioteca,a.p)
+   return items.length ? items.map(e => <Tarjeta key={e.id} e={e} a={a} opciones/>) :
+@@ -101,7 +26,7 @@ export function Ajustes({ a, respuesta, cambiarRespuesta, desenfoque, cambiarDes
+     </Grupo>}
+     <Grupo titulo="Audio">
+       <Opcion icono="reloj" texto="Temporizador" abrir={() => a.panel('reloj')}/>
+-      <Opcion icono="ondas" texto="Velocidad de reproducción" detalle={ritmo(a.p)} abrir={() => a.panel('velocidad')}/>
++      <Opcion icono="ondas" texto="Velocidad de reproducción" detalle={etiquetaVelocidad(a.p.velocidad)} abrir={() => a.panel('velocidad')}/>
+     </Grupo>
+     <Grupo titulo="Biblioteca">
+       <Opcion icono="nota" texto="Mis notas" abrir={() => a.pestana('notas')}/>
+@@ -111,32 +36,6 @@ export function Ajustes({ a, respuesta, cambiarRespuesta, desenfoque, cambiarDes
+   </AjustesLectura>
+ }
+
+-export function Reproductor({ a,e }) {
+-  const { p } = a
+-  const ruta = useMemo(() => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista,e),[e,a.lista,a.biblioteca])
+-  const salida = useSalida(p.audio)
+-  return (
+-    <>
+-      <Sonido e={e} a={a} ruta={ruta}/>
+-      <div className="bloque-inicio">
+-        <div className="titulo-lista"><h2>A continuación</h2>
+-          <Boton n="cola" label="Abrir lista de meditaciones" onClick={() => e.serie ? a.verSerie(e.serie) : a.buscar()}/>
+-        </div>
+-        {ruta.siguiente ? <Tarjeta e={ruta.siguiente} a={{...a,escuchar: med => a.cambiarPista(med, true)}} opciones/> :
+-          <p className="intro">Has llegado al final de la lista.</p>}
+-      </div>
+-      <div className="accesos">
+-        <button onClick={() => a.panel('reloj')}><I n="reloj" size={19}/>{a.r.t ? reloj(a.r.queda) : 'Temporizador'}</button>
+-        <button onClick={() => a.panel('velocidad')}>Velocidad {ritmo(p)}</button>
+-      </div>
+-      <div className="accesos">
+-        <button onClick={() => a.nota(e)}><I n="nota" size={18}/>{a.notas[e.id]?'Ver mi nota':'Mi nota'}</button>
+-        <button onClick={() => a.opciones(e)}><I n="opciones" size={18}/>Opciones</button>
+-      </div>
+-      {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
+-    </>
+-  )
+-}
+ export function MasOpciones({ a,e,cerrar }){
+   const [aviso, avisar] = useState('')
+   async function compartir() {
+diff --git a/v2/mental/fuente/src/Reproductor.jsx b/v2/mental/fuente/src/Reproductor.jsx
+new file mode 100644
+index 0000000..29d3dc3
+--- /dev/null
++++ b/v2/mental/fuente/src/Reproductor.jsx
+@@ -0,0 +1,195 @@
++import { useEffect, useMemo, useRef, useState } from 'react'
++import { reloj, tituloFuente } from './canales'
++import { Favorito, Tarjeta } from './Colecciones'
++import { siguienteEn } from './escucha'
++import { Boton, I } from './iconos'
++import { cabeceraAudio, estadoPista, etiquetaVelocidad } from './reproductor.js'
++
++const etiquetas = {
++  error: 'Reintentar reproducción',
++  fin: 'Reproducir de nuevo',
++  cargando: 'Pausar',
++  sonando: 'Pausar',
++}
++const avisos = {
++  error: 'Audio no disponible',
++  cargando: 'Cargando audio…',
++  fin: 'Terminada',
++}
++
++function Reproducir({ pista, alternar, size }) {
++  return <Boton className="principal" n={pista.activo ? 'pausa' : 'play'} size={size}
++    label={etiquetas[pista.estado] || 'Reproducir'} onClick={alternar}/>
++}
++
++function Progreso({ pista, saltar }) {
++  const { duracion, posicion, estado } = pista
++  const puntero = useRef(null)
++  const [previa, mostrar] = useState(null)
++  const tiempo = Math.min(duracion || Infinity, previa ?? posicion)
++
++  function segundoEn(evento) {
++    const { left, width } = evento.currentTarget.getBoundingClientRect()
++    // El centro del tirador recorre la pista entre sus dos radios.
++    const proporcion = (evento.clientX - left - 10) / Math.max(1, width - 20)
++    return Math.round(Math.max(0, Math.min(1, proporcion)) * Math.floor(duracion))
++  }
++
++  function iniciar(evento) {
++    if (!evento.isPrimary || evento.button !== 0) return
++    evento.preventDefault()
++    evento.currentTarget.focus({ preventScroll: true })
++    puntero.current = evento.pointerId
++    evento.currentTarget.setPointerCapture(evento.pointerId)
++    mostrar(segundoEn(evento))
++  }
++
++  function arrastrar(evento) {
++    if (puntero.current === evento.pointerId) mostrar(segundoEn(evento))
++  }
++
++  function terminar(evento) {
++    if (puntero.current !== evento.pointerId) return
++    puntero.current = null
++    mostrar(null)
++    if (evento.type === 'pointerup') saltar(segundoEn(evento))
++  }
++
++  return (
++    <div className="progreso-audio">
++      <input type="range" min="0" max={duracion} step="1" value={duracion ? tiempo : 0}
++        disabled={!duracion} aria-label="Posición del audio"
++        aria-valuetext={reloj(tiempo) + ' de ' + reloj(duracion)}
++        style={{ '--avance': (duracion ? 100 * tiempo / duracion : 0) + '%' }}
++        onChange={evento => { if (puntero.current === null) saltar(evento.currentTarget.valueAsNumber) }}
++        onPointerDown={iniciar} onPointerMove={arrastrar} onPointerUp={terminar}
++        onPointerCancel={terminar} onLostPointerCapture={terminar}/>
++      <div className="tiempos">
++        <span aria-label="Tiempo transcurrido">{reloj(tiempo)}</span>
++        <span role="status">{avisos[estado]}</span>
++        <span aria-label="Tiempo restante">{duracion ? '−' + reloj(duracion - tiempo) : '–:––'}</span>
++      </div>
++    </div>
++  )
++}
++
++function useSalida(ref) {
++  const [hay, poner] = useState(
++    () => typeof HTMLMediaElement !== 'undefined' &&
++      'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype,
++  )
++  useEffect(() => {
++    const audio = ref.current
++    if (!audio || !window.WebKitPlaybackTargetAvailabilityEvent) return
++    const cambio = (evento) => {
++      if (evento.availability === 'available') poner(true)
++    }
++    audio.addEventListener('webkitplaybacktargetavailabilitychanged', cambio)
++    return () => audio.removeEventListener('webkitplaybacktargetavailabilitychanged', cambio)
++  }, [ref])
++  const elegir = () => {
++    try {
++      ref.current?.webkitShowPlaybackTargetPicker?.()
++    } catch {}
++  }
++  return { hay, elegir }
++}
++
++export function Reproductor({ a, e }) {
++  const { p, r } = a
++  const { titulo, detalle } = cabeceraAudio(e)
++  const pista = estadoPista(e, p)
++  const saltar = (tiempo) => p.preparar(e, tiempo)
++  const ruta = useMemo(
++    () => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista, e),
++    [a.biblioteca, a.lista, e],
++  )
++  const salida = useSalida(p.audio)
++
++  return (
++    <>
++      <section className="sonido" aria-label="Reproductor">
++        <div className="autor-pista">
++          <p className="fuente">{tituloFuente(e)}</p>
++          <Favorito e={e} a={a}/>
++        </div>
++        <h2 className="titulo-audio">{titulo}</h2>
++        {detalle && <p className="detalle-pista">{detalle}</p>}
++
++        <div className="panel-audio">
++          <Progreso key={e.id} pista={pista} saltar={saltar}/>
++          <div className="controles" role="group" aria-label="Controles de reproducción">
++            <Boton className="salto-audio" n="menos" size={27} label="Retroceder 15 segundos"
++              onClick={() => saltar(pista.posicion - 15)}/>
++            <Reproducir pista={pista} size={29} alternar={() => p.alternar(e)}/>
++            <Boton className="salto-audio" n="mas" size={27} label="Avanzar 15 segundos"
++              onClick={() => saltar(pista.posicion + 15)}/>
++          </div>
++          <div className="ajustes-audio">
++            <button type="button" onClick={() => a.panel('velocidad')} aria-haspopup="dialog">
++              Velocidad {etiquetaVelocidad(p.velocidad)}
++            </button>
++            <button type="button" onClick={() => a.panel('reloj')} aria-haspopup="dialog"
++              aria-label={r.t ? 'Temporizador · ' + reloj(r.queda) : undefined}>
++              <I n="reloj" size={17}/>{r.t ? reloj(r.queda) : 'Temporizador'}
++            </button>
++          </div>
++        </div>
++        {pista.estado === 'error' && (
++          <p className="aviso error-audio">
++            No se pudo reproducir. Puedes reintentarlo o <a href={e.origen} target="_blank"
++              rel="noreferrer">abrir {e.serie ? 'SoundCloud' : 'el pódcast'}</a>.
++          </p>
++        )}
++      </section>
++
++      <div className="accesos">
++        <button onClick={() => a.nota(e)}><I n="nota" size={18}/>{a.notas[e.id] ? 'Ver mi nota' : 'Mi nota'}</button>
++        <button onClick={() => a.opciones(e)}><I n="opciones" size={18}/>Opciones</button>
++      </div>
++      {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
++
++      <section className="bloque-inicio cola-audio" aria-labelledby="titulo-cola-audio">
++        <div className="titulo-lista">
++          <h2 id="titulo-cola-audio">A continuación</h2>
++          <div className="navegar-pistas" role="group" aria-label="Cambiar de meditación">
++            <Boton n="anterior" label="Meditación anterior" disabled={!ruta.anterior}
++              onClick={() => a.cambiarPista(ruta.anterior)}/>
++            <Boton n="siguiente" label="Meditación siguiente" disabled={!ruta.siguiente}
++              onClick={() => a.cambiarPista(ruta.siguiente)}/>
++            <Boton n="cola" label="Abrir lista de meditaciones"
++              onClick={() => e.serie ? a.verSerie(e.serie) : a.buscar()}/>
++          </div>
++        </div>
++        {ruta.siguiente
++          ? <Tarjeta e={ruta.siguiente} a={{ ...a, escuchar: med => a.cambiarPista(med, true) }} opciones/>
++          : <p className="intro">Has llegado al final de la lista.</p>}
++      </section>
++    </>
++  )
++}
++
++export function Mini({ a }) {
++  const { p } = a
++  const e = p.episodio
++  const { titulo } = cabeceraAudio(e)
++  const pista = estadoPista(e, p)
++  const { posicion, duracion, estado } = pista
++  const tiempo = reloj(posicion) + (duracion ? ' / ' + reloj(duracion) : '')
++
++  return (
++    <section className="mini" aria-label="Minirreproductor">
++      <button className="abrir-mini" type="button" onClick={() => a.abrir(e)}
++        aria-label={'Volver al reproductor · ' + titulo}>
++        <strong>{titulo}</strong>
++        <small>{avisos[estado] || tiempo}</small>
++      </button>
++      <Boton n="mas" size={21} label="Avanzar 15 segundos" onClick={() => p.preparar(e, posicion + 15)}/>
++      <Reproducir pista={pista} size={22} alternar={() => p.alternar(e)}/>
++      <Boton label="Cerrar audio" n="cerrar" size={21} className="cerrar-audio" onClick={a.cerrarAudio}/>
++      <span className="pista-mini" aria-hidden="true">
++        <span style={{ transform: 'scaleX(' + (duracion ? posicion / duracion : 0) + ')' }}/>
++      </span>
++    </section>
++  )
++}
 diff --git a/v2/mental/fuente/src/almacen.js b/v2/mental/fuente/src/almacen.js
-index c25e964..f64e877 100644
+index 5ba1908..f64e877 100644
 --- a/v2/mental/fuente/src/almacen.js
 +++ b/v2/mental/fuente/src/almacen.js
 @@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
  import { canales, combinar, hoy, leerCanal } from './canales'
  import inicial from './inicial.json'
- 
+
 -export const prefijo = 'oracion-mental-v2:datos:'
 +export const prefijo = 'oracion-mental-pruebas:datos:'
  export function leer(k, defecto) {
    try {
      return JSON.parse(localStorage.getItem(prefijo + k)) ?? defecto
-@@ -65,7 +65,7 @@ export function useCatalogo() {
-           try {
-             const nuevos = await leerCanal(c)
-             // Cada canal puede responder de forma independiente.
--            disponibles.current = combinar(nuevos, disponibles.current).slice(0, 600)
-+            disponibles.current = combinar(nuevos, disponibles.current).slice(0, 300 * canales.length)
-             poner(disponibles.current)
-           } catch {
-             faltan.push(c.nombre)
-diff --git a/v2/mental/fuente/src/canales.js b/v2/mental/fuente/src/canales.js
-index e2c6731..f54fa6e 100644
---- a/v2/mental/fuente/src/canales.js
-+++ b/v2/mental/fuente/src/canales.js
-@@ -14,10 +14,23 @@ export const canales = [
-     web: 'https://www.ivoox.com/podcast-meditaciones-diarias_sq_f1874295_1.html',
-     host: 'www.ivoox.com',
-   },
-+  {
-+    id: 'palabra',
-+    nombre: 'Palabra de Vida',
-+    predicador: 'D. Jesús Higueras',
-+    coleccion: 1510293697,
-+    web: 'https://smcana.es/palabra-de-vida/',
-+    host: 'www.ivoox.com',
-+  },
- ]
- const especiales = { id: 'especial', nombre: 'Opus Dei', host: 'feeds.soundcloud.com' }
-+const ordenCanales = new Map(canales.map((canal, posicion) => [canal.id, posicion]))
- export const autor = (id) => (id === especiales.id ? especiales : canales.find((c) => c.id === id))
--export const tituloFuente = (e) => e.coleccion || autor(e.canal).nombre
-+export function tituloFuente(e) {
-+  if (e.coleccion) return e.coleccion
-+  const canal = autor(e.canal)
-+  return canal.predicador ? canal.nombre + ' · ' + canal.predicador : canal.nombre
-+}
- export const urlCatalogo = (canal) =>
-   'https://itunes.apple.com/lookup?id=' +
-   canal.coleccion +
-@@ -143,15 +156,18 @@ export function combinar(...listas) {
-   const unicos = new Map()
-   for (const lista of listas) for (const e of lista) if (!unicos.has(e.id)) unicos.set(e.id, e)
-   return [...unicos.values()].sort(
--    (a, b) => b.fecha.localeCompare(a.fecha) || (a.canal === b.canal ? 0 : a.canal === 'diez' ? -1 : 1),
-+    (a, b) => b.fecha.localeCompare(a.fecha) ||
-+      (ordenCanales.get(a.canal) ?? canales.length) - (ordenCanales.get(b.canal) ?? canales.length),
+diff --git a/v2/mental/fuente/src/audio.js b/v2/mental/fuente/src/audio.js
+index 7736932..2ed4cf2 100644
+--- a/v2/mental/fuente/src/audio.js
++++ b/v2/mental/fuente/src/audio.js
+@@ -58,11 +58,11 @@ export function useAudio() {
+     })
+   }, [sesion])
+   const empezar = useCallback(
+-    (e) => {
++    (e, reintentar = false) => {
+       const a = audio.current
+       if (!e || !a) return
+       const misma = actual.current?.id === e.id
+-      if (!misma || a.error || !a.getAttribute('src')) {
++      if (!misma || reintentar || a.error || !a.getAttribute('src')) {
+         guardarTiempo()
+         ++intento.current
+         pausaPropia.current = true
+@@ -133,8 +133,12 @@ export function useAudio() {
+   const alternar = useCallback(
+     (e) => {
+       const a = audio.current
+-      if (e && actual.current?.id === e.id && (!a.paused || estado === 'cargando')) pausar()
+-      else empezar(e || actual.current)
++      const pista = e || actual.current
++      if (!a || !pista) return
++      // WebKit puede conservar paused=false después de que falle la carga.
++      const fallo = !!a.error || estado === 'error'
++      if (actual.current?.id === pista.id && !fallo && !a.ended && (!a.paused || estado === 'cargando')) pausar()
++      else empezar(pista, fallo)
+     },
+     [empezar, pausar, estado],
    )
- }
- export function buscar(lista, { texto = '', canal = '', fecha = '' }) {
-   const palabras = clave(texto).split(/\s+/)
-   return lista.filter((e) => {
-     if ((canal && e.canal !== canal) || (fecha && e.fecha !== fecha)) return false
-+    const fuente = autor(e.canal)
-     const contenido = clave(
--      [e.titulo, autor(e.canal).nombre, ...e.temas, e.fecha && fechaLarga(e.fecha, true, true), e.fecha].join(' '),
-+      [e.titulo, fuente.nombre, fuente.predicador, ...e.temas,
-+        e.fecha && fechaLarga(e.fecha, true, true), e.fecha].join(' '),
-     )
-     return palabras.every((p) => contenido.includes(p))
-   })
 diff --git a/v2/mental/fuente/src/copias.js b/v2/mental/fuente/src/copias.js
 index c4f0cb2..8aa8bf4 100644
 --- a/v2/mental/fuente/src/copias.js
@@ -256,12 +539,275 @@ index c4f0cb2..8aa8bf4 100644
 @@ -2,7 +2,7 @@ import { porId } from './especiales.js'
  import { crearHistorial } from './historial.js'
  import { autor, dia, fechaLocal } from './canales.js'
- 
+
 -export const historial = crearHistorial('oracion-mental-v2:datos')
 +export const historial = crearHistorial('oracion-mental-pruebas:datos')
  export function resumen(datos) {
    const n = Object.keys(datos.notas).length,
      f = Object.keys(datos.favoritas).length
+diff --git a/v2/mental/fuente/src/esencial.css b/v2/mental/fuente/src/esencial.css
+index a3b430a..9b421d6 100644
+--- a/v2/mental/fuente/src/esencial.css
++++ b/v2/mental/fuente/src/esencial.css
+@@ -55,12 +55,10 @@ button,input,textarea { letter-spacing:inherit }
+ .sesion { min-height:42px;border-radius:22px; background:var(--tono) }
+ main { padding-block:22px }
+ main:is([data-vista=inicio],[data-vista=dia]) { padding-top:clamp(10px,2.2dvh,22px) }
+-main[data-vista=player] { padding-top:clamp(20px,5.7dvh,52px) }
+ main.detalle { padding-top:22px }
+ :is(h2,h3,strong) { font-weight:740 }
+ .fuente { font-size:1.02rem;line-height:1.35; color:var(--verde);font-weight:660;letter-spacing:-.022em }
+-.titulo-audio { display:flex;align-items:flex-end;justify-content:space-between;gap:6px; margin-right:-9px }
+-.titulo-audio :is(h1,h2),.intro-serie h2 {
++.intro-serie h2 {
+   font-size:clamp(1.87rem,calc(5.5vw + 1.16rem),2.88rem);
+   font-weight:760;
+   letter-spacing:-.054em;
+@@ -69,37 +67,13 @@ main.detalle { padding-top:22px }
+   margin:12px 0 0 -2px;
+   overflow-wrap:anywhere;
+ }
+-.titulo-audio .favorita { color:var(--texto);margin-bottom:0 }
+-.favorita[aria-pressed=true],.titulo-audio .favorita[aria-pressed=true] { color:var(--verde) }
+-.onda {
+-  position:relative;
+-  height:clamp(74px,13.4dvh,116px);
+-  margin:clamp(16px,2.4dvh,25px) -1px 9px;
+-}
+-.completo .onda { height:clamp(93px,17dvh,158px); margin-block:clamp(26px,5.4dvh,54px) 20px }
+-.onda input,.onda svg { position:absolute;display:block;inset:0;width:100%;height:100%;margin:0;padding:0;box-sizing:border-box }
+-.onda input { opacity:0;cursor:pointer;appearance:none;-webkit-appearance:none;touch-action:pan-y }
+-.onda input::-webkit-slider-thumb { -webkit-appearance:none;width:2px;height:80px }
+-.onda input::-moz-range-thumb { width:2px;height:80px }
+-.onda:has(:focus-visible) { outline:2px solid var(--verde); outline-offset:3px; border-radius:12px }
+-.tiempos { display:flex; align-items:center;justify-content:space-between; font-variant-numeric:tabular-nums; color:var(--suave); font-size:.86rem; font-weight:650 }
+-.tiempos span:first-child { color:var(--verde) }
+-.controles {
+-  display:flex;
+-  align-items:center;
+-  justify-content:space-between;
+-  gap:4px;
+-  margin:clamp(14px,3.25dvh,30px) -10px 0;
+-}
+-.controles .principal, .principal, .primario:not(.peligro),.principal:enabled:active {
++.favorita[aria-pressed=true] { color:var(--verde) }
++.principal, .primario:not(.peligro),.principal:enabled:active {
+   border-radius:80px;
+   box-shadow:none;
+   color:var(--fondo);
+   background:var(--texto)
+ }
+-.controles .principal { width:68px;height:68px; margin-inline:clamp(4px,2vw,15px) }
+-.completo .principal { width:78px;height:78px }
+-.ritmo { font-weight:750;font-size:1rem;letter-spacing:-.045em }
+ .bloque-inicio { margin-top:clamp(21px,4dvh,36px); border-top:1px solid var(--linea); padding-top:clamp(12px,2.1dvh,24px) }
+ .titulo-lista { display:flex;align-items:center;min-height:44px;justify-content:space-between;gap:8px;margin-bottom:4px }
+ .titulo-lista:not(:first-child) { margin-top:26px }
+@@ -171,10 +145,67 @@ nav button {
+ }
+ nav button[aria-current] { color:var(--verde);font-weight:760 }
+ nav button[aria-current] svg { stroke-width:2.1 }
+-.mini { padding:8px 8px 10px; border:0; margin-bottom:8px;border-radius:26px; background:var(--manta);box-shadow:var(--sombra);border:1px solid var(--linea) }
+-.miniatura { color:var(--verde);display:grid;place-items:center;flex:none;width:30px }
+-.mini button:first-child { gap:6px }
+-.mini .principal {width:40px;height:40px;min-height:40px}
++@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
++  nav {
++    --vidrio-brillo: #fff9;
++    --vidrio-borde: #fff9;
++    --vidrio-borde-boton: #16473714;
++    --vidrio-sombra: #12302524;
++  }
++  :root[data-modo=noche] nav {
++    --vidrio-brillo: #cbffe024;
++    --vidrio-borde: #e6fff135;
++    --vidrio-borde-boton: #e6fff119;
++    --vidrio-sombra: #0006;
++  }
++  #root:not(:has(dialog[open])) > footer:has(nav) {
++    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo) 50%, transparent));
++  }
++  /* Un solo desenfoque bajo las cápsulas conserva la nitidez de los iconos. */
++  #root:not(:has(dialog[open])) nav {
++    background: linear-gradient(145deg, var(--vidrio-brillo), transparent 62%),
++      color-mix(in srgb, var(--manta) 86%, transparent);
++    border-color: var(--vidrio-borde);
++    -webkit-backdrop-filter: blur(18px) saturate(1.35);
++    backdrop-filter: blur(18px) saturate(1.35);
++    box-shadow: inset 0 1px 0 var(--vidrio-brillo), 0 7px 22px var(--vidrio-sombra);
++  }
++  nav button {
++    position: relative;
++    border-radius: 40px;
++    color: var(--texto);
++  }
++  nav button:not([aria-current])::before {
++    content: '';
++    position: absolute;
++    inset: 3px 4px;
++    z-index: -1;
++    border: 1px solid var(--vidrio-borde-boton);
++    border-radius: inherit;
++    background: linear-gradient(155deg, var(--vidrio-brillo), transparent 72%);
++    pointer-events: none;
++  }
++  nav .indicador {
++    border: 1px solid var(--vidrio-borde);
++    background: linear-gradient(155deg,
++      color-mix(in srgb, var(--verde) 27%, var(--manta)),
++      color-mix(in srgb, var(--verde) 10%, var(--manta)));
++    box-shadow: inset 0 1px 0 var(--vidrio-brillo), 0 2px 6px var(--vidrio-sombra);
++  }
++  nav button[aria-current] {
++    color: color-mix(in srgb, var(--verde) 78%, var(--texto));
++  }
++  @media (prefers-reduced-transparency: reduce) {
++    #root:not(:has(dialog[open])) > footer:has(nav) {
++      background: linear-gradient(to bottom, transparent 0, var(--fondo) 63%);
++    }
++    #root:not(:has(dialog[open])) nav {
++      background: var(--manta);
++      -webkit-backdrop-filter: none;
++      backdrop-filter: none;
++    }
++  }
++}
+ .texto input[type=search] {background:transparent}
+ .filtros button { min-height:44px }
+ .resultado,.resultado h3 { margin-bottom:0 }
+@@ -199,13 +230,9 @@ dialog::backdrop {background:#0b141a49}
+ .centro {text-align:center; font-size:.89rem}
+ @media(min-width:740px) {
+   :root { --ancho:666px }
+-  .onda { height:134px }
+-  .controles {padding-inline:7%}
+-  .titulo-audio :is(h1,h2) {max-width:530px}
+   .pista .escuchar {min-height:89px}
+ }
+ @media(max-width:365px) {
+-  .titulo-audio :is(h1,h2) {font-size:calc(5.3vw + 1.02rem)}
+   .pista .escuchar { gap:10px }
+   .pista { --sangria:52px }
+   .pista .icono {margin-right:-11px}
+@@ -215,7 +242,6 @@ dialog::backdrop {background:#0b141a49}
+   .accesos button {font-size:.85rem}
+ }
+ @media (max-height:700px) {
+-  .controles .principal { width:60px;height:60px }
+   .pista .escuchar {min-height:74px}
+   nav {height:65px}
+   footer {padding-block-start:6px}
+@@ -226,11 +252,7 @@ dialog::backdrop {background:#0b141a49}
+   nav .indicador {top:3px;height:calc(100% - 6px)}
+   nav button {gap:1px}
+   nav svg {height:19px}
+-  .mini { padding-block:2px 6px;margin-bottom:3px }
+-  .onda,.completo .onda { height:68px;margin-block:12px }
+-  .controles {margin-top:10px}
+   main[data-vista] {padding-block:12px 35px}
+-  .titulo-audio :is(h1,h2) {font-size:1.65rem; margin-top:6px}
+   .fuente { font-size:.925rem }
+ }
+ /* El día abre la portada. Las tarjetas conservan el orden del catálogo. */
+diff --git a/v2/mental/fuente/src/estilo.css b/v2/mental/fuente/src/estilo.css
+index eed90d8..4d04f5f 100644
+--- a/v2/mental/fuente/src/estilo.css
++++ b/v2/mental/fuente/src/estilo.css
+@@ -302,69 +302,6 @@ main.detalle:not(.conmini) {
+   flex-shrink: 0;
+   min-width: 42px;
+ }
+-.mini {
+-  display: flex;
+-  position: relative;
+-  align-items: center;
+-  padding: 10px calc(var(--lado) - 7px) 12px var(--lado);
+-  gap: 6px;
+-  border-bottom: 1px solid var(--linea);
+-}
+-.mini button:first-child {
+-  flex: 1;
+-  min-width: 0;
+-  justify-content: start;
+-  text-align: left;
+-  gap: 12px;
+-}
+-.miniatura {
+-  width: 43px;
+-  height: 43px;
+-  border-radius: 11px;
+-}
+-.mini button > span + span {
+-  flex: 1;
+-  min-width: 0;
+-}
+-.mini strong,
+-.mini small {
+-  display: block;
+-  white-space: nowrap;
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-}
+-.mini strong {
+-  font-size: 0.94rem;
+-}
+-.mini small {
+-  font-size: 0.77rem;
+-  color: var(--suave);
+-  font-weight: 580;
+-  margin-top: 3px;
+-}
+-.mini .cerrar-audio {
+-  color: var(--suave);
+-}
+-.mini small {
+-  font-variant-numeric: tabular-nums;
+-}
+-.pista-mini,
+-.progreso {
+-  display: block;
+-  height: 3px;
+-  border-radius: 4px;
+-  pointer-events: none;
+-}
+-.pista-mini {
+-  width: 100%;
+-  margin-top: 7px;
+-  background: var(--linea);
+-  overflow: hidden;
+-}
+-.progreso {
+-  background: var(--verde);
+-  transform-origin: left center;
+-}
+ nav button,
+ .mini button,
+ .es-bar button {
+@@ -526,11 +463,6 @@ nav button > *,
+ .principal:enabled:active {
+   background: var(--oro);
+ }
+-.controles .principal {
+-  width: 68px;
+-  height: 68px;
+-  box-shadow: 0 4px 11px #7138081a;
+-}
+ .accesos,
+ .pareja {
+   gap: 10px;
+@@ -796,12 +728,6 @@ dialog .titular h2 {
+   nav button svg {
+     height: 20px;
+   }
+-  .mini {
+-    padding-block: 4px 8px;
+-  }
+-  .pista-mini {
+-    margin-top: 4px;
+-  }
+   .sesion {
+     min-height: 30px;
+   }
 diff --git a/v2/mental/fuente/src/index.html b/v2/mental/fuente/src/index.html
 index d24f8b1..2f2b4f0 100644
 --- a/v2/mental/fuente/src/index.html
@@ -287,425 +833,33 @@ index d24f8b1..2f2b4f0 100644
    const sistema = matchMedia('(prefers-color-scheme: dark)');
    const elegido = String(tema || 'auto').toLowerCase();
    function pintar() {
-diff --git a/v2/mental/fuente/src/inicial.json b/v2/mental/fuente/src/inicial.json
-index 4f01b18..3956ae7 100644
---- a/v2/mental/fuente/src/inicial.json
-+++ b/v2/mental/fuente/src/inicial.json
-@@ -1,4 +1,119 @@
- [
-+  {
-+    "id": "diez-1000809304078",
-+    "canal": "diez",
-+    "fecha": "2026-12-25",
-+    "titulo": "La Navidad de mis pesadillas",
-+    "duracion": 998,
-+    "audio": "https://api.spreaker.com/download/episode/77238078/25_12_2026_la_navidad_mis_pesadillas_10_mf_185871803_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000809304078",
-+    "temas": [
-+      "Navidad"
-+    ]
-+  },
-+  {
-+    "id": "brage-1000809373316",
-+    "canal": "brage",
-+    "fecha": "2026-12-25",
-+    "titulo": "Navidad ante el Belén",
-+    "duracion": 1962,
-+    "audio": "https://www.ivoox.com/2481-navidad-ante-bele-n-editada_mf_185886649_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000809373316",
-+    "temas": [
-+      "Familia",
-+      "Alegría",
-+      "Navidad"
-+    ]
-+  },
-+  {
-+    "id": "palabra-1000809340900",
-+    "canal": "palabra",
-+    "fecha": "2026-12-25",
-+    "titulo": "Viernes 25 de diciembre - Lucas 2, 1-14. Hoy nos ha nacido un Salvador",
-+    "duracion": 203,
-+    "audio": "https://www.ivoox.com/viernes-25-diciembre-lucas-2-1-14_mf_185866510_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000809340900",
-+    "temas": []
-+  },
-+  {
-+    "id": "diez-1000809140779",
-+    "canal": "diez",
-+    "fecha": "2026-12-24",
-+    "titulo": "Saber mirar, saber aceptar",
-+    "duracion": 622,
-+    "audio": "https://api.spreaker.com/download/episode/77221700/24_12_2026_saber_mirar_saber_aceptar_10_minutos_mf_185833121_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000809140779",
-+    "temas": []
-+  },
-+  {
-+    "id": "brage-1000809298133",
-+    "canal": "brage",
-+    "fecha": "2026-12-24",
-+    "titulo": "Esta noche es Nochebuena y mañana Navidad",
-+    "duracion": 1846,
-+    "audio": "https://www.ivoox.com/2480-bis-esta-noche-es-nochebuena-man-ana-navidad_mf_185871546_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000809298133",
-+    "temas": [
-+      "Oración",
-+      "Eucaristía",
-+      "Navidad"
-+    ]
-+  },
-+  {
-+    "id": "palabra-1000809187142",
-+    "canal": "palabra",
-+    "fecha": "2026-12-24",
-+    "titulo": "Jueves 24 de diciembre - Lucas 1, 67-79. Nos visitará el Sol que nace de lo alto",
-+    "duracion": 200,
-+    "audio": "https://www.ivoox.com/jueves-24-diciembre-lucas-1-67-79_mf_185148078_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000809187142",
-+    "temas": []
-+  },
-+  {
-+    "id": "diez-1000808946529",
-+    "canal": "diez",
-+    "fecha": "2026-12-23",
-+    "titulo": "No soy mi pasado",
-+    "duracion": 603,
-+    "audio": "https://api.spreaker.com/download/episode/77200679/23_12_2026_no_soy_mi_pasado_10_minutos_mf_185769820_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000808946529",
-+    "temas": [
-+      "Perdón"
-+    ]
-+  },
-+  {
-+    "id": "brage-1000809146856",
-+    "canal": "brage",
-+    "fecha": "2026-12-23",
-+    "titulo": "Bendito sea el Señor, Dios de Israel",
-+    "duracion": 1052,
-+    "audio": "https://www.ivoox.com/2480-bendito-sea-sen-or-dios-israel_mf_185797066_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000809146856",
-+    "temas": [
-+      "Oración",
-+      "Eucaristía"
-+    ]
-+  },
-+  {
-+    "id": "brage-1000808958849",
-+    "canal": "brage",
-+    "fecha": "2026-12-23",
-+    "titulo": "Juan es su nombre",
-+    "duracion": 1308,
-+    "audio": "https://www.ivoox.com/2479-juan-es-su-nombre_mf_185754344_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000808958849",
-+    "temas": []
-+  },
-+  {
-+    "id": "palabra-1000808994612",
-+    "canal": "palabra",
-+    "fecha": "2026-12-23",
-+    "titulo": "Miércoles 23 de diciembre - Lucas 1, 57-66. Nacimiento de Juan Bautista",
-+    "duracion": 200,
-+    "audio": "https://www.ivoox.com/miercoles-23-diciembre-lucas-1-57-66_mf_185148010_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808994612",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000808751188",
-     "canal": "diez",
-@@ -12,6 +127,29 @@
-       "Virgen María"
-     ]
-   },
-+  {
-+    "id": "brage-1000808762754",
-+    "canal": "brage",
-+    "fecha": "2026-12-22",
-+    "titulo": "Silencio, canta la Virgen, Madre de Dios",
-+    "duracion": 1075,
-+    "audio": "https://www.ivoox.com/2478-silencio-canta-virgen-madre-dios_mf_185681238_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000808762754",
-+    "temas": [
-+      "Alegría",
-+      "Virgen María"
-+    ]
-+  },
-+  {
-+    "id": "palabra-1000808795675",
-+    "canal": "palabra",
-+    "fecha": "2026-12-22",
-+    "titulo": "Martes 22 de diciembre - Lucas 1, 46-56. Ha mirado la humillación de su esclava",
-+    "duracion": 201,
-+    "audio": "https://www.ivoox.com/martes-22-diciembre-lucas-1-46-56_mf_185147973_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808795675",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000808570667",
-     "canal": "diez",
-@@ -37,6 +175,16 @@
-       "Virgen María"
-     ]
-   },
-+  {
-+    "id": "palabra-1000808612830",
-+    "canal": "palabra",
-+    "fecha": "2026-12-21",
-+    "titulo": "Lunes 21 de diciembre - Lucas 1, 39-45. ¿Quién soy yo para que me visite la madre de mi Señor?",
-+    "duracion": 203,
-+    "audio": "https://www.ivoox.com/lunes-21-diciembre-lucas-1-39-45_mf_185147832_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808612830",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000808444299",
-     "canal": "diez",
-@@ -51,6 +199,16 @@
-       "Navidad"
-     ]
-   },
-+  {
-+    "id": "palabra-1000808474769",
-+    "canal": "palabra",
-+    "fecha": "2026-12-20",
-+    "titulo": "Domingo 20 de diciembre - Lucas 1, 26-38. Concebirás en tu vientre y darás a luz un hijo",
-+    "duracion": 203,
-+    "audio": "https://www.ivoox.com/domingo-20-diciembre-lucas-1-26-38_mf_185147780_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808474769",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000808322502",
-     "canal": "diez",
-@@ -88,6 +246,16 @@
-       "Adviento"
-     ]
-   },
-+  {
-+    "id": "palabra-1000808351790",
-+    "canal": "palabra",
-+    "fecha": "2026-12-19",
-+    "titulo": "Sábado 19 de diciembre - Lucas 1, 5-25. Gabriel anuncia el nacimiento de Juan Bautista",
-+    "duracion": 197,
-+    "audio": "https://www.ivoox.com/sabado-19-diciembre-lucas-1-5-25_mf_185147727_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808351790",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000808138100",
-     "canal": "diez",
-@@ -117,6 +285,18 @@
-       "Navidad"
-     ]
-   },
-+  {
-+    "id": "palabra-1000808161227",
-+    "canal": "palabra",
-+    "fecha": "2026-12-18",
-+    "titulo": "Viernes 18 de diciembre - Mateo 1, 18-24. José, su esposo, era justo",
-+    "duracion": 201,
-+    "audio": "https://www.ivoox.com/viernes-18-diciembre-mateo-1-18-24_mf_185147591_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000808161227",
-+    "temas": [
-+      "Familia"
-+    ]
-+  },
-   {
-     "id": "diez-1000807918956",
-     "canal": "diez",
-@@ -139,6 +319,16 @@
-       "Adviento"
-     ]
-   },
-+  {
-+    "id": "palabra-1000807969319",
-+    "canal": "palabra",
-+    "fecha": "2026-12-17",
-+    "titulo": "Jueves 17 de diciembre - Mateo 1, 1-17. Genealogía de Jesucristo, hijo de David",
-+    "duracion": 200,
-+    "audio": "https://www.ivoox.com/jueves-17-diciembre-mateo-1-1-17_mf_185147441_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807969319",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000807735184",
-     "canal": "diez",
-@@ -161,6 +351,16 @@
-       "Adviento"
-     ]
-   },
-+  {
-+    "id": "palabra-1000807775790",
-+    "canal": "palabra",
-+    "fecha": "2026-12-16",
-+    "titulo": "Miércoles 16 de diciembre - Lucas 7, 19-23. ¿Tenemos que esperar a otro?",
-+    "duracion": 204,
-+    "audio": "https://www.ivoox.com/miercoles-16-diciembre-lucas-7-19-23_mf_184841235_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807775790",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000807735103",
-     "canal": "diez",
-@@ -185,6 +385,16 @@
-       "Adviento"
-     ]
-   },
-+  {
-+    "id": "palabra-1000807574145",
-+    "canal": "palabra",
-+    "fecha": "2026-12-15",
-+    "titulo": "Martes 15 de diciembre - Mateo 21, 28-32. Vino Juan, y los pecadores le creyeron",
-+    "duracion": 197,
-+    "audio": "https://www.ivoox.com/martes-15-diciembre-mateo-21-28-32_mf_184841177_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807574145",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000807328656",
-     "canal": "diez",
-@@ -207,6 +417,16 @@
-       "Sufrimiento"
-     ]
-   },
-+  {
-+    "id": "palabra-1000807366046",
-+    "canal": "palabra",
-+    "fecha": "2026-12-14",
-+    "titulo": "Lunes 14 de diciembre - Mateo 21, 23-27. ¿Con qué autoridad haces esto?",
-+    "duracion": 204,
-+    "audio": "https://www.ivoox.com/lunes-14-diciembre-mateo-21-23-27_mf_184841110_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807366046",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000807286113",
-     "canal": "diez",
-@@ -233,6 +453,16 @@
-       "Adviento"
-     ]
-   },
-+  {
-+    "id": "palabra-1000807221524",
-+    "canal": "palabra",
-+    "fecha": "2026-12-13",
-+    "titulo": "Domingo 13 de diciembre - Juan 1, 6-8. 19-28. En medio de vosotros hay uno que no conocéis",
-+    "duracion": 202,
-+    "audio": "https://www.ivoox.com/domingo-13-diciembre-juan-1-6-8_mf_184841037_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807221524",
-+    "temas": []
-+  },
-   {
-     "id": "diez-1000807285816",
-     "canal": "diez",
-@@ -246,98 +476,13 @@
-     ]
-   },
-   {
--    "id": "brage-1000807103331",
--    "canal": "brage",
-+    "id": "palabra-1000807088419",
-+    "canal": "palabra",
-     "fecha": "2026-12-12",
--    "titulo": "Amanezca en nuestros corazones el resplandor de tu gloria",
--    "duracion": 1087,
--    "audio": "https://www.ivoox.com/2468-amanezca-nuestros-corazones-resplandor-de_mf_185242592_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000807103331",
--    "temas": [
--      "Oración",
--      "Eucaristía",
--      "Adviento"
--    ]
--  },
--  {
--    "id": "diez-1000806927110",
--    "canal": "diez",
--    "fecha": "2026-12-11",
--    "titulo": "La banda sonora de una vida",
--    "duracion": 698,
--    "audio": "https://api.spreaker.com/download/episode/76982774/11_12_2026_la_banda_sonora_vida_mf_185198692_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806927110",
-+    "titulo": "Sábado 12 de diciembre - Mateo 17, 10-13. Elías ya ha venido y no lo reconocieron",
-+    "duracion": 201,
-+    "audio": "https://www.ivoox.com/sabado-12-diciembre-mateo-17-10-13_mf_184840979_feed_1.mp3",
-+    "origen": "https://podcasts.apple.com/es/podcast/id1510293697?i=1000807088419",
-     "temas": []
--  },
--  {
--    "id": "brage-1000806913766",
--    "canal": "brage",
--    "fecha": "2026-12-11",
--    "titulo": "Saber oír y bailar a Dios",
--    "duracion": 1149,
--    "audio": "https://www.ivoox.com/2467-saber-oi-r-bailar-a-dios-editada_mf_185195876_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806913766",
--    "temas": [
--      "Oración",
--      "Eucaristía",
--      "Adviento"
--    ]
--  },
--  {
--    "id": "diez-1000806743157",
--    "canal": "diez",
--    "fecha": "2026-12-10",
--    "titulo": "La grandeza de lo pequeño",
--    "duracion": 613,
--    "audio": "https://api.spreaker.com/download/episode/76961630/10_12_2026_la_grandeza_lo_pequeno_10_mf_185149405_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806743157",
--    "temas": []
--  },
--  {
--    "id": "brage-1000806664886",
--    "canal": "brage",
--    "fecha": "2026-12-10",
--    "titulo": "No temas, gusanillo de Jacob",
--    "duracion": 1333,
--    "audio": "https://www.ivoox.com/2466-no-temas-gusanillo-jacob_mf_185091745_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806664886",
--    "temas": [
--      "Oración",
--      "Adviento"
--    ]
--  },
--  {
--    "id": "diez-1000806474736",
--    "canal": "diez",
--    "fecha": "2026-12-09",
--    "titulo": "Descanso en Ti",
--    "duracion": 650,
--    "audio": "https://api.spreaker.com/download/episode/76936757/09_12_2026_descanso_ti_10_minutos_con_mf_185057710_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1443244522?i=1000806474736",
--    "temas": []
--  },
--  {
--    "id": "brage-1000806471079",
--    "canal": "brage",
--    "fecha": "2026-12-09",
--    "titulo": "Codo a codo con Jesús",
--    "duracion": 1234,
--    "audio": "https://www.ivoox.com/2465-codo-a-codo-jesu-s-editada_mf_185004481_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806471079",
--    "temas": [
--      "Adviento"
--    ]
--  },
--  {
--    "id": "brage-1000806276901",
--    "canal": "brage",
--    "fecha": "2026-12-08",
--    "titulo": "Virgen que el sol más pura",
--    "duracion": 1760,
--    "audio": "https://www.ivoox.com/2464-virgen-sol-ma-s-pura_mf_184946706_feed_1.mp3",
--    "origen": "https://podcasts.apple.com/es/podcast/id1503745729?i=1000806276901",
--    "temas": [
--      "Virgen María"
--    ]
-   }
- ]
 diff --git a/v2/mental/fuente/src/main.jsx b/v2/mental/fuente/src/main.jsx
-index 97d655d..cc816b0 100644
+index 97d655d..dfead15 100644
 --- a/v2/mental/fuente/src/main.jsx
 +++ b/v2/mental/fuente/src/main.jsx
-@@ -247,7 +247,7 @@ function App() {
+@@ -12,10 +12,11 @@ import { combinar, reloj, hoy } from './canales'
+ import { especiales, pistas } from './especiales'
+ import { Colecciones, Serie } from './Colecciones'
+ import { Boton, I } from './iconos'
+-import { Catalogo, MisNotas, Editor, Mini } from './vistas'
++import { Catalogo, MisNotas, Editor } from './vistas'
+ import { Inicio } from './Portada'
+ import './lista.css'
+-import { Reproductor, Ajustes, EnCurso, MasOpciones } from './Esencial'
++import { Ajustes, EnCurso, MasOpciones } from './Esencial'
++import { Reproductor, Mini } from './Reproductor'
+ import { Panel, Apariencia, OpcionesAudio, Calendario, Temporizador, useReloj } from './paneles'
+ import { raizLectura } from './lectura'
+ import { Copias, useHistorial } from './Copias'
+@@ -24,6 +25,7 @@ import './estilo.css'
+ import { Presencia } from './transiciones'
+ import { Indicador, usePaso } from './menus/Transiciones'
+ import './esencial.css'
++import './reproductor.css'
+ import './fondo-fijo.css'
+ import { Cabecera } from './Cabecera'
+ import { VersionElegida } from './menus/Version'
+@@ -247,7 +249,7 @@ function App() {
      }
    }, [ruta, mini, detalle])
    useLayoutEffect(() => {
@@ -727,3 +881,337 @@ index 6c8dc2f..56b04be 100644
    function sincronizar(inicio) {
      if (!historial || liberando) return
      try {
+diff --git a/v2/mental/fuente/src/reproductor.css b/v2/mental/fuente/src/reproductor.css
+new file mode 100644
+index 0000000..3456765
+--- /dev/null
++++ b/v2/mental/fuente/src/reproductor.css
+@@ -0,0 +1,211 @@
++main[data-vista=player] {
++  padding-top: clamp(12px, 3dvh, 30px);
++}
++.autor-pista {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  gap: 12px;
++}
++.autor-pista .fuente {
++  margin: 0;
++  font-size: .9rem;
++  overflow-wrap: anywhere;
++}
++.titulo-audio {
++  margin: 5px 0 0;
++  max-width: 22ch;
++  font-size: clamp(1.6rem, calc(1.25rem + 2.4vw), 2.3rem);
++  font-weight: 780;
++  line-height: 1.12;
++  letter-spacing: -.05em;
++  text-wrap: pretty;
++}
++.detalle-pista {
++  margin: 10px 0 0;
++  color: var(--suave);
++  font-size: .84rem;
++  line-height: 1.45;
++}
++.panel-audio {
++  margin-top: clamp(18px, 3dvh, 28px);
++  padding: clamp(12px, 3.8vw, 22px);
++  border: 1px solid var(--linea);
++  border-radius: 25px;
++  background: linear-gradient(145deg, var(--calido) 0%, var(--manta) 76%);
++}
++.progreso-audio input {
++  --pista: linear-gradient(to right, var(--verde) var(--avance), var(--linea) var(--avance));
++  display: block;
++  width: 100%;
++  height: 44px;
++  margin: 0;
++  padding: 0;
++  border: 0;
++  border-radius: 10px;
++  background: transparent;
++  appearance: none;
++  -webkit-appearance: none;
++  touch-action: pan-y;
++  cursor: pointer;
++}
++.progreso-audio input:disabled {
++  cursor: default;
++}
++.progreso-audio input:focus-visible {
++  outline: 2px solid var(--verde);
++  outline-offset: 2px;
++}
++.progreso-audio input::-webkit-slider-runnable-track {
++  height: 6px;
++  border-radius: 3px;
++  background: var(--pista);
++}
++.progreso-audio input::-moz-range-track {
++  height: 6px;
++  border-radius: 3px;
++  background: var(--pista);
++}
++.progreso-audio input::-webkit-slider-thumb {
++  -webkit-appearance: none;
++  width: 20px;
++  height: 20px;
++  margin-top: -7px;
++  border: 2px solid var(--manta);
++  border-radius: 50%;
++  background: var(--verde);
++}
++.progreso-audio input::-moz-range-thumb {
++  width: 16px;
++  height: 16px;
++  border: 2px solid var(--manta);
++  border-radius: 50%;
++  background: var(--verde);
++}
++.progreso-audio input:disabled::-webkit-slider-thumb {
++  background: var(--suave);
++}
++.progreso-audio input:disabled::-moz-range-thumb {
++  background: var(--suave);
++}
++.tiempos {
++  display: grid;
++  grid-template-columns: 1fr auto 1fr;
++  align-items: center;
++  gap: 6px;
++  margin-top: -4px;
++  color: var(--suave);
++  font-size: .82rem;
++  font-weight: 650;
++  font-variant-numeric: tabular-nums;
++}
++.tiempos span:first-child { color: var(--verde); }
++.tiempos span:last-child { text-align: right; }
++.controles {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: clamp(15px, 5vw, 27px);
++  margin-block: 16px 14px;
++}
++.controles .salto-audio {
++  width: 52px;
++  height: 52px;
++  background: var(--manta);
++  border: 1px solid var(--linea);
++}
++.controles .principal,
++.mini .principal {
++  color: var(--manta);
++  background: var(--verde);
++}
++.controles .principal {
++  width: 68px;
++  height: 68px;
++}
++.ajustes-audio {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 10px;
++  border-top: 1px solid var(--linea);
++  padding-top: 6px;
++}
++.ajustes-audio button {
++  min-height: 44px;
++  gap: 6px;
++  border-radius: 14px;
++  font-size: .83rem;
++  font-weight: 700;
++  font-variant-numeric: tabular-nums;
++}
++.ajustes-audio button:active { background: var(--tono); }
++.error-audio { margin: 12px 0 0; }
++.error-audio a { color: var(--verde); }
++.cola-audio .titulo-lista { align-items: center; }
++.navegar-pistas {
++  display: flex;
++  gap: 4px;
++}
++.navegar-pistas .icono {
++  margin: 0;
++  color: var(--texto);
++}
++
++.mini {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
++  align-items: center;
++  column-gap: 5px;
++  row-gap: 6px;
++  padding: 7px 8px 8px 12px;
++  margin-bottom: 10px;
++  background: var(--manta);
++  border: 1px solid var(--linea);
++  border-radius: 21px;
++  box-shadow: var(--sombra);
++}
++.abrir-mini {
++  display: grid;
++  gap: 2px;
++  justify-content: stretch;
++  min-width: 0;
++  min-height: 44px;
++  padding: 3px 4px 3px 0;
++  text-align: left;
++}
++.abrir-mini strong,
++.abrir-mini small {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++.abrir-mini strong { font-size: .87rem; }
++.abrir-mini small {
++  font-size: .76rem;
++  color: var(--suave);
++  font-variant-numeric: tabular-nums;
++}
++.mini .cerrar-audio { color: var(--suave); }
++.pista-mini {
++  display: block;
++  grid-column: 1 / -1;
++  height: 3px;
++  margin-inline: 1px 3px;
++  border-radius: 2px;
++  overflow: hidden;
++  background: var(--linea);
++}
++.pista-mini span {
++  display: block;
++  height: 100%;
++  transform-origin: left center;
++  background: var(--verde);
++}
++
++@media (max-height: 470px) {
++  .mini {
++    row-gap: 3px;
++    padding-block: 3px 5px;
++    margin-bottom: 6px;
++  }
++}
+diff --git a/v2/mental/fuente/src/reproductor.js b/v2/mental/fuente/src/reproductor.js
+new file mode 100644
+index 0000000..879c5bc
+--- /dev/null
++++ b/v2/mental/fuente/src/reproductor.js
+@@ -0,0 +1,28 @@
++import { fechaLarga } from './canales.js'
++
++const tituloPalabra = /^(.+?)\s+[-–—]\s+((?:Mateo|Marcos|Lucas|Juan) \d+,\s*\d+(?:[-–]\d+)?(?:\.\s+\d+[-–]\d+)*)\.\s+(\S.*)$/u
++
++export function cabeceraAudio(episodio) {
++  const partes = episodio.canal === 'palabra' && tituloPalabra.exec(episodio.titulo)
++  if (partes) return { titulo: partes[3], detalle: partes[1] + ' · ' + partes[2] }
++  return {
++    titulo: episodio.titulo,
++    detalle: episodio.fecha ? fechaLarga(episodio.fecha, true) : '',
++  }
++}
++
++export function estadoPista(episodio, reproductor) {
++  const actual = reproductor.episodio?.id === episodio.id
++  const duracion = Math.max(0, (actual && reproductor.duracion) || episodio.duracion || 0)
++  const tiempo = actual ? reproductor.posicion : reproductor.progreso[episodio.id] || 0
++  return {
++    duracion,
++    posicion: Math.min(duracion || Infinity, Math.max(0, tiempo)),
++    estado: actual ? reproductor.estado : 'pausa',
++    activo: actual && reproductor.activo,
++  }
++}
++
++export function etiquetaVelocidad(velocidad) {
++  return String(velocidad).replace('.', ',') + '×'
++}
+diff --git a/v2/mental/fuente/src/vistas.jsx b/v2/mental/fuente/src/vistas.jsx
+index 2fe5629..bce0f51 100644
+--- a/v2/mental/fuente/src/vistas.jsx
++++ b/v2/mental/fuente/src/vistas.jsx
+@@ -1,5 +1,5 @@
+-import { useMemo, useState, useEffect } from 'react'
+-import { buscar, canales, fechaLarga, hoy, reloj, tituloFuente } from './canales'
++import { useMemo } from 'react'
++import { buscar, canales, fechaLarga, hoy, tituloFuente } from './canales'
+ import { Cantidad, Tarjeta } from './Colecciones'
+ import { I, Boton } from './iconos'
+
+@@ -164,70 +164,3 @@ export function Editor({ e, a }) {
+     </div>
+   )
+ }
+-
+-// Selector de salida de audio del iPhone (AirPlay y Bluetooth emparejados).
+-// Solo se muestra cuando el sistema avisa de que hay otra salida disponible.
+-export function useSalida(ref) {
+-  // En la app instalada no siempre llega el aviso de salidas disponibles.
+-  // Si el navegador tiene el selector, mostrar el icono.
+-  const [hay, poner] = useState(
+-    () =>
+-      typeof HTMLMediaElement !== 'undefined' &&
+-      'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype,
+-  )
+-  useEffect(() => {
+-    const a = ref.current
+-    if (!a || !window.WebKitPlaybackTargetAvailabilityEvent) return
+-    const cambio = (ev) => {
+-      if (ev.availability === 'available') poner(true)
+-    }
+-    a.addEventListener('webkitplaybacktargetavailabilitychanged', cambio)
+-    return () => a.removeEventListener('webkitplaybacktargetavailabilitychanged', cambio)
+-  }, [ref])
+-  const elegir = () => {
+-    try {
+-      ref.current?.webkitShowPlaybackTargetPicker?.()
+-    } catch {}
+-  }
+-  return { hay, elegir }
+-}
+-
+-export function Mini({ a }) {
+-  const p = a.p,
+-    e = p.episodio
+-  return (
+-    <div className="mini">
+-      <button onClick={() => a.abrir(e)} aria-label={'Volver al reproductor · ' + e.titulo}>
+-        <span className="miniatura"><I n="ondas" size={23}/></span>
+-        <span>
+-          <strong>{e.titulo}</strong>
+-          <small>
+-            {p.estado === 'error' ? 'No se pudo reproducir' : tituloFuente(e)} ·{' '}
+-            {reloj(p.posicion)}
+-          </small>
+-          <span className="pista-mini" aria-hidden="true">
+-            <span
+-              className="progreso"
+-              style={{
+-                transform: 'scaleX(' + Math.min(1, Math.max(0, p.posicion / (p.duracion || 1))) + ')',
+-              }}
+-            />
+-          </span>
+-        </span>
+-      </button>
+-      <Boton
+-        n={p.activo ? 'pausa' : 'play'}
+-        label={p.activo ? 'Pausar' : 'Reproducir'}
+-        className="principal"
+-        onClick={() => p.alternar(e)}
+-      />
+-      <Boton
+-        label="Cerrar audio"
+-        n="cerrar"
+-        size={21}
+-        className="cerrar-audio"
+-        onClick={a.cerrarAudio}
+-      />
+-    </div>
+-  )
+-}
