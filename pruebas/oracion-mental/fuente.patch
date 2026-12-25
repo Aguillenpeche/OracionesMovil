@@ -1,24 +1,24 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9e88b5b..841ba77 100644
+index 9e88b5b..8611dfe 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.3",
++  "version": "2.0.4-reproductor.4",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
 -      "version": "2.0.4",
-+      "version": "2.0.4-reproductor.3",
++      "version": "2.0.4-reproductor.4",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index ac9cf76..a1aa7a0 100644
+index ac9cf76..99a16f3 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -26,7 +26,7 @@ index ac9cf76..a1aa7a0 100644
    "name": "oracion-mental-v2",
    "private": true,
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.3",
++  "version": "2.0.4-reproductor.4",
    "type": "module",
    "engines": {
      "node": ">=22.12"
@@ -193,6 +193,37 @@ index 605f96f..833856d 100644
      >
        {children}
      </CabeceraComun>
+diff --git a/v2/mental/fuente/src/Colecciones.jsx b/v2/mental/fuente/src/Colecciones.jsx
+index 4fb5344..ddcfc20 100644
+--- a/v2/mental/fuente/src/Colecciones.jsx
++++ b/v2/mental/fuente/src/Colecciones.jsx
+@@ -32,7 +32,7 @@ export function Fila({ icono, titulo, detalle, abrir, final = 'ir', cantidad })
+   )
+ }
+
+-export function Tarjeta({ e, a, opciones = false, fecha = false }) {
++export function Tarjeta({ e, a, opciones = false, fecha = false, soloEscuchar = false }) {
+   const { p } = a
+   const actual = p.episodio?.id === e.id
+   const suena = actual && p.activo
+@@ -60,7 +60,9 @@ export function Tarjeta({ e, a, opciones = false, fecha = false }) {
+           </small>
+         </span>
+       </button>
+-      {opciones ? <Boton n="opciones" label={'Opciones de ' + e.titulo} onClick={() => a.opciones(e)}/> : <Favorito e={e} a={a}/>}
++      {!soloEscuchar && (opciones
++        ? <Boton n="opciones" label={'Opciones de ' + e.titulo} onClick={() => a.opciones(e)}/>
++        : <Favorito e={e} a={a}/>)}
+     </article>
+   )
+ }
+@@ -93,4 +95,4 @@ export function Serie({ a, serie }) {
+       <a className="original" href={serie.origen} target="_blank" rel="noreferrer">Ver colección en SoundCloud <I n="enlace" size={15}/></a>
+     </>
+   )
+-}
+\ No newline at end of file
++}
 diff --git a/v2/mental/fuente/src/Copias.jsx b/v2/mental/fuente/src/Copias.jsx
 index 4f2d118..97b18db 100644
 --- a/v2/mental/fuente/src/Copias.jsx
@@ -346,10 +377,10 @@ index dfb4f65..d30ad2c 100644
    async function compartir() {
 diff --git a/v2/mental/fuente/src/Reproductor.jsx b/v2/mental/fuente/src/Reproductor.jsx
 new file mode 100644
-index 0000000..bf8345f
+index 0000000..949e862
 --- /dev/null
 +++ b/v2/mental/fuente/src/Reproductor.jsx
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,203 @@
 +import { useEffect, useMemo, useRef, useState } from 'react'
 +import { reloj, tituloFuente } from './canales'
 +import { Favorito, Tarjeta } from './Colecciones'
@@ -471,8 +502,8 @@ index 0000000..bf8345f
 +  const { titulo, referencia } = cabeceraAudio(e)
 +  const pista = estadoPista(e, p)
 +  const saltar = (tiempo) => p.preparar(e, tiempo)
-+  const ruta = useMemo(
-+    () => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista, e),
++  const siguiente = useMemo(
++    () => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista, e).siguiente,
 +    [a.biblioteca, a.lista, e],
 +  )
 +  const salida = useSalida(p.audio)
@@ -481,19 +512,21 @@ index 0000000..bf8345f
 +    <>
 +      <section className="sonido" aria-label="Reproductor">
 +        <p className="referencia-audio">{referencia || tituloFuente(e)}</p>
-+        <h2 className="titulo-audio">{titulo}</h2>
-+        <Aro key={e.id} pista={pista} saltar={saltar}/>
++        <div className="titulo-con-favorita">
++          <h2 className="titulo-audio">{titulo}</h2>
++          <Favorito e={e} a={a}/>
++        </div>
++        <div className="aro-con-saltos" role="group" aria-label="Posición y saltos del audio">
++          <Boton n="menos" size={24} label="Retroceder 15 segundos" onClick={() => saltar(pista.posicion - 15)}/>
++          <Aro key={e.id} pista={pista} saltar={saltar}/>
++          <Boton n="mas" size={24} label="Avanzar 15 segundos" onClick={() => saltar(pista.posicion + 15)}/>
++        </div>
 +        <div className="mandos-audio" role="group" aria-label="Controles de reproducción">
 +          <button type="button" className="principal primario" onClick={() => p.alternar(e)}>
 +            <I n={pista.activo ? 'pausa' : 'play'} size={19}/>
 +            {etiquetas[pista.estado] || 'Reproducir'}
 +          </button>
 +          <button type="button" className="sec" onClick={a.cerrarAudio}>Terminar</button>
-+        </div>
-+        <div className="atajos-audio" role="group" aria-label="Más controles de audio">
-+          <Boton n="menos" size={24} label="Retroceder 15 segundos" onClick={() => saltar(pista.posicion - 15)}/>
-+          <Favorito e={e} a={a}/>
-+          <Boton n="mas" size={24} label="Avanzar 15 segundos" onClick={() => saltar(pista.posicion + 15)}/>
 +        </div>
 +        <div className="accesos-escucha" role="group" aria-label="Accesos del reproductor">
 +          <button type="button" onClick={() => a.panel('reloj')} aria-haspopup="dialog"
@@ -517,17 +550,9 @@ index 0000000..bf8345f
 +      <section className="bloque-inicio cola-audio" aria-labelledby="titulo-cola-audio">
 +        <div className="titulo-lista">
 +          <h2 id="titulo-cola-audio">A continuación</h2>
-+          <div className="navegar-pistas" role="group" aria-label="Cambiar de meditación">
-+            <Boton n="anterior" label="Meditación anterior" disabled={!ruta.anterior}
-+              onClick={() => a.cambiarPista(ruta.anterior)}/>
-+            <Boton n="siguiente" label="Meditación siguiente" disabled={!ruta.siguiente}
-+              onClick={() => a.cambiarPista(ruta.siguiente)}/>
-+            <Boton n="cola" label="Abrir lista de meditaciones"
-+              onClick={() => e.serie ? a.verSerie(e.serie) : a.buscar()}/>
-+          </div>
 +        </div>
-+        {ruta.siguiente
-+          ? <Tarjeta e={ruta.siguiente} a={{ ...a, escuchar: med => a.cambiarPista(med, true) }} opciones/>
++        {siguiente
++          ? <Tarjeta e={siguiente} a={{ ...a, escuchar: med => a.cambiarPista(med, true) }} soloEscuchar/>
 +          : <p className="intro">Has llegado al final de la lista.</p>}
 +      </section>
 +      {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
@@ -1337,10 +1362,10 @@ index 6c8dc2f..56b04be 100644
      try {
 diff --git a/v2/mental/fuente/src/reproductor.css b/v2/mental/fuente/src/reproductor.css
 new file mode 100644
-index 0000000..4f71d56
+index 0000000..040682a
 --- /dev/null
 +++ b/v2/mental/fuente/src/reproductor.css
-@@ -0,0 +1,193 @@
+@@ -0,0 +1,202 @@
 +main[data-vista=player] {
 +  padding-top: clamp(10px, 2.4dvh, 20px);
 +}
@@ -1356,22 +1381,40 @@ index 0000000..4f71d56
 +  font-weight: 720;
 +  line-height: 1.35;
 +}
++.titulo-con-favorita {
++  display: flex;
++  justify-content: center;
++  align-items: center;
++  gap: 6px;
++  margin-top: 8px;
++}
 +.titulo-audio {
++  min-width: 0;
 +  max-width: 24ch;
-+  margin: 11px auto 0;
++  margin: 0;
 +  font-size: clamp(1.47rem, calc(1.05rem + 2.85vw), 2rem);
 +  font-weight: 770;
 +  line-height: 1.14;
 +  letter-spacing: -.042em;
 +  text-wrap: balance;
 +}
++.aro-con-saltos {
++  --diametro-aro: clamp(138px, min(56vw, 29dvh), 228px);
++  --separacion-aro: clamp(6px, 2vw, 11px);
++  display: grid;
++  grid-template-columns: 44px minmax(0, 1fr) 44px;
++  align-items: center;
++  gap: var(--separacion-aro);
++  width: min(100%, calc(var(--diametro-aro) + 88px + 2 * var(--separacion-aro)));
++  margin: clamp(11px, 2.1dvh, 18px) auto 12px;
++  color: var(--suave);
++}
 +.aro-audio {
 +  position: relative;
 +  display: grid;
 +  place-items: center;
-+  width: clamp(138px, min(56vw, 29dvh), 228px);
++  width: 100%;
 +  aspect-ratio: 1;
-+  margin: clamp(11px, 2.1dvh, 18px) auto 12px;
 +  border-radius: 50%;
 +  touch-action: none;
 +  background: radial-gradient(circle closest-side, var(--calido) 10%, transparent 100%);
@@ -1461,20 +1504,11 @@ index 0000000..4f71d56
 +.accesos-escucha button:active { background: var(--tono); }
 +.error-audio { margin: 12px 0 0; }
 +.error-audio a { color: var(--verde); }
-+.atajos-audio {
-+  display: flex;
-+  justify-content: center;
-+  gap: 14px;
-+  margin: 3px auto 0;
-+  color: var(--suave);
-+}
 +.cola-audio {
 +  max-width: 430px;
 +  margin: 8px auto 0;
 +  padding-top: 0;
 +}
-+.navegar-pistas { display: flex; gap: 4px; }
-+.navegar-pistas .icono { margin: 0; color: var(--texto); }
 +
 +.mini {
 +  display: grid;
