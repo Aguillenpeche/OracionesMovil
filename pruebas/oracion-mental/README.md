@@ -1,8 +1,8 @@
 # Oración mental · Reproductor y menú de pruebas
 
-La versión **2.0.4-reproductor.1** presenta un control de posición que se puede arrastrar y muestra los tiempos transcurrido y restante. La velocidad y el temporizador están junto a los mandos de reproducción. La barra minimizada permite avanzar 15 segundos, reproducir, pausar y cerrar el audio. Palabra de Vida sigue disponible en el catálogo, con el título y la lectura separados en el reproductor.
+La versión **2.0.4-reproductor.2** adopta el aro con tiempo restante de la maqueta de Vida interior. Debajo de los botones de reproducción y de terminar están Temporizador, Velocidad, Mi nota y Opciones. El aro permite avanzar o retroceder en el audio, y los controles completos, la cola y la salida de audio siguen disponibles al bajar.
 
-El menú inferior aplica un acabado de vidrio translúcido con reflejos y una cápsula verde para la pestaña activa. Respeta la preferencia del dispositivo para reducir la transparencia.
+El menú inferior reutiliza el cristal, el canto y la gota elástica de [Visor](https://github.com/Antonio-Guillen-Peche/visor) y [Misas Cerca](https://github.com/Antonio-Guillen-Peche/misas-cerca). Conserva Hoy, Buscar, Favoritas y Mis notas, también en el reproductor. Respeta las preferencias de movimiento y transparencia del dispositivo.
 
 Esta instalación tiene su propio ámbito, sus propios datos del dispositivo y su propio historial de copias.
 
