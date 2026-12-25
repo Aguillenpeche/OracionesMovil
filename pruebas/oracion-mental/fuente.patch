@@ -1,24 +1,24 @@
 diff --git a/v2/mental/fuente/package-lock.json b/v2/mental/fuente/package-lock.json
-index 9e88b5b..b4b6010 100644
+index 9e88b5b..841ba77 100644
 --- a/v2/mental/fuente/package-lock.json
 +++ b/v2/mental/fuente/package-lock.json
 @@ -1,12 +1,12 @@
  {
    "name": "oracion-mental-v2",
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.2",
++  "version": "2.0.4-reproductor.3",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
      "": {
        "name": "oracion-mental-v2",
 -      "version": "2.0.4",
-+      "version": "2.0.4-reproductor.2",
++      "version": "2.0.4-reproductor.3",
        "dependencies": {
          "react": "19.3.1",
          "react-dom": "19.3.1"
 diff --git a/v2/mental/fuente/package.json b/v2/mental/fuente/package.json
-index ac9cf76..a30a8fd 100644
+index ac9cf76..a1aa7a0 100644
 --- a/v2/mental/fuente/package.json
 +++ b/v2/mental/fuente/package.json
 @@ -1,7 +1,7 @@
@@ -26,7 +26,7 @@ index ac9cf76..a30a8fd 100644
    "name": "oracion-mental-v2",
    "private": true,
 -  "version": "2.0.4",
-+  "version": "2.0.4-reproductor.2",
++  "version": "2.0.4-reproductor.3",
    "type": "module",
    "engines": {
      "node": ">=22.12"
@@ -346,10 +346,10 @@ index dfb4f65..d30ad2c 100644
    async function compartir() {
 diff --git a/v2/mental/fuente/src/Reproductor.jsx b/v2/mental/fuente/src/Reproductor.jsx
 new file mode 100644
-index 0000000..34028e3
+index 0000000..bf8345f
 --- /dev/null
 +++ b/v2/mental/fuente/src/Reproductor.jsx
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,209 @@
 +import { useEffect, useMemo, useRef, useState } from 'react'
 +import { reloj, tituloFuente } from './canales'
 +import { Favorito, Tarjeta } from './Colecciones'
@@ -490,6 +490,11 @@ index 0000000..34028e3
 +          </button>
 +          <button type="button" className="sec" onClick={a.cerrarAudio}>Terminar</button>
 +        </div>
++        <div className="atajos-audio" role="group" aria-label="Más controles de audio">
++          <Boton n="menos" size={24} label="Retroceder 15 segundos" onClick={() => saltar(pista.posicion - 15)}/>
++          <Favorito e={e} a={a}/>
++          <Boton n="mas" size={24} label="Avanzar 15 segundos" onClick={() => saltar(pista.posicion + 15)}/>
++        </div>
 +        <div className="accesos-escucha" role="group" aria-label="Accesos del reproductor">
 +          <button type="button" onClick={() => a.panel('reloj')} aria-haspopup="dialog"
 +            aria-label={r.t ? 'Temporizador · ' + reloj(r.queda) : undefined}>
@@ -509,13 +514,6 @@ index 0000000..34028e3
 +        )}
 +      </section>
 +
-+      <div className="atajos-audio" role="group" aria-label="Más controles de audio">
-+        <Boton n="menos" size={24} label="Retroceder 15 segundos" onClick={() => saltar(pista.posicion - 15)}/>
-+        <Favorito e={e} a={a}/>
-+        <Boton n="mas" size={24} label="Avanzar 15 segundos" onClick={() => saltar(pista.posicion + 15)}/>
-+      </div>
-+      {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
-+
 +      <section className="bloque-inicio cola-audio" aria-labelledby="titulo-cola-audio">
 +        <div className="titulo-lista">
 +          <h2 id="titulo-cola-audio">A continuación</h2>
@@ -532,6 +530,7 @@ index 0000000..34028e3
 +          ? <Tarjeta e={ruta.siguiente} a={{ ...a, escuchar: med => a.cambiarPista(med, true) }} opciones/>
 +          : <p className="intro">Has llegado al final de la lista.</p>}
 +      </section>
++      {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
 +    </>
 +  )
 +}
@@ -574,10 +573,37 @@ index 5ba1908..f64e877 100644
    try {
      return JSON.parse(localStorage.getItem(prefijo + k)) ?? defecto
 diff --git a/v2/mental/fuente/src/audio.js b/v2/mental/fuente/src/audio.js
-index 7736932..2ed4cf2 100644
+index 7736932..056d099 100644
 --- a/v2/mental/fuente/src/audio.js
 +++ b/v2/mental/fuente/src/audio.js
-@@ -58,11 +58,11 @@ export function useAudio() {
+@@ -47,9 +47,25 @@ export function useAudio() {
+   }, [memoria])
+   const reproducir = useCallback(() => {
+     const a = audio.current
+-    if (!a || !actual.current) return
++    const e = actual.current
++    if (!a || !e) return
+     const n = ++intento.current
+     sesion.preparar()
++    // Volver a anunciar la carátula cuando el sistema recupera la sesión de audio.
++    if (navigator.mediaSession && window.MediaMetadata) {
++      try {
++        navigator.mediaSession.metadata = new MediaMetadata({
++          title: e.titulo,
++          artist: tituloFuente(e),
++          album: 'Oración mental',
++          artwork: [180, 192, 512].map(tamano => ({
++            src: new URL('./verde-' + tamano + '.png', document.baseURI).href,
++            type: 'image/png',
++            sizes: tamano + 'x' + tamano,
++          })),
++        })
++      } catch {}
++    }
+     estadoA('cargando')
+     a.play().catch((error) => {
+       if (n !== intento.current || !actual.current) return
+@@ -58,11 +74,11 @@ export function useAudio() {
      })
    }, [sesion])
    const empezar = useCallback(
@@ -591,6 +617,29 @@ index 7736932..2ed4cf2 100644
          guardarTiempo()
          ++intento.current
          pausaPropia.current = true
+@@ -76,22 +92,6 @@ export function useAudio() {
+         if (!misma) memoria.registrar(e, t, e.duracion)
+         a.src = e.audio
+         a.playbackRate = velocidad
+-        if (navigator.mediaSession && window.MediaMetadata) {
+-          try {
+-            navigator.mediaSession.metadata = new MediaMetadata({
+-              title: e.titulo,
+-              artist: tituloFuente(e),
+-              album: 'Oración mental',
+-              artwork: [
+-                {
+-                  src: new URL('./verde-512.png', location.href).href,
+-                  type: 'image/png',
+-                  sizes: '512x512',
+-                },
+-              ],
+-            })
+-          } catch {}
+-        }
+       }
+       reproducir()
+     },
 @@ -133,8 +133,12 @@ export function useAudio() {
    const alternar = useCallback(
      (e) => {
@@ -1288,17 +1337,15 @@ index 6c8dc2f..56b04be 100644
      try {
 diff --git a/v2/mental/fuente/src/reproductor.css b/v2/mental/fuente/src/reproductor.css
 new file mode 100644
-index 0000000..d18b57a
+index 0000000..4f71d56
 --- /dev/null
 +++ b/v2/mental/fuente/src/reproductor.css
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,193 @@
 +main[data-vista=player] {
-+  --aire-reproductor: clamp(17px, 3.8dvh, 37px);
-+  padding-top: var(--aire-reproductor);
++  padding-top: clamp(10px, 2.4dvh, 20px);
 +}
 +.sonido {
 +  max-width: 430px;
-+  min-height: max(0px, calc(100dvh - var(--alto-cabecera, 64px) - var(--aire-reproductor)));
 +  margin-inline: auto;
 +  text-align: center;
 +}
@@ -1322,9 +1369,9 @@ index 0000000..d18b57a
 +  position: relative;
 +  display: grid;
 +  place-items: center;
-+  width: clamp(145px, min(60vw, 33dvh), 246px);
++  width: clamp(138px, min(56vw, 29dvh), 228px);
 +  aspect-ratio: 1;
-+  margin: clamp(16px, 3.5dvh, 30px) auto clamp(12px, 2.65dvh, 24px);
++  margin: clamp(11px, 2.1dvh, 18px) auto 12px;
 +  border-radius: 50%;
 +  touch-action: none;
 +  background: radial-gradient(circle closest-side, var(--calido) 10%, transparent 100%);
@@ -1400,7 +1447,7 @@ index 0000000..d18b57a
 +}
 +.accesos-escucha {
 +  max-width: 365px;
-+  margin: 12px auto 0;
++  margin: 2px auto 0;
 +  row-gap: 1px;
 +}
 +.accesos-escucha button {
@@ -1417,9 +1464,14 @@ index 0000000..d18b57a
 +.atajos-audio {
 +  display: flex;
 +  justify-content: center;
-+  gap: 12px;
-+  margin: 5px auto 0;
++  gap: 14px;
++  margin: 3px auto 0;
 +  color: var(--suave);
++}
++.cola-audio {
++  max-width: 430px;
++  margin: 8px auto 0;
++  padding-top: 0;
 +}
 +.navegar-pistas { display: flex; gap: 4px; }
 +.navegar-pistas .icono { margin: 0; color: var(--texto); }
