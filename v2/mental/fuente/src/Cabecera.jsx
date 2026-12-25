@@ -18,7 +18,7 @@ function Vela() {
   )
 }
 
-export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cerrarAudio, enUso, children }) {
+export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, enUso, children }) {
   const portada = clave === 'inicio'
   return (
     <CabeceraComun
@@ -31,8 +31,7 @@ export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, cer
       antesDeAa={portada && (
         <Boton label="Temporizador de oración" n="tiempo" size={22} onClick={reloj} aria-haspopup="dialog" />
       )}
-      aa={player ? undefined : { abierto: aa, abrir: toggle }}
-      accion={player && <Boton n="cerrar" label="Cerrar audio" onClick={cerrarAudio} />}
+      aa={{ abierto: aa, abrir: toggle }}
     >
       {children}
     </CabeceraComun>

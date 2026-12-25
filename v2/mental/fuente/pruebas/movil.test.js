@@ -267,7 +267,7 @@ test('Hoy y las vistas interiores usan la página con las dos barras fijas en to
   assert.match(css, /padding-bottom: var\(--alto-pie/)
   assert.match(app, /window\.scrollTo\(0, y\)/)
   assert.doesNotMatch(app, /IndicadorLista/)
-  assert.match(app, /ref=\{prepararMenu\}/)
+  assert.match(app, /MenuCristal secciones=\{tabs\}/)
 })
 
 test('La página se desplaza sin barra lateral propia ni del navegador', async () => {
